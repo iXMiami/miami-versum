@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Miami Versum — Built in Miami</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Miami Versum">
+<meta property="og:title" content="Miami Versum">
+<meta property="og:description" content="A creative studio built in Miami. Brand, web, social media, content and growth.">
+<meta property="og:image" content="https://miamiversum.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Miami Versum - Built in Miami">
+<meta property="og:url" content="https://miamiversum.com/">
+<link rel="canonical" href="https://miamiversum.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Miami Versum">
+<meta name="twitter:description" content="A creative studio built in Miami. Brand, web, social media, content and growth.">
+<meta name="twitter:image" content="https://miamiversum.com/og-image.jpg">
+<meta name="description" content="Miami Versum is a creative studio built in Miami. Brand, websites, social media, content and growth for ambitious brands and creators.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+<style>
+:root{
+  --bg:#ffffff; --ink:#1b0401; --dark:#111111; --orange:#ff3316; --soft:#f7f7f7; --line:#c9c4c3; --mute:#7d7372; --grey:#b9b2b1;
+  --f-sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --f-logo:"Bricolage Grotesque","Arial Black",sans-serif;
+  --pad:clamp(16px,3vw,40px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.mono{font-family:var(--f-mono);font-size:11px;letter-spacing:.02em;text-transform:uppercase;line-height:1.45}
+.H{font-family:var(--f-sans);font-weight:800;text-transform:uppercase;letter-spacing:-.045em;line-height:.88;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 22px;font-size:12px;font-weight:600;border:1px solid var(--ink);background:transparent;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.or{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.or:hover{background:var(--ink);border-color:var(--ink)}
+.btn.dash{border-style:dashed}
+.btn.light{border-color:#fff;color:#fff}.btn.light:hover{background:#fff;color:var(--ink)}
+
+/* frame with dashed guides */
+.frame{position:relative;margin:0 var(--pad);border-left:1px dashed var(--line);border-right:1px dashed var(--line)}
+.rule{position:relative;border-top:1px dashed var(--line)}
+.rule::before,.rule::after{content:"";position:absolute;top:-4px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.rule::before{left:-4px}.rule::after{right:-4px}
+.in{padding-left:var(--pad);padding-right:var(--pad)}
+
+/* nav */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px dashed var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;padding:0 var(--pad)}
+.logo{font-family:var(--f-logo);font-weight:800;font-size:26px;line-height:.8;letter-spacing:-.06em}
+.logo small{display:block;font-family:var(--f-mono);font-weight:500;font-size:7px;letter-spacing:.32em;margin:0 0 3px 1px}
+.links{display:none;gap:28px;font-size:13px;font-weight:500}
+.links a:hover{color:var(--orange)}
+.nr{display:flex;gap:8px;align-items:center}
+.langs{display:flex;gap:2px}
+.langs button{border:0;background:none;font-family:var(--f-mono);font-size:10px;color:var(--mute);padding:4px 5px}
+.langs button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.nr .btn.dash{display:none}
+@media(min-width:900px){.links{display:flex}.nr .btn.dash{display:inline-flex}}
+
+/* hero */
+.hero{padding-top:clamp(18px,3vw,36px)}
+.hero h1{font-size:clamp(44px,12.6vw,210px);text-align:center;white-space:nowrap}
+.strips{position:relative;display:flex;gap:clamp(4px,.9vw,14px);height:clamp(220px,34vw,520px);margin:clamp(-14px,-1.2vw,-6px) 0 0;padding:0 var(--pad);align-items:flex-start;overflow:hidden}
+.strip{flex:1;height:var(--h);margin-top:var(--t);background-size:cover;background-position:var(--p) 40%;filter:grayscale(1) contrast(1.08);transform:rotate(var(--r));transition:filter .5s,transform .6s}
+.strip:hover{filter:grayscale(0);transform:rotate(0) translateY(-6px)}
+.offer{display:grid;grid-template-columns:1fr;gap:18px;padding:22px var(--pad) 26px;align-items:end}
+.offer h3{font-size:clamp(20px,2vw,26px);font-weight:800;text-transform:uppercase;letter-spacing:-.03em;margin:0 0 10px}
+.offer p{max-width:58ch;margin:0}
+.offer .scroll{display:flex;align-items:center;gap:6px;justify-self:start}
+@media(min-width:900px){.offer{grid-template-columns:1.4fr auto 1fr}.offer .scroll{justify-self:end}}
+
+/* trust strip */
+.trust{display:grid;grid-template-columns:1fr;gap:20px;padding:34px var(--pad);align-items:center}
+.trust h2{font-size:clamp(26px,2.6vw,36px)}
+.marks{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;color:#8d8786}
+.marks a{font-size:clamp(15px,1.4vw,19px);transition:color .2s}
+.marks a:hover{color:var(--ink)}
+.m1{font-family:Georgia,serif;letter-spacing:.22em;font-size:.86em!important}
+.m2{font-weight:800;letter-spacing:-.04em}
+.m3{font-weight:700;letter-spacing:.08em}
+.m4{font-family:Georgia,serif;font-style:italic}
+.m5{font-family:Georgia,serif;letter-spacing:.3em;font-size:.86em!important}
+@media(min-width:900px){.trust{grid-template-columns:220px 1fr}}
+
+/* services tabs (orange) */
+.svc{display:grid;grid-template-columns:1fr;background:var(--orange);color:#fff;margin:clamp(40px,6vw,80px) 0}
+.svc .l{padding:clamp(24px,3.4vw,48px)}
+.svc h2{font-size:clamp(30px,3.6vw,52px);max-width:15ch}
+.tabs{margin-top:clamp(40px,7vw,110px);display:grid;grid-template-columns:1fr;gap:20px;align-items:end}
+.tabs ul{list-style:none;margin:0;padding:0}
+.tabs li button{all:unset;cursor:pointer;display:block;font-weight:800;text-transform:uppercase;letter-spacing:-.04em;line-height:.95;font-size:clamp(30px,3.6vw,52px);color:rgba(255,255,255,.45);transition:color .25s}
+.tabs li button[aria-selected="true"],.tabs li button:hover{color:#fff}
+.tabs li button:focus-visible{outline:2px solid #fff}
+.chips{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.chips span{border:1px solid #fff;border-radius:99px;padding:5px 14px;font-size:12px;font-weight:500}
+@media(min-width:700px){.tabs{grid-template-columns:1fr auto}.chips{align-items:flex-end}}
+.svc .r{padding:clamp(16px,2vw,28px);display:flex}
+.card{background:#fff;color:var(--ink);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:16px;width:100%}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card h4{margin:0;font-size:22px;font-weight:600;letter-spacing:-.03em;line-height:1.05;max-width:14ch}
+.card .tag{border:1px solid var(--ink);border-radius:99px;padding:2px 10px;font-size:11px}
+.card .shot{aspect-ratio:1600/842;overflow:hidden;border-radius:8px;background:var(--soft)}
+.card .shot img{width:100%;height:100%;object-fit:cover;object-position:top;transition:opacity .3s}
+.card p{margin:0;color:var(--mute);font-size:14px}
+@media(min-width:1000px){.svc{grid-template-columns:1.55fr 1fr}}
+
+/* process (sticky stack) */
+.proc{position:relative;display:grid;padding:clamp(40px,6vw,80px) 0 clamp(60px,10vh,120px)}
+.proc .stmt{grid-area:1/1;position:sticky;top:90px;align-self:start;padding:0 var(--pad);font-size:clamp(40px,7.6vw,128px);color:var(--grey);z-index:0}
+.proc .cards{grid-area:1/1;z-index:1;display:flex;flex-direction:column;align-items:center;padding-top:clamp(160px,30vh,320px)}
+.pc{position:sticky;width:min(78vw,340px);aspect-ratio:3/4.2;padding:18px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:28vh;box-shadow:0 -10px 0 0 transparent}
+.pc:nth-of-type(1){top:120px;background:var(--orange);color:#fff}
+.pc:nth-of-type(2){top:150px;background:var(--dark);color:#fff}
+.pc:nth-of-type(3){top:180px;background:#f0efef;color:var(--ink);border-top:10px solid var(--ink);margin-bottom:0}
+.pc{overflow:hidden}.pc canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}.pc>*:not(canvas){position:relative;z-index:1}
+.pc .n{font-size:30px;font-weight:800}
+.pc h3{font-size:clamp(28px,3vw,40px);margin-bottom:10px}
+.pc .mono{font-size:10px}
+@media(min-width:900px){.proc .cards{padding-top:clamp(200px,34vh,360px)}.pc{width:calc(100% - 2*var(--pad));max-width:1240px;aspect-ratio:auto;height:min(74vh,760px);padding:clamp(24px,2.6vw,44px);margin-bottom:24vh}.pc:nth-of-type(1){top:92px}.pc:nth-of-type(2){top:114px}.pc:nth-of-type(3){top:136px;margin-bottom:0}.pc .n{font-size:clamp(40px,3.4vw,56px)}.pc h3{font-size:clamp(56px,6vw,104px)}.pc .mono{font-size:12.5px;max-width:56ch}}
+@media(max-width:699px){.proc{display:block}.proc .stmt{position:relative;top:auto;margin-bottom:36px}.proc .cards{padding-top:0}.pc{margin-bottom:16vh}.pc:nth-of-type(1){top:84px}.pc:nth-of-type(2){top:104px}.pc:nth-of-type(3){top:124px;margin-bottom:0}}
+
+/* pricing */
+.price{padding:clamp(56px,8vw,110px) var(--pad);text-align:center}
+.price h2{font-size:clamp(30px,4.2vw,64px);max-width:16ch;margin:0 auto 22px}
+.plans{display:grid;grid-template-columns:1fr;gap:16px;max-width:760px;margin:36px auto 0;text-align:left}
+.plan{border:1px solid var(--ink);padding:20px;min-height:280px;display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.plan h4{margin:0;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+.plan .amt{font-size:clamp(44px,5vw,64px);font-weight:800;letter-spacing:-.05em;line-height:.9;margin:4px 0 10px}
+.plan .amt small{font-family:var(--f-mono);font-size:10px;font-weight:400;letter-spacing:0;margin-left:4px}
+.plan .amt.word{font-size:clamp(40px,4.4vw,58px)}
+.eff .s{min-width:0}.eff .s .num.word{overflow-wrap:anywhere;font-size:clamp(20px,5.4vw,50px);line-height:.92;text-transform:uppercase}
+.proc,#pricing,#work,#contact,#services,#about{scroll-margin-top:64px}
+.plan.dk{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media(min-width:700px){.plans{grid-template-columns:1fr 1fr}}
+
+/* effect */
+.eff{display:grid;grid-template-columns:1fr}
+.eff .a{padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.eff .a h2{font-size:clamp(40px,5.4vw,84px)}
+.eff .a p{max-width:44ch;margin:0}
+.eff .b{display:grid;grid-template-columns:1fr 1fr;border-top:1px dashed var(--line)}
+.eff .big{grid-column:1/-1;padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;justify-content:space-between;gap:40px;min-height:260px}
+.eff .num{font-size:clamp(54px,7vw,116px);font-weight:800;letter-spacing:-.05em;line-height:.85;text-align:right}
+.eff .num small{font-size:.26em;letter-spacing:-.02em;margin-left:4px}
+.eff .big .mono{text-align:right}
+.eff .s{padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:30px;min-height:190px}
+.eff .s .num{text-align:center;font-size:clamp(40px,4.6vw,70px)}
+.eff .s.o{background:var(--orange);color:#fff}
+.eff .s.g{background:#f0efef}
+@media(min-width:900px){.eff{grid-template-columns:1fr 1fr}.eff .b{border-top:0;border-left:1px dashed var(--line)}}
+
+/* about */
+.ab{padding:clamp(48px,7vw,100px) var(--pad)}
+.ab .hd{display:grid;grid-template-columns:1fr;gap:28px}
+.ab .hd>div{display:flex;flex-direction:column;gap:16px}
+.ab h2{font-size:clamp(36px,5.4vw,84px);max-width:13ch}
+.ab .lead{font-size:clamp(17px,1.5vw,21px);line-height:1.45;max-width:52ch;margin:0}
+.ab .hd p.mono{max-width:60ch;margin:0}
+.ab .bt{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.ab .how{margin-top:clamp(44px,6vw,84px)}
+.ab h3{font-size:clamp(24px,2.4vw,34px);margin:0 0 18px}
+.ab .g3{display:grid;grid-template-columns:1fr;border-top:1px dashed var(--line)}
+.ab .g3>div{padding:20px 0;border-bottom:1px dashed var(--line)}
+.ab .g3 .n{color:var(--orange);margin-bottom:14px}
+.ab .g3 h4{margin:0 0 8px;font-size:19px;font-weight:800;letter-spacing:-.02em}
+.ab .g3 p{margin:0;color:var(--mute);font-size:14px;max-width:40ch}
+.ab .bot{display:grid;grid-template-columns:1fr;gap:16px;margin-top:clamp(44px,6vw,84px)}
+.ab .who{border:1px solid var(--ink);padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.ab .who p{margin:0;font-size:16px;line-height:1.5;max-width:52ch}
+.ab .fd{background:var(--ink);color:#fff;padding:16px;display:grid;grid-template-columns:1fr;gap:20px}
+.ab .fd .ph{aspect-ratio:4/5;overflow:hidden;background:#2a2120}
+.ab .fd .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:grayscale(1)}
+.ab .fd .tx{display:flex;flex-direction:column;justify-content:space-between;gap:26px;padding:8px}
+@media(min-width:600px){.ab .fd{grid-template-columns:minmax(0,.85fr) minmax(0,1fr)}}
+.ab .fd .nm{font-size:clamp(34px,3.6vw,54px);font-weight:800;letter-spacing:-.045em;line-height:.9;text-transform:uppercase}
+.ab .fd .rl{color:var(--orange);margin-top:10px}
+.ab .fd p{margin:0;color:#d9d3d2;font-size:15px;line-height:1.5;max-width:52ch}
+#effect{scroll-margin-top:64px}
+@media(min-width:900px){.ab .hd{grid-template-columns:1.2fr 1fr;align-items:end;gap:60px}.ab .g3{grid-template-columns:repeat(3,1fr)}.ab .g3>div{padding:22px 24px 26px 0;border-bottom:0}.ab .g3>div+div{padding-left:24px;border-left:1px dashed var(--line)}.ab .bot{grid-template-columns:1fr 1fr}}
+
+/* work (dark) */
+.work{background:var(--dark);color:#fff;margin-top:clamp(40px,6vw,80px)}
+.work .frame{border-color:#3a3433}
+.work .rule{border-color:#3a3433}
+.work h2{font-size:clamp(46px,8.4vw,140px);text-align:center;padding:clamp(40px,6vw,80px) var(--pad) clamp(28px,4vw,56px)}
+.slide{display:grid;grid-template-columns:1fr;gap:24px;padding:clamp(24px,4vw,56px) clamp(16px,6vw,110px)}
+.slide .pic{position:relative;cursor:pointer;aspect-ratio:1600/842;overflow:hidden;background:#222}
+.slide .pic img{width:100%;height:100%;object-fit:cover;object-position:top;filter:grayscale(1);transition:filter .5s,opacity .35s}
+.slide .pic:hover img{filter:none}
+.slide .pic .hint{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);padding:4px 8px}
+.slide .meta{display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.slide h3{margin:0;font-size:clamp(22px,2.4vw,32px);font-weight:800;text-transform:uppercase;letter-spacing:-.03em;line-height:1}
+.slide h3 em{display:block;font-style:normal;color:#8d8786;font-size:.55em;font-weight:700;margin-top:6px}
+.wdots{display:flex;gap:8px;justify-content:center;padding:0 0 30px}
+.wdots{gap:2px}.wdots button{width:28px;height:28px;border:0;padding:0;background:none;display:grid;place-items:center}
+.wdots button::after{content:"";width:8px;height:8px;border-radius:50%;background:#4a4443;transition:background .2s,transform .2s}
+.wdots button.on::after{background:#fff;transform:scale(1.15)}
+.slide .pic{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.slide .pic img{-webkit-user-drag:none;pointer-events:none}
+@media(min-width:900px){.slide{grid-template-columns:1.5fr 1fr;gap:40px}}
+
+/* closing */
+.close{display:grid;grid-template-columns:1fr;gap:30px;padding:clamp(40px,6vw,80px) var(--pad)}
+.close h2{font-size:clamp(34px,3.7vw,58px)}
+.close .ph{position:relative;max-width:360px;aspect-ratio:4/5;overflow:hidden;border-left:6px solid var(--ink)}
+.close .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:grayscale(1)}
+.close .ph span{position:absolute;left:12px;bottom:12px;background:var(--orange);color:#fff;padding:4px 8px}
+.close .t{display:flex;flex-direction:column;gap:18px}
+.close .t p{margin:0;max-width:52ch}
+.close .bt{display:flex;gap:10px;flex-wrap:wrap}
+.form{display:grid;gap:10px;margin-top:8px;width:100%}
+.form input,.form textarea{font:inherit;font-size:16px;border:1px solid var(--ink);background:#fff;padding:16px;width:100%;border-radius:0}
+.form .btn.big{height:52px;width:100%;font-size:14px}
+.form textarea{min-height:180px;resize:vertical}
+.form input:focus,.form textarea:focus{outline:2px solid var(--orange);outline-offset:-1px}
+.form .msg{font-weight:600;font-size:13px;min-height:18px}
+@media(min-width:900px){.close{grid-template-columns:1fr 1.15fr;gap:60px;align-items:start}}
+
+/* journal */
+.jr{padding:clamp(40px,6vw,80px) var(--pad)}
+.jr .hd{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:28px}
+.jr h2{font-size:clamp(34px,4.2vw,64px)}
+.jgrid{display:grid;grid-template-columns:1fr;gap:16px}
+.jc{display:flex;flex-direction:column;gap:12px}
+.jc .bl{position:relative;overflow:hidden;aspect-ratio:4/3;padding:14px;display:flex;align-items:flex-end;font-weight:800;text-transform:uppercase;letter-spacing:-.04em;line-height:.9;font-size:clamp(26px,2.6vw,38px)}
+.jc:nth-child(1) .bl{background:var(--orange);color:#fff}
+.jc:nth-child(2) .bl{background:var(--dark);color:#fff}
+.jc:nth-child(3) .bl{background:#f0efef}
+.jc:nth-child(4) .bl{background:var(--ink);color:var(--orange)}
+.jc .bl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.jc .bl span{position:relative;z-index:1;text-transform:none}
+.jc{cursor:pointer;color:inherit}.jc .mono{transition:color .2s}.jc:hover .mono,.jc:focus-visible .mono{color:var(--orange)}.jc:hover .bl canvas{transform:scale(1.02)}.jc .bl canvas{transition:transform .6s}
+#wName{text-transform:none}
+/* article reader */
+.reader{position:fixed;inset:0;z-index:100;background:rgba(17,17,17,.55);display:none;justify-content:flex-end}
+.reader.on{display:flex}
+.reader .sheet{background:#fff;width:min(760px,100%);height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:slin .45s cubic-bezier(.2,.7,.1,1)}
+@keyframes slin{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.reader .art{position:relative;aspect-ratio:16/8;overflow:hidden;display:flex;align-items:flex-end;padding:20px var(--pad)}
+.reader .art canvas{position:absolute;inset:0;width:100%;height:100%}
+.reader .art span{position:relative;font-weight:800;letter-spacing:-.04em;font-size:clamp(34px,6vw,60px);line-height:.9}
+.reader .x{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:12px var(--pad);background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px dashed var(--line)}
+.reader .x button{border:1px solid var(--ink);background:none;height:34px;padding:0 16px;font-size:12px;font-weight:600}
+.reader .x button:hover{background:var(--ink);color:#fff}
+.reader .body{padding:28px var(--pad) 70px;max-width:680px}
+.reader h2{font-size:clamp(30px,4.6vw,52px);margin-bottom:10px;text-transform:none;line-height:.95}
+.reader .sub{color:var(--mute);font-size:18px;margin:0 0 30px}
+.reader .body h3{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:30px 0 8px}
+.reader .body p{font-size:16.5px;line-height:1.6;margin:0 0 14px}
+.reader .body p.sign{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;color:var(--mute);margin-top:30px}
+.reader .cta{margin-top:36px;padding-top:26px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.reader .cta p{margin:0;font-weight:700;font-size:18px;letter-spacing:-.02em}
+body.lock{overflow:hidden}
+.jc h4{margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.jc p{margin:0;color:var(--mute);font-size:14px}
+@media(min-width:700px){.jgrid{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px){.jgrid{grid-template-columns:repeat(4,1fr)}}
+
+/* footer */
+footer{background:var(--dark);color:#fff;overflow:hidden;padding:26px var(--pad) 0}
+.ftop{display:flex;justify-content:space-between;gap:16px;color:#8d8786;margin-bottom:34px}
+.fcols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.fcols h5{margin:0 0 12px;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:-.02em}
+.fcols a,.fcols span{display:block;color:#b6afae;font-size:13px;margin-bottom:8px}
+.fcols a:hover{color:#fff}
+.fnews form{display:flex;border:1px solid #4a4443;margin-top:4px;max-width:340px}
+.fnews input{flex:1;background:transparent;border:0;color:#fff;font:inherit;font-size:13px;padding:10px 12px;min-width:0}
+.fnews form button{border:0;background:var(--orange);color:#fff;width:42px}
+.fnews .langs{margin-top:16px}
+.fnews .langs button{color:#8d8786;font-size:11px}.fnews .langs button[aria-pressed="true"]{color:#fff}
+@media(min-width:900px){.fcols{grid-template-columns:repeat(4,1fr) 1.6fr}}
+.giant{font-family:var(--f-sans);font-weight:500;letter-spacing:-.06em;line-height:.74;font-size:calc((100vw - 2*var(--pad))/3.55);margin:60px 0 -.1em -.04em;white-space:nowrap;user-select:none;background:linear-gradient(90deg,#fff 0 42%,#4a4443 42%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.1,1)}
+.reveal.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.reveal{opacity:1;transform:none}.pc{position:relative;top:auto!important}.proc .stmt{position:relative}}
+
+/* LIA (talk section) */
+.lia{padding:clamp(48px,7vw,100px) var(--pad)}
+.lia .lv-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,5vw,72px);align-items:center}
+.lia h2{font-size:clamp(36px,5vw,76px)}
+.lia h2 em{font-style:normal;color:var(--orange)}
+.lia .lv-k{margin:0 0 18px;color:var(--mute)}
+.lia .lv-p{margin:26px 0 0;font-size:clamp(16px,1.35vw,19px);line-height:1.5;max-width:52ch}
+.lia .lv-meta{list-style:none;margin:30px 0 0;padding:0;border-top:1px dashed var(--line);max-width:520px}
+.lia .lv-meta li{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.lia .lv-meta span{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;color:var(--mute);padding-top:2px}
+.lia .lv-meta b{font-weight:600;text-align:right}
+.lia .lv-act{margin-top:30px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.lia .lv-alt{margin:0;font-size:13px;color:var(--mute)}
+.lia .lv-alt a{color:var(--ink);border-bottom:1px solid var(--ink);margin-left:4px}
+.lia .lv-card{position:relative;background:var(--dark);color:#fff;min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px 24px 22px}
+.lia .lv-top,.lia .lv-bot{width:100%;display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:11px;text-transform:uppercase;color:#a59c9b}
+.lia .lv-st{display:flex;align-items:center;gap:8px}
+.lia .lv-st:before{content:"";width:7px;height:7px;border-radius:50%;background:#6b6362;transition:.3s}
+.lia .lv-card[data-s=connecting] .lv-st:before{background:var(--orange);animation:lvBlink 1s infinite}
+.lia .lv-card[data-s=live] .lv-st{color:#fff}
+.lia .lv-card[data-s=live] .lv-st:before{background:var(--orange)}
+@keyframes lvBlink{50%{opacity:.2}}
+.lia .lv-face{position:relative;width:min(62%,280px);aspect-ratio:1;margin:22px 0}
+.lia .lv-face img{width:100%;height:100%;object-fit:cover;border-radius:50%;position:relative;z-index:1;filter:grayscale(.15)}
+.lia .lv-ring{--v:0;position:absolute;inset:-14px;border-radius:50%;border:1px solid var(--orange);transform:scale(calc(1 + var(--v)*.16));opacity:calc(.35 + var(--v)*.65);transition:transform .08s linear,opacity .08s linear}
+.lia .lv-ring:after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px dashed rgba(255,255,255,.25)}
+.lia .lv-card[data-s=off] .lv-ring{animation:lvBreath 3.2s ease-in-out infinite}
+@keyframes lvBreath{50%{transform:scale(1.05);opacity:.7}}
+.lia .lv-ctl{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.lia .lv-mic{width:66px;height:66px;border-radius:50%;border:0;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .25s,background .25s;position:relative}
+.lia .lv-mic:hover{transform:scale(1.05)}
+.lia .lv-mic svg{width:24px;height:24px}
+.lia .lv-mic .x{display:none}
+.lia .lv-card[data-s=live] .lv-mic,.lia .lv-card[data-s=connecting] .lv-mic{background:#fff;color:var(--ink)}
+.lia .lv-card[data-s=live] .lv-mic .m,.lia .lv-card[data-s=connecting] .lv-mic .m{display:none}
+.lia .lv-card[data-s=live] .lv-mic .x,.lia .lv-card[data-s=connecting] .lv-mic .x{display:block}
+.lia .lv-mic:after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid var(--orange);opacity:0}
+.lia .lv-card[data-s=off] .lv-mic:after{animation:lvRing 2.8s ease-out infinite}
+@keyframes lvRing{0%{opacity:.5;transform:scale(.92)}100%{opacity:0;transform:scale(1.35)}}
+.lia .lv-say{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;min-height:16px}
+.lia .lv-tm{font-family:var(--f-mono);font-size:11px;color:#a59c9b;min-height:14px}
+.lia .lv-msg{margin:0;font-size:12.5px;line-height:1.45;color:#a59c9b;max-width:360px;min-height:18px}
+.lia .lv-book{display:none;margin-top:2px}
+.lia .lv-book.on{display:inline-flex}
+.lia .lv-in{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}
+.lia .lv-in.in{opacity:1;transform:none}
+@media (max-width:900px){.lia .lv-g{grid-template-columns:1fr}.lia .lv-card{min-height:520px}}
+@media (max-width:560px){.lia .lv-act .btn{width:100%}.lia .lv-card{min-height:500px;padding:20px 16px 18px}}
+@media (prefers-reduced-motion:reduce){.lia .lv-in{opacity:1;transform:none;transition:none}.lia .lv-card[data-s=off] .lv-mic:after,.lia .lv-card[data-s=off] .lv-ring{animation:none}}
+/* ABOUT: hidden on the home page, opens from the About links */
+.ab-wrap[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="logo" href="#top" aria-label="Miami Versum home"><small>MIAMI</small>versum</a>
+    <nav class="links" aria-label="Main">
+      <a href="#services" data-i18n="n_services">Services</a>
+      <a href="#work" data-i18n="n_work">Work</a>
+      <a href="#process" data-i18n="n_process">Process</a>
+      <a href="#about" data-i18n="n_about">About</a>
+    </nav>
+    <div class="nr">
+      <div class="langs" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="pt">PT</button><button data-lang="es">ES</button></div>
+      <a class="btn dash" href="https://calendar.app.google/TiJXYSXZRQLUSrDG6" target="_blank" rel="noopener" data-i18n="b_call">Book a call</a>
+      <a class="btn or" href="#contact" data-i18n="b_start">Start a project</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<div class="frame">
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="h1">
+    <h1 class="H" id="h1" data-i18n="h1">Built in Miami</h1>
+    <div class="strips" id="strips" aria-hidden="true"></div>
+    <div class="rule"></div>
+    <div class="offer">
+      <div>
+        <h3 data-i18n="o_t">Free discovery call</h3>
+        <p class="mono" data-i18n="o_p">Miami Versum builds brands, websites and creative that get you seen and chosen. Tell us what you're building and we'll show you where to start — no cost, no pressure.</p>
+      </div>
+      <a class="btn or" href="https://calendar.app.google/TiJXYSXZRQLUSrDG6" target="_blank" rel="noopener" data-i18n="b_call">Book a call</a>
+      <a class="scroll mono" href="#trust"><span data-i18n="scroll">Scroll down to discover</span> <span aria-hidden="true">↘</span></a>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+  <!-- TRUST -->
+  <section class="trust" id="trust">
+    <h2 class="H" data-i18n="trust">They trust us</h2>
+    <div class="marks">
+      <a class="m1" href="https://tamirescastro.com" target="_blank" rel="noopener">TAMIRES CASTRO</a>
+      <a class="m2" href="https://solarmasterusa.com" target="_blank" rel="noopener">solar master</a>
+      <a class="m3" href="https://danigol.club" target="_blank" rel="noopener">DANIGOL</a>
+      <a class="m4" href="https://tiagocanuto.com" target="_blank" rel="noopener">Tiago Canuto</a>
+      <a class="m5" href="https://miamisocieta.com" target="_blank" rel="noopener">MIAMI SOCIETÀ</a>
+      <a class="m2" href="https://yoenso.com" target="_blank" rel="noopener">YOENSO</a>
+      <a class="m3" href="https://miamiix.one" target="_blank" rel="noopener">MIAMI iX</a>
+    </div>
+  </section>
+  <div class="rule"></div>
+</div>
+
+<!-- SERVICES -->
+<section class="svc" id="services" aria-labelledby="svc-h">
+  <div class="l">
+    <h2 class="H" id="svc-h" data-i18n="svc_h">How Miami Versum turns attention into revenue.</h2>
+    <div class="tabs">
+      <ul role="tablist" id="tablist"></ul>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+  <div class="r">
+    <div class="card" role="tabpanel" id="panel">
+      <div class="top"><h4 id="pTitle"></h4><span class="tag" id="pTag"></span></div>
+      <div class="shot"><img id="pImg" src="work/societa.jpg" alt="" width="1600" height="842"></div>
+      <p id="pText"></p>
+    </div>
+  </div>
+</section>
+
+<div class="frame">
+  <!-- PROCESS -->
+  <section class="proc" id="process" aria-labelledby="proc-h">
+    <h2 class="H stmt" id="proc-h" data-i18n="proc">No templates. We build a world around your brand.</h2>
+    <div class="cards">
+      <article class="pc"><canvas data-art="discover" aria-hidden="true"></canvas><span class="n">01</span><div><h3 class="H" data-i18n="p1">Discover</h3><p class="mono" data-i18n="p1t">A short call to understand your business, your client and your goals. You get a clear proposal, scope and timeline.</p></div></article>
+      <article class="pc"><canvas data-art="build" aria-hidden="true"></canvas><span class="n">02</span><div><h3 class="H" data-i18n="p2">Build</h3><p class="mono" data-i18n="p2t">Fast iterations with frequent previews. You see brand, site and content take shape every few days.</p></div></article>
+      <article class="pc"><canvas data-art="launch" aria-hidden="true"></canvas><span class="n">03</span><div><h3 class="H" data-i18n="p3">Launch</h3><p class="mono" data-i18n="p3t">We go live, connect your forms, ads and analytics, then test and scale what works.</p></div></article>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+  <!-- LIA -->
+  <section class="lia" id="lia" aria-labelledby="lia-h">
+    <div class="lv-g">
+      <div class="lv-txt lv-in">
+        <p class="mono lv-k" data-lk="label">Creative Intelligence · Live</p>
+        <h2 class="H" id="lia-h" data-lk="h2">Your brand starts<br>with a conversation.<br><em>Talk to Lia.</em></h2>
+        <p class="lv-p" data-lk="p">Lia is the Creative Intelligence Executive of Miami Versum. Tell her what you are building and she will show you how your brand can look as good as you really are, then book your free discovery call with Marcos and the team.</p>
+        <ul class="lv-meta"><li><span data-lk="m1">Role</span><b data-lk="v1">Creative Intelligence Executive</b></li><li><span data-lk="m2">Languages</span><b data-lk="v2">English · Português · Español</b></li><li><span data-lk="m3">Conversation</span><b data-lk="v3">Live, by voice</b></li></ul>
+        <div class="lv-act"><button type="button" class="btn or lv-go"><span data-lk="go">Talk to Lia</span>&nbsp;→</button><p class="lv-alt"><span data-lk="alt">Prefer to type?</span><a href="#" data-lia-chat data-lk="altA">Open the chat</a></p></div>
+      </div>
+      <div class="lv-card lv-in" data-s="off">
+        <div class="lv-top"><span data-lk="ai">Lia · AI</span><span class="lv-st">Ready</span></div>
+        <div class="lv-face"><span class="lv-ring" aria-hidden="true"></span><img src="work/lia.jpg" alt="Lia, Creative Intelligence Executive of Miami Versum" width="640" height="640" loading="lazy"></div>
+        <div class="lv-ctl">
+          <button type="button" class="lv-mic" aria-label="Talk to Lia by voice"><svg class="m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+          <div class="lv-say" aria-live="polite">Tap to talk</div>
+          <div class="lv-tm"></div>
+          <a class="btn or lv-book" target="_blank" rel="noopener" data-lk="book">Book your free discovery call</a>
+          <p class="lv-msg" aria-live="polite"></p>
+        </div>
+        <div class="lv-bot"><span data-lk="rt">Real-time conversation</span><span>Miami Versum</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+  <!-- PRICING -->
+  <section class="price" id="pricing" aria-labelledby="pr-h">
+    <h2 class="H" id="pr-h" data-i18n="pr_h">How to start</h2>
+    <a class="btn or" href="#contact" data-i18n="b_start">Start a project</a>
+    <div class="plans">
+      <div class="plan">
+        <h4 data-i18n="pl1">Discovery call</h4>
+        <div><div class="mono" data-i18n="pl1s">Free</div><div class="amt">$0</div><p class="mono" data-i18n="pl1t">We look at your brand, site and content and show you what to fix first. You keep the plan.</p></div>
+      </div>
+      <div class="plan dk">
+        <h4 data-i18n="pl2">Brand &amp; web projects</h4>
+        <div><div class="mono" data-i18n="pl2s">Custom scope</div><div class="amt word" data-i18n="pl2a">Tailored</div><p class="mono" data-i18n="pl2t">Every project is designed around your goal. Let's talk.</p><a class="btn light" href="https://calendar.app.google/TiJXYSXZRQLUSrDG6" target="_blank" rel="noopener" style="margin-top:18px" data-i18n="b_call">Book a call</a></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ab-wrap" id="about-wrap" hidden>
+  <div class="rule"></div>
+  <!-- ABOUT -->
+  <section class="ab" id="about" aria-labelledby="ab-h">
+    <div class="hd">
+      <div><p class="mono" data-i18n="ab_k">About</p><h2 class="H" id="ab-h" data-i18n="ab_h">A creative studio for brands that want to be remembered.</h2></div>
+      <div>
+        <p class="lead" data-i18n="ab_p1">Miami Versum designs brands, websites and creative that make people stop, feel something and choose you. Built in Miami, in English, Spanish and Portuguese.</p>
+        <p class="mono" data-i18n="ab_p2">We don't sell templates or packages. We build a world around your brand, shaped by your story, your client and your goals, and we refine it until every detail feels right.</p>
+        <div class="bt"><a class="btn or" href="https://calendar.app.google/TiJXYSXZRQLUSrDG6" target="_blank" rel="noopener" data-i18n="ab_b1">Book a free discovery call</a><a class="btn" href="#work" data-i18n="ab_b2">See our work</a></div>
+      </div>
+    </div>
+    <div class="how"><h3 class="H" data-i18n="ab_how">How we work</h3>
+      <div class="g3"><div><div class="mono n">01</div><h4 data-i18n="ab_h1">Strategy first</h4><p data-i18n="ab_t1">Every project starts with a discovery call to understand your business, your client and what a win looks like.</p></div><div><div class="mono n">02</div><h4 data-i18n="ab_h2b">Built for your brand</h4><p data-i18n="ab_t2">Every piece speaks like your brand and belongs to the same universe.</p></div><div><div class="mono n">03</div><h4 data-i18n="ab_h3">You stay in control</h4><p data-i18n="ab_t3">Frequent previews and clear steps. You see your brand take shape and approve every stage.</p></div></div>
+    </div>
+    <div class="bot">
+      <div class="who"><div><h3 class="H" data-i18n="ab_who">Who we work with</h3><p data-i18n="ab_whot">Ambitious businesses and personal brands that want to look as good as they really are: real estate, solar, luxury, beauty, tech and more. In Miami and anywhere in the world.</p></div><p class="mono" data-i18n="ab_base">Based in Miami, Florida.</p></div>
+      <div class="fd"><div class="ph"><img src="work/founder.jpg" alt="Marcos Vorn" width="480" height="600" loading="lazy"></div><div class="tx"><p class="mono" data-i18n="ab_fk">Founder</p><div><div class="nm">Marcos Vorn</div><div class="mono rl" data-i18n="ab_fr">Digital Structures Architect</div></div><p data-i18n="ab_ft">20+ years in creative, design and branding, with work for major brands. Every Miami Versum project is directed with that eye, from the first sketch to launch day.</p></div></div>
+    </div>
+  </section>
+  </div>
+
+  <div class="rule"></div>
+  <!-- EFFECT -->
+  <section class="eff" id="effect" aria-labelledby="ef-h">
+    <div class="a">
+      <h2 class="H" id="ef-h" data-i18n-html="ef_h">The<br>Versum<br>effect</h2>
+      <p class="mono" data-i18n="ef_p">Miami Versum is a creative studio born under the Miami sun, led by founder Marcos Vorn. We build brands with enough depth to reward curiosity — where every touchpoint belongs to the same universe.</p>
+    </div>
+    <div class="b">
+      <div class="big"><div class="num">7<small data-i18n="ef1u">brands live</small></div><p class="mono" data-i18n="ef1">Real estate, solar, luxury cars, grooming and private wealth — all built from Miami.</p></div>
+      <div class="s o"><div class="num word" data-i18n="ef2n">Any language</div><p class="mono" data-i18n="ef2">Languages we work in: English, Português, Español.</p></div>
+      <div class="s g"><div class="num word" data-i18n="ef3n">Worldwide</div><p class="mono" data-i18n="ef3">From kickoff to a live landing page.</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- WORK -->
+<section class="work" id="work" aria-labelledby="wk-h">
+  <div class="frame">
+    <h2 class="H" id="wk-h" data-i18n="wk_h">Selected work</h2>
+    <div class="rule"></div>
+    <div class="slide">
+      <div class="pic" id="wPic" role="button" tabindex="0" aria-label="Next project"><img id="wImg" src="work/tamires.jpg" alt="" width="1600" height="842"><span class="hint mono" data-i18n="next">Click to see next</span></div>
+      <div class="meta">
+        <h3><span id="wName"></span><em id="wCat"></em></h3>
+        <p class="mono" id="wText"></p>
+        <a class="btn light" id="wLink" href="#" target="_blank" rel="noopener"><span data-i18n="visit">Visit site</span>&nbsp;↗&#xFE0E;</a>
+      </div>
+    </div>
+    <div class="wdots" id="wdots"></div>
+    <div class="rule"></div>
+  </div>
+</section>
+
+<div class="frame">
+  <!-- CLOSING / CONTACT -->
+  <section class="close" id="contact" aria-labelledby="cl-h">
+    <h2 class="H" id="cl-h" data-i18n-html="cl_h">Turn attention into opportunity.<br>Built in Miami.<br>Join the Versum.</h2>
+    <div class="t">
+      <p class="mono" data-i18n="cl_p">At Miami Versum we turn ambitious ideas into brands people remember. Send us a message and we'll reply within one business day.</p>
+      <form class="form" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-form>
+        <input type="hidden" name="form-name" value="contact">
+        <p hidden><label>Don't fill this: <input name="bot-field"></label></p>
+        <input name="name" placeholder="Full name" data-i18n-ph="ph_name" autocomplete="name" aria-label="Full name">
+        <input name="email" type="email" placeholder="Your e-mail" data-i18n-ph="ph_email" autocomplete="email" aria-label="E-mail">
+        <textarea name="message" placeholder="What are you building?" data-i18n-ph="ph_msg" aria-label="Message"></textarea>
+        <div class="bt"><button class="btn or big" type="submit" data-i18n="send">Send message</button></div>
+        <div class="msg" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+  <!-- JOURNAL -->
+  <section class="jr" aria-labelledby="jr-h">
+    <div class="hd"><h2 class="H" id="jr-h" data-i18n="jr_h">Journal</h2><span class="mono" data-i18n="jr_s">Notes from the Versum</span></div>
+    <div class="jgrid" id="jgrid"></div>
+  </section>
+</div>
+</main>
+
+<div class="reader" id="reader" role="dialog" aria-modal="true" aria-labelledby="rTitle"><div class="sheet" id="rSheet"><div class="x"><span class="mono" data-i18n="jr_h">Journal</span><button id="rClose" data-i18n="close">Close</button></div><div class="art" id="rArt"><canvas aria-hidden="true"></canvas><span id="rLabel"></span></div><div class="body"><h2 class="H" id="rTitle"></h2><p class="sub" id="rSub"></p><div id="rText"></div><div class="cta"><p data-i18n="r_cta">Ready to build your world?</p><a class="btn or" href="#contact" id="rGo" data-i18n="b_start">Start a project</a></div></div></div></div>
+<footer>
+  <div class="ftop mono"><span>©2026 Miami Versum · <span style="opacity:.7">Miami, Florida</span></span><a href="#top"><span data-i18n="back">Back to the top</span> ↗</a></div>
+  <div class="fcols">
+    <div><h5 data-i18n="n_services">Services</h5><a href="#services" data-i18n="s1">Brand</a><a href="#services" data-i18n="s2">Digital</a><a href="#services" data-i18n="s3">Social &amp; Content</a><a href="#services" data-i18n="s4">Growth</a></div>
+    <div><h5 data-i18n="f_studio">Studio</h5><a href="#about" data-i18n="n_about">About</a><a href="#work" data-i18n="n_work">Work</a><a href="#process" data-i18n="n_process">Process</a></div>
+    <div><h5 data-i18n="f_follow">Follow</h5><a href="https://instagram.com/miamiversum" target="_blank" rel="noopener">Instagram · @miamiversum</a></div>
+    <div><h5 data-i18n="f_plus">Plus</h5><a href="#contact" data-i18n="f_contact">Contact</a><a href="/privacy" data-i18n="privacy">Privacy Policy</a><a href="/terms" data-i18n="terms">Terms &amp; Conditions</a></div>
+    <div class="fnews"><h5 data-i18n="f_news">Versum newsletter</h5>
+      <form name="newsletter" method="POST" data-netlify="true" data-news><input type="hidden" name="form-name" value="newsletter"><input name="email" type="email" placeholder="Enter your e-mail to subscribe" data-i18n-ph="ph_news" aria-label="E-mail"><button type="submit" aria-label="Subscribe">→</button></form>
+      <span class="mono nmsg" aria-live="polite" style="margin-top:8px"></span>
+      <div class="langs" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="pt">PT</button><button data-lang="es">ES</button></div>
+    </div>
+  </div>
+  <div class="giant" aria-hidden="true">Versum</div>
+</footer>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* hero strips: portfolio sliced into tilted grayscale strips */
+const IM=['tamires','solar','yoenso','dani','tiago','miamiix','societa'];
+const N=innerWidth<700?8:13, st=$('#strips');
+const SP=[['solar',10],['dani',20],['tamires',82],['miamiix',75],['tiago',55],['societa',50],['yoenso',30],['solar',85],['tamires',5],['dani',45],['miamiix',20],['tiago',90],['yoenso',70]];
+for(let i=0;i<N;i++){const d=document.createElement('div');d.className='strip';
+  const [k,pos]=SP[i%SP.length];const h=k==='tamires'&&pos>60?96:58+((i*37)%5)*8, t=k==='tamires'&&pos>60?0:((i*53)%6)*3;
+  d.style.cssText=`--h:${h}%;--t:${t}%;--r:${(i%2?1:-1)*(1+(i%3))}deg;--p:${pos}%;background-image:url(work/${k}.jpg)`;
+  st.appendChild(d)}
+
+/* data */
+const WORK=[['Tamires Castro','tamires','https://tamirescastro.com'],['Solar Master','solar','https://solarmasterusa.com'],['DANIGOL','dani','https://danigol.club'],['Tiago Canuto','tiago','https://tiagocanuto.com'],['Miami Società','societa','https://miamisocieta.com'],['YOENSO','yoenso','https://yoenso.com'],['Miami iX','miamiix','https://miamiix.one']];
+const SVC_IMG=['tamires','miamiix','yoenso','dani'];
+const T={
+en:{n_services:'Services',n_work:'Work',n_pricing:'Pricing',n_about:'About',b_call:'Book a call',b_start:'Start a project',
+ h1:'Built in Miami',o_t:'Free discovery call',o_p:"Miami Versum builds brands, websites and creative that get you seen and chosen. Tell us what you're building and we'll show you where to start — no cost, no pressure.",scroll:'Scroll down to discover',
+ trust:'They trust us',svc_h:'How Miami Versum turns attention into revenue.',
+ proc:'No templates. We build a world around your brand.',p1:'Discover',p1t:'A short call to understand your business, your client and your goals. You get a clear proposal, scope and timeline.',p2:'Build',p2t:'Fast iterations with frequent previews. You see brand, site and content take shape every few days.',p3:'Launch',p3t:'We go live, connect your forms, ads and analytics, then test and scale what works.',
+ pr_h:"The best investment you'll make this year",pl1:'Discovery call',pl1s:'Free',pl1t:'We look at your brand, site and content and show you what to fix first. You keep the plan.',pl2:'Brand & web projects',pl2s:'Starts at',pl2u:'/project',pl2t:'Landing page in 1–2 weeks. Brand identity in 3–5. Full brand and website in 6–10. Monthly retainers available.',
+ ef_h:'The<br>Versum<br>effect',ef_p:'Miami Versum is a creative studio born under the Miami sun, led by founder Marcos Vorn. We build brands with enough depth to reward curiosity — where every touchpoint belongs to the same universe.',
+ ef1u:'brands live',ef1:'Real estate, solar, luxury cars, grooming and private legacy — all built from Miami.',ef2:'Languages we work in: English, Português, Español.',ef3u:'weeks',ef3:'From kickoff to a live landing page.',
+ wk_h:'Selected work',next:'Swipe or tap to see next',visit:'Visit site',
+ cl_h:'Turn attention into opportunity.<br>Built in Miami.<br>Join the Versum.',about_alt:'The Miami Versum team',cl_p:"At Miami Versum we turn ambitious ideas into brands people remember. Send us a message and we'll reply within one business day.",
+ ph_name:'Full name',ph_email:'Your e-mail',ph_msg:'What are you building?',send:'Send message',
+ err:'Add your name and a valid e-mail.',thanks:"Thank you, {n}. We'll be in touch soon.",offline:'The form works once the site is live.',
+ jr_h:'Journal',jr_s:'Notes from the Versum',soon:'Coming soon',
+ back:'Back to the top',s1:'Brand',s2:'Digital',s3:'Content',s4:'Growth',f_studio:'Studio',f_follow:'Follow',f_plus:'Plus',f_contact:'Contact',privacy:'Privacy Policy',terms:'Terms & Conditions',f_news:'Versum newsletter',ph_news:'Enter your e-mail to subscribe',news_ok:"You're in.",
+ svc:[['Brand','Identity that feels like Miami',['Naming','Logo & monogram','Identity system','Brand universe'],'Naming, logo and monogram, identity systems and the brand universe that ties every touchpoint together.'],
+      ['Digital','Sites that sell while you sleep',['Websites','Landing pages','E-commerce','Lead & booking forms'],'Websites, landing pages and e-commerce, hand-built and fast, with lead forms and booking flows that convert.'],
+      ['Content','A month of content, no month of shoots',['Digital twins','AI portraits','Short-form video','Brand films'],'AI-driven content: digital twins, cinematic portraits, reels and brand films, art-directed by humans.'],
+      ['Growth','Launch, test, scale',['Paid social','Google Ads','Analytics','Monthly retainer'],'Paid social, Google Ads and analytics. We launch, test and scale what works.']],
+ work:[['Real estate, insurance & investment','A calm, editorial site that positions Tamires as a trusted advisor across real estate, protection and investment.'],
+       ['Solar energy · Orlando','A high-converting landing page for solar savings, built to capture estimates in English, Portuguese and Spanish.'],
+       ['Where luxury finds you','A one-page luxury and exotic-car experience with a multi-step financing form.'],
+       ["Luxury men's hairstylist · South Florida",'A dark, cinematic site for the hairstylist celebrities trust, built around appointment requests.'],
+       ['The Sovereign Legacy','A monumental, multilingual brand presence for a private holding.']],
+ journal:[['80/20','The 80/20 rule of social content','How to keep people talking.'],['Twin','Building your digital twin','A month of content without a month of shoots.'],['World','A brand universe vs. a brand guide','Why atmospheric ecosystems win.'],['Sun','Building Solar Master','Making clean energy feel like an upgrade.']]},
+pt:{n_services:'Serviços',n_work:'Trabalhos',n_pricing:'Preços',n_about:'Sobre',b_call:'Agendar call',b_start:'Começar projeto',
+ h1:'Feito em Miami',o_t:'Call de descoberta grátis',o_p:'A Miami Versum cria marcas, sites e conteúdo com IA que fazem você ser visto e escolhido. Conte o que você está construindo e mostramos por onde começar — sem custo, sem pressão.',scroll:'Role para descobrir',
+ trust:'Confiam em nós',svc_h:'Como a Miami Versum transforma atenção em faturamento.',
+ proc:'Nada de templates. Construímos um mundo em volta da sua marca.',p1:'Descobrir',p1t:'Uma call curta para entender seu negócio, seu cliente e seus objetivos. Você recebe proposta, escopo e prazo claros.',p2:'Construir',p2t:'Iterações rápidas com prévias frequentes. Você vê marca, site e conteúdo tomando forma a cada poucos dias.',p3:'Lançar',p3t:'Colocamos no ar, conectamos formulários, anúncios e analytics, e escalamos o que funciona.',
+ pr_h:'O melhor investimento que você vai fazer este ano',pl1:'Call de descoberta',pl1s:'Grátis',pl1t:'Analisamos sua marca, site e conteúdo e mostramos o que corrigir primeiro. O plano é seu.',pl2:'Projetos de marca e web',pl2s:'A partir de',pl2u:'/projeto',pl2t:'Landing page em 1–2 semanas. Identidade de marca em 3–5. Marca e site completos em 6–10. Planos mensais disponíveis.',
+ ef_h:'O<br>efeito<br>Versum',ef_p:'A Miami Versum é um estúdio criativo nascido sob o sol de Miami, liderado pelo fundador Marcos Vorn. Criamos marcas com profundidade, onde cada ponto de contato pertence ao mesmo universo.',
+ ef1u:'marcas no ar',ef1:'Imóveis, energia solar, carros de luxo, barbearia de luxo e legado privado — tudo feito a partir de Miami.',ef2:'Idiomas em que trabalhamos: English, Português, Español.',ef3u:'semanas',ef3:'Do kickoff à landing page no ar.',
+ wk_h:'Portfólio',next:'Arraste ou toque para ver o próximo',visit:'Ver site',
+ cl_h:'Transforme atenção em oportunidade.<br>Feito em Miami.<br>Entre no Versum.',about_alt:'A equipe Miami Versum',cl_p:'Na Miami Versum transformamos ideias ambiciosas em marcas que as pessoas lembram. Mande uma mensagem e respondemos em até um dia útil.',
+ ph_name:'Nome completo',ph_email:'Seu e-mail',ph_msg:'O que você está construindo?',send:'Enviar mensagem',
+ err:'Informe seu nome e um e-mail válido.',thanks:'Obrigado, {n}. Entraremos em contato em breve.',offline:'O formulário funciona quando o site estiver no ar.',
+ jr_h:'Diário',jr_s:'Notas do Versum',soon:'Em breve',
+ back:'Voltar ao topo',s1:'Marca',s2:'Digital',s3:'Conteúdo',s4:'Crescimento',f_studio:'Estúdio',f_follow:'Siga',f_plus:'Mais',f_contact:'Contato',privacy:'Política de Privacidade',terms:'Termos e Condições',f_news:'Newsletter Versum',ph_news:'Seu e-mail para assinar',news_ok:'Pronto, você está dentro.',
+ svc:[['Marca','Identidade com cara de Miami',['Naming','Logo e monograma','Sistema de identidade','Universo de marca'],'Naming, logo e monograma, sistemas de identidade e o universo de marca que conecta cada ponto de contato.'],
+      ['Digital','Sites que vendem enquanto você dorme',['Sites','Landing pages','E-commerce','Formulários e agendamento'],'Sites, landing pages e e-commerce, feitos à mão e rápidos, com formulários e agendamentos que convertem.'],
+      ['Conteúdo','Um mês de conteúdo sem um mês de gravação',['Gêmeos digitais','Retratos com IA','Vídeos curtos','Filmes de marca'],'Conteúdo com IA: gêmeos digitais, retratos cinematográficos, reels e filmes de marca, com direção de arte humana.'],
+      ['Crescimento','Lançar, testar, escalar',['Tráfego pago','Google Ads','Analytics','Plano mensal'],'Tráfego pago, Google Ads e analytics. Lançamos, testamos e escalamos o que funciona.']],
+ work:[['Imóveis, seguros e investimentos','Um site calmo e editorial que posiciona a Tamires como consultora de confiança em imóveis, proteção e investimento.'],
+       ['Energia solar · Orlando','Landing page de alta conversão para economia com energia solar, captando orçamentos em inglês, português e espanhol.'],
+       ['Onde o luxo encontra você','Experiência de uma página para carros de luxo e exóticos, com formulário de financiamento em etapas.'],
+       ['Hairstylist masculino de luxo · Sul da Flórida','Site escuro e cinematográfico para o hairstylist das celebridades, focado em agendamentos.'],
+       ['The Sovereign Legacy','Uma presença de marca monumental e multilíngue para uma holding privada.']],
+ journal:[['80/20','A regra 80/20 do conteúdo nas redes','Como manter as pessoas falando.'],['Twin','Criando seu gêmeo digital','Um mês de conteúdo sem um mês de gravações.'],['World','Universo de marca vs. manual de marca','Por que ecossistemas atmosféricos vencem.'],['Sun','Construindo a Solar Master','Fazendo energia limpa parecer um upgrade.']]},
+es:{n_services:'Servicios',n_work:'Trabajos',n_pricing:'Precios',n_about:'Nosotros',b_call:'Agendar llamada',b_start:'Iniciar proyecto',
+ h1:'Hecho en Miami',o_t:'Llamada de descubrimiento gratis',o_p:'Miami Versum crea marcas, sitios web y contenido con IA que te hacen visible y elegido. Cuéntanos qué estás construyendo y te mostramos por dónde empezar — sin costo, sin presión.',scroll:'Desliza para descubrir',
+ trust:'Confían en nosotros',svc_h:'Cómo Miami Versum convierte atención en ingresos.',
+ proc:'Sin plantillas. Construimos un mundo alrededor de tu marca.',p1:'Descubrir',p1t:'Una llamada breve para entender tu negocio, tu cliente y tus metas. Recibes propuesta, alcance y plazos claros.',p2:'Construir',p2t:'Iteraciones rápidas con avances frecuentes. Ves tu marca, sitio y contenido tomar forma cada pocos días.',p3:'Lanzar',p3t:'Publicamos, conectamos formularios, anuncios y analítica, y escalamos lo que funciona.',
+ pr_h:'La mejor inversión que harás este año',pl1:'Llamada de descubrimiento',pl1s:'Gratis',pl1t:'Revisamos tu marca, sitio y contenido y te mostramos qué corregir primero. El plan es tuyo.',pl2:'Proyectos de marca y web',pl2s:'Desde',pl2u:'/proyecto',pl2t:'Landing page en 1–2 semanas. Identidad de marca en 3–5. Marca y sitio completos en 6–10. Planes mensuales disponibles.',
+ ef_h:'El<br>efecto<br>Versum',ef_p:'Miami Versum es un estudio creativo nacido bajo el sol de Miami, liderado por su fundador Marcos Vorn. Creamos marcas con profundidad, donde cada punto de contacto pertenece al mismo universo.',
+ ef1u:'marcas activas',ef1:'Bienes raíces, energía solar, autos de lujo, estilismo de lujo y legado privado — todo hecho desde Miami.',ef2:'Idiomas en los que trabajamos: English, Português, Español.',ef3u:'semanas',ef3:'Del kickoff a una landing page publicada.',
+ wk_h:'Portafolio',next:'Desliza o toca para ver el siguiente',visit:'Ver sitio',
+ cl_h:'Convierte atención en oportunidad.<br>Hecho en Miami.<br>Únete al Versum.',about_alt:'El equipo de Miami Versum',cl_p:'En Miami Versum convertimos ideas ambiciosas en marcas que la gente recuerda. Escríbenos y respondemos en un día hábil.',
+ ph_name:'Nombre completo',ph_email:'Tu correo',ph_msg:'¿Qué estás construyendo?',send:'Enviar mensaje',
+ err:'Escribe tu nombre y un correo válido.',thanks:'Gracias, {n}. Te contactaremos pronto.',offline:'El formulario funciona cuando el sitio esté publicado.',
+ jr_h:'Diario',jr_s:'Notas desde el Versum',soon:'Próximamente',
+ back:'Volver arriba',s1:'Marca',s2:'Digital',s3:'Contenido',s4:'Crecimiento',f_studio:'Estudio',f_follow:'Síguenos',f_plus:'Más',f_contact:'Contacto',privacy:'Política de Privacidad',terms:'Términos y Condiciones',f_news:'Newsletter Versum',ph_news:'Tu correo para suscribirte',news_ok:'Listo, ya estás dentro.',
+ svc:[['Marca','Identidad con alma de Miami',['Naming','Logo y monograma','Sistema de identidad','Universo de marca'],'Naming, logo y monograma, sistemas de identidad y el universo de marca que une cada punto de contacto.'],
+      ['Digital','Sitios que venden mientras duermes',['Sitios web','Landing pages','E-commerce','Formularios y reservas'],'Sitios web, landing pages y e-commerce, hechos a mano y rápidos, con formularios y reservas que convierten.'],
+      ['Contenido','Un mes de contenido sin un mes de rodaje',['Gemelos digitales','Retratos con IA','Video corto','Películas de marca'],'Contenido con IA: gemelos digitales, retratos cinematográficos, reels y películas de marca, con dirección de arte humana.'],
+      ['Crecimiento','Lanzar, probar, escalar',['Publicidad en redes','Google Ads','Analítica','Plan mensual'],'Publicidad en redes, Google Ads y analítica. Lanzamos, probamos y escalamos lo que funciona.']],
+ work:[['Bienes raíces, seguros e inversiones','Un sitio sereno y editorial que posiciona a Tamires como asesora de confianza en bienes raíces, protección e inversión.'],
+       ['Energía solar · Orlando','Landing page de alta conversión para ahorro solar, que capta cotizaciones en inglés, portugués y español.'],
+       ['Donde el lujo te encuentra','Una experiencia de una página para autos de lujo y exóticos, con formulario de financiamiento por pasos.'],
+       ['Estilista masculino de lujo · Sur de Florida','Un sitio oscuro y cinematográfico para el estilista de las celebridades, enfocado en reservas.'],
+       ['The Sovereign Legacy','Una presencia de marca monumental y multilingüe para un holding privado.']],
+ journal:[['80/20','La regla 80/20 del contenido en redes','Cómo mantener a la gente hablando.'],['Twin','Creando tu gemelo digital','Un mes de contenido sin un mes de rodaje.'],['World','Universo de marca vs. manual de marca','Por qué los ecosistemas atmosféricos ganan.'],['Sun','Construyendo Solar Master','Hacer que la energía limpia se sienta como una mejora.']]}
+};
+
+const OVR={
+en:{n_process:'Process',o_p:"Miami Versum builds brands, websites and creative that get you seen and chosen. Tell us what you're building and we'll show you where to start — no cost, no pressure.",
+ pr_h:'How to start',pl2s:'Custom scope',pl2a:'Tailored',pl2t:"Every project is designed around your goal. Let's talk.",
+ ef_p:'Miami Versum is a creative studio born under the Miami sun, led by founder Marcos Vorn — more than 20 years in creative, design and branding, with work for major brands. Today, from Miami, we bring that eye to businesses that want to be remembered.',
+ ef1:'Real estate, solar, luxury cars, grooming, private legacy, content and tech — all built from Miami, as fast as your business needs.',
+ ef2n:'Any language',ef2:'In whatever language your clients speak.',ef3n:'Worldwide',ef3:'From Miami to the whole world.',
+ offline:'The form works once the site is live. Please try again shortly.',
+ svc2:['Content','Creative with real feeling',['Creative direction','Branding','Photography','Video','Campaigns'],'Creative direction, branding, photography, video and campaigns — made by people, with feeling.'],
+ work6:[['All-in-one business branding','A bold, multilingual site for a branding studio: photo, video, marketing and podcasting, with packages and a shop.'],['AI agents · Miami','A dark, tech-forward site with a live terminal hero, built in English, Portuguese and Spanish.']],
+ j2:['Feeling','Why feeling beats formulas','Creative direction people remember.']},
+pt:{n_process:'Processo',o_p:'A Miami Versum cria marcas, sites e criativos que fazem você ser visto e escolhido. Conte o que você está construindo e mostramos por onde começar — sem custo, sem pressão.',
+ pr_h:'Como começar',pl2s:'Escopo sob medida',pl2a:'Sob medida',pl2t:'Cada projeto é desenhado para o seu objetivo. Vamos conversar.',
+ ef_p:'A Miami Versum é um estúdio criativo nascido sob o sol de Miami, liderado pelo fundador Marcos Vorn — mais de 20 anos em criação, design e branding, com trabalhos para grandes marcas. Hoje, de Miami, levamos esse olhar para negócios que querem ser lembrados.',
+ ef1:'Imóveis, energia solar, carros de luxo, barbearia de luxo, legado privado, conteúdo e tecnologia — tudo feito a partir de Miami, no ritmo que o seu negócio precisa.',
+ ef2n:'Qualquer idioma',ef2:'Na língua que os seus clientes falam.',ef3n:'Mundo afora',ef3:'De Miami para o mundo inteiro.',
+ offline:'O formulário funciona quando o site estiver no ar. Tente novamente em instantes.',
+ svc2:['Conteúdo','Criativo com sentimento de verdade',['Direção criativa','Branding','Fotografia','Vídeo','Campanhas'],'Direção criativa, branding, fotografia, vídeo e campanhas — feitos por pessoas, com feeling.'],
+ work6:[['Branding completo para negócios','Um site forte e multilíngue para um estúdio de branding: foto, vídeo, marketing e podcast, com pacotes e loja.'],['Agentes de IA · Miami','Um site escuro e tecnológico, com terminal ao vivo no topo, em inglês, português e espanhol.']],
+ j2:['Feeling','Por que o feeling vence a fórmula','Direção criativa que as pessoas lembram.']},
+es:{n_process:'Proceso',o_p:'Miami Versum crea marcas, sitios web y creatividad que te hacen visible y elegido. Cuéntanos qué estás construyendo y te mostramos por dónde empezar — sin costo, sin presión.',
+ pr_h:'Cómo empezar',pl2s:'Alcance a medida',pl2a:'A medida',pl2t:'Cada proyecto se diseña según tu objetivo. Hablemos.',
+ ef_p:'Miami Versum es un estudio creativo nacido bajo el sol de Miami, liderado por su fundador Marcos Vorn — más de 20 años en creatividad, diseño y branding, con trabajos para grandes marcas. Hoy, desde Miami, llevamos esa mirada a negocios que quieren ser recordados.',
+ ef1:'Bienes raíces, energía solar, autos de lujo, estilismo de lujo, legado privado, contenido y tecnología — todo hecho desde Miami, al ritmo que tu negocio necesita.',
+ ef2n:'Cualquier idioma',ef2:'En el idioma que hablan tus clientes.',ef3n:'Todo el mundo',ef3:'De Miami para el mundo entero.',
+ offline:'El formulario funciona cuando el sitio esté publicado. Inténtalo de nuevo en un momento.',
+ svc2:['Contenido','Creatividad con sentimiento real',['Dirección creativa','Branding','Fotografía','Video','Campañas'],'Dirección creativa, branding, fotografía, video y campañas — hechos por personas, con feeling.'],
+ work6:[['Branding integral para negocios','Un sitio potente y multilingüe para un estudio de branding: foto, video, marketing y podcast, con paquetes y tienda.'],['Agentes de IA · Miami','Un sitio oscuro y tecnológico, con terminal en vivo en el hero, en inglés, portugués y español.']],
+ j2:['Feeling','Por qué el feeling vence a la fórmula','Dirección creativa que la gente recuerda.']}
+};
+for(const l in OVR){const o=OVR[l],t=T[l];const{svc2,work6,j2,...rest}=o;Object.assign(t,rest);t.svc[2]=svc2;t.work.push(...work6);t.journal[1]=j2;t.work.unshift(t.work.pop());}
+WORK.unshift(WORK.pop());
+const AB={"en":{"ab_k":"About","ab_h":"A creative studio for brands that want to be remembered.","ab_p1":"Miami Versum designs brands, websites and creative that make people stop, feel something and choose you. Built in Miami, in English, Spanish and Portuguese.","ab_p2":"We don't sell templates or packages. We build a world around your brand, shaped by your story, your client and your goals, and we refine it until every detail feels right.","ab_b1":"Book a free discovery call","ab_b2":"See our work","ab_how":"How we work","ab_h1":"Strategy first","ab_t1":"Every project starts with a discovery call to understand your business, your client and what a win looks like.","ab_h2b":"Built for your brand","ab_t2":"Every piece speaks like your brand and belongs to the same universe.","ab_h3":"You stay in control","ab_t3":"Frequent previews and clear steps. You see your brand take shape and approve every stage.","ab_who":"Who we work with","ab_whot":"Ambitious businesses and personal brands that want to look as good as they really are: real estate, solar, luxury, beauty, tech and more. In Miami and anywhere in the world.","ab_base":"Based in Miami, Florida.","ab_fk":"Founder","ab_fr":"Founder & Creative Director","ab_ft":"20+ years in creative, design and branding, with work for major brands. Every Miami Versum project is directed with that eye, from the first sketch to launch day."},"pt":{"ab_k":"Sobre","ab_h":"Um estúdio criativo para marcas que querem ser lembradas.","ab_p1":"A Miami Versum cria marcas, sites e criativos que fazem as pessoas pararem, sentirem algo e escolherem você. Feito em Miami, em inglês, espanhol e português.","ab_p2":"Não vendemos templates nem pacotes prontos. Construímos um mundo em volta da sua marca, a partir da sua história, do seu cliente e dos seus objetivos, e refinamos até cada detalhe estar no lugar.","ab_b1":"Agende uma call de descoberta grátis","ab_b2":"Veja nossos trabalhos","ab_how":"Como trabalhamos","ab_h1":"Estratégia primeiro","ab_t1":"Todo projeto começa com uma call de descoberta para entender o seu negócio, o seu cliente e o que é sucesso para você.","ab_h2b":"Feito para a sua marca","ab_t2":"Cada peça fala como a sua marca e pertence ao mesmo universo.","ab_h3":"Você no controle","ab_t3":"Prévias frequentes e etapas claras. Você vê a sua marca tomando forma e aprova cada fase.","ab_who":"Com quem trabalhamos","ab_whot":"Empresas e marcas pessoais ambiciosas que querem parecer tão boas quanto realmente são: imóveis, energia solar, luxo, beleza, tecnologia e mais. Em Miami e em qualquer lugar do mundo.","ab_base":"Sediada em Miami, Flórida.","ab_fk":"Fundador","ab_fr":"Fundador e Diretor Criativo","ab_ft":"Mais de 20 anos em criação, design e branding, com trabalhos para grandes marcas. Cada projeto da Miami Versum é dirigido com esse olhar, do primeiro rascunho ao dia do lançamento."},"es":{"ab_k":"Nosotros","ab_h":"Un estudio creativo para marcas que quieren ser recordadas.","ab_p1":"Miami Versum crea marcas, sitios web y creatividad que hacen que la gente se detenga, sienta algo y te elija. Hecho en Miami, en inglés, español y portugués.","ab_p2":"No vendemos plantillas ni paquetes. Construimos un mundo alrededor de tu marca, a partir de tu historia, tu cliente y tus metas, y lo refinamos hasta que cada detalle esté en su lugar.","ab_b1":"Agenda una llamada de descubrimiento gratis","ab_b2":"Mira nuestros trabajos","ab_how":"Cómo trabajamos","ab_h1":"Primero la estrategia","ab_t1":"Cada proyecto empieza con una llamada de descubrimiento para entender tu negocio, tu cliente y qué significa ganar para ti.","ab_h2b":"Hecho para tu marca","ab_t2":"Cada pieza habla como tu marca y pertenece al mismo universo.","ab_h3":"Tú tienes el control","ab_t3":"Avances frecuentes y pasos claros. Ves tu marca tomar forma y apruebas cada etapa.","ab_who":"Con quién trabajamos","ab_whot":"Empresas y marcas personales ambiciosas que quieren verse tan bien como realmente son: bienes raíces, energía solar, lujo, belleza, tecnología y más. En Miami y en cualquier parte del mundo.","ab_base":"Con sede en Miami, Florida.","ab_fk":"Fundador","ab_fr":"Fundador y Director Creativo","ab_ft":"Más de 20 años en creatividad, diseño y branding, con trabajos para grandes marcas. Cada proyecto de Miami Versum se dirige con esa mirada, del primer boceto al día del lanzamiento."}};
+for(const l in AB)Object.assign(T[l],AB[l]);
+/* v-lia (2026-12-03): full creative & marketing services, social media for influencers, founder title */
+const SV={
+en:{svc:[['Brand','Identity that feels like Miami',['Brand strategy','Naming','Logo & identity','Rebranding','Personal branding','Decks & media kits'],'Brand strategy and positioning, naming, logo and identity, rebranding and personal branding for founders and creators, plus the presentations, media kits and event visuals that carry it.'],
+  ['Digital','Sites that sell while you sleep',['Websites','Landing pages','E-commerce','UI / UX','SEO'],'Websites, landing pages, online stores and UI/UX for apps and platforms, hand-built and fast, in every language your clients speak.'],
+  ['Social & Content','Full social management, the way the big influencers play',['Social media management','Reels & TikTok','Photo & video','Motion & AI visuals','Copywriting','Brand partnerships'],'Complete social media management for influencers, creators and brands: strategy, content calendar, Reels and TikTok, photo, video, motion and AI visuals, community and brand partnerships.'],
+  ['Growth','Launch, test, scale',['Paid ads','Campaigns & launches','Funnels','Email marketing','Performance & insights'],'Paid ads on Meta, Google, TikTok and YouTube, campaigns and launches, funnels and email marketing. We read the data, keep what works and scale it.']],
+ s3:'Social & Content',ab_fr:'Digital Structures Architect',o_p:"Miami Versum builds brands, websites, social media and creative that get you seen and chosen. Tell us what you're building and we'll show you where to start — no cost, no pressure.",
+ ab_whot:'Ambitious businesses, influencers, creators and personal brands that want to look as good as they really are: real estate, solar, luxury, beauty, tech and more. In Miami and anywhere in the world.'},
+pt:{svc:[['Marca','Identidade com cara de Miami',['Estratégia de marca','Naming','Logo e identidade','Rebranding','Marca pessoal','Apresentações e media kits'],'Estratégia e posicionamento de marca, naming, logo e identidade, rebranding e marca pessoal para fundadores e criadores, além das apresentações, media kits e visuais de eventos que levam a marca adiante.'],
+  ['Digital','Sites que vendem enquanto você dorme',['Sites','Landing pages','E-commerce','UI / UX','SEO'],'Sites, landing pages, lojas online e UI/UX para apps e plataformas, feitos à mão e rápidos, em todos os idiomas que os seus clientes falam.'],
+  ['Social e Conteúdo','Gestão completa de redes, do jeito que os grandes influenciadores jogam',['Gestão de redes sociais','Reels e TikTok','Foto e vídeo','Motion e visuais com IA','Copywriting','Parcerias com marcas'],'Gestão completa de redes sociais para influenciadores, criadores e marcas: estratégia, calendário de conteúdo, Reels e TikTok, foto, vídeo, motion e visuais com IA, comunidade e parcerias com marcas.'],
+  ['Crescimento','Lançar, testar, escalar',['Anúncios','Campanhas e lançamentos','Funis','E-mail marketing','Performance e insights'],'Anúncios no Meta, Google, TikTok e YouTube, campanhas e lançamentos, funis e e-mail marketing. Lemos os dados, mantemos o que funciona e escalamos.']],
+ s3:'Social e Conteúdo',ab_fr:'Arquiteto de Estruturas Digitais',o_p:'A Miami Versum cria marcas, sites, redes sociais e criativos que fazem você ser visto e escolhido. Conte o que você está construindo e mostramos por onde começar — sem custo, sem pressão.',
+ ab_whot:'Empresas ambiciosas, influenciadores, criadores e marcas pessoais que querem parecer tão bons quanto realmente são: imóveis, energia solar, luxo, beleza, tecnologia e mais. Em Miami e em qualquer lugar do mundo.'},
+es:{svc:[['Marca','Identidad con alma de Miami',['Estrategia de marca','Naming','Logo e identidad','Rebranding','Marca personal','Presentaciones y media kits'],'Estrategia y posicionamiento de marca, naming, logo e identidad, rebranding y marca personal para fundadores y creadores, además de las presentaciones, media kits y visuales de eventos que la llevan adelante.'],
+  ['Digital','Sitios que venden mientras duermes',['Sitios web','Landing pages','E-commerce','UI / UX','SEO'],'Sitios web, landing pages, tiendas online y UI/UX para apps y plataformas, hechos a mano y rápidos, en todos los idiomas que hablan tus clientes.'],
+  ['Social y Contenido','Gestión completa de redes, como juegan los grandes influencers',['Gestión de redes sociales','Reels y TikTok','Foto y video','Motion y visuales con IA','Copywriting','Alianzas con marcas'],'Gestión completa de redes sociales para influencers, creadores y marcas: estrategia, calendario de contenido, Reels y TikTok, foto, video, motion y visuales con IA, comunidad y alianzas con marcas.'],
+  ['Crecimiento','Lanzar, probar, escalar',['Anuncios','Campañas y lanzamientos','Embudos','Email marketing','Performance e insights'],'Anuncios en Meta, Google, TikTok y YouTube, campañas y lanzamientos, embudos y email marketing. Leemos los datos, mantenemos lo que funciona y lo escalamos.']],
+ s3:'Social y Contenido',ab_fr:'Arquitecto de Estructuras Digitales',o_p:'Miami Versum crea marcas, sitios web, redes sociales y creatividad que te hacen visible y elegido. Cuéntanos qué estás construyendo y te mostramos por dónde empezar — sin costo, sin presión.',
+ ab_whot:'Negocios ambiciosos, influencers, creadores y marcas personales que quieren verse tan bien como realmente son: bienes raíces, energía solar, lujo, belleza, tecnología y más. En Miami y en cualquier parte del mundo.'}
+};
+for(const l in SV)Object.assign(T[l],SV[l]);
+/* journal articles: '## ' = subheading, '* ' = sign-off line */
+const ARTICLES={
+en:[
+['The 80/20 rule of social content','How to keep people talking.',[
+"Most brands treat social media like a billboard. Post the offer, post the price, post the offer again. Then they wonder why nobody engages.",
+"The 80/20 rule is simple: 80% of what you publish should give something to your audience, and only 20% should ask for something back.",
+"## What the 80% looks like","Behind the scenes. The process, the mistakes, the details nobody else shows. Ideas that teach your client something useful about their own world. Stories about the people who make your business work. Moments that make someone stop scrolling because it feels real, not rehearsed.",
+"## What the 20% looks like","The offer. The launch. The call to book, buy or visit. When the 80% is done right, the 20% doesn't feel like an interruption. It feels like the natural next step, because people already trust you.",
+"## Why it works","Attention is earned, not bought. Every post that gives value builds a small deposit of trust. When you finally ask, people say yes because you've already shown up for them dozens of times.",
+"## How we apply it","At Miami Versum, every content plan starts with this balance. We map the stories a brand can tell, the knowledge it can share and the moments it can open up. Then we place the offers where they'll land with the most weight. The result is a feed people actually want to follow, not one they tolerate.",
+"Keep giving. Ask with intention. That's how you keep people talking."]],
+['Why feeling beats formulas','Creative direction people remember.',[
+"There's a formula for everything now. The right hook in the first three seconds. The trending sound. The template that \"always converts.\" And yet most of it disappears from memory the moment you scroll past.",
+"People don't remember formulas. They remember how something made them feel.",
+"## The problem with playing it safe","Formulas are built from what worked for someone else, yesterday. Follow them closely and you end up looking like everyone else, today. Your brand becomes efficient, but forgettable.",
+"## What feeling actually means","Feeling is the light in a photograph that makes you want to be there. It's the pause before a line in a video. The color that tells you a brand is calm, or bold, or luxurious before you read a word. It comes from taste, intuition and experience, the things no checklist can replace.",
+"## Direction, not decoration","Creative direction is the discipline of making every choice serve that feeling: the casting, the location, the typography, the rhythm of the edit, the words on the screen. When everything points the same way, the audience doesn't just see your brand. They feel it.",
+"## How we work","After more than 20 years in creative, design and branding, we've learned to start with one question: how should people feel when they meet this brand? Every photo, video and campaign we create is built backwards from that answer.",
+"Formulas get you seen. Feeling gets you remembered."]],
+['A brand universe vs. a brand guide','Why atmospheric ecosystems win.',[
+"Every brand has a guide. A PDF with the logo, the colors, the fonts and a few rules about spacing. It's useful. It's also where most brands stop, and that's the problem.",
+"A guide tells you how to use a brand. A universe tells you how to live inside it.",
+"## What a brand guide gives you","Consistency. The logo is never stretched, the blue is always the right blue. Necessary, but it doesn't make anyone care.",
+"## What a brand universe gives you","Atmosphere. A point of view on the world. How the brand sounds when it speaks, what it would photograph, what music plays in its spaces, how it greets someone for the first time and how it says goodbye. A universe is the reason two brands with the same product feel completely different.",
+"## Why universes win","People don't connect with logos. They connect with worlds they want to belong to. When every touchpoint, from a website to an Instagram story to a business card, comes from the same universe, the brand stops feeling like a company and starts feeling like a place.",
+"## How we build them","That's where our name comes from. At Miami Versum, we don't just deliver a logo and a style guide. We design the whole world around a brand: the visual language, the tone, the imagery, the experiences. Then we make sure every piece belongs to it.",
+"A guide keeps a brand consistent. A universe makes it unforgettable."]],
+['Building Miami iX','Designing an AI workforce people actually trust.',[
+"Miami iX came to us with a bold promise: AI agents that find buyers, start the conversation and close the sale, 24/7, for a fraction of the cost of a full-time hire. The technology was powerful. The challenge was making it feel real, credible and human from the first second on screen.",
+"## The idea: show the work, don't explain it","Most AI companies hide behind abstract gradients and vague claims. We went the other way. The hero is a live terminal where agents report their work as it happens: a qualified buyer, a booked call, a support ticket resolved. Visitors see the workforce operating before they read a single paragraph.",
+"## Design: editorial, black and white, zero noise","We built the identity around restraint. Large editorial type, deep black, generous negative space and a single thin line connecting MIAMI to \"iX\" in the logo. Behind the headline, a constellation of nodes moves slowly, a visual metaphor for agents connected and always on.",
+"## Structure: a workforce, not a feature list","Instead of listing capabilities, we organized the offer the way a business thinks about hiring: Sales Agent, Customer Support, Voice Receptionist, Manager, Marketing, Executive Assistant, Operations, Finance, and custom agents. Each one reads like a role you can fill tomorrow. A clear six-step deployment protocol shows exactly how an agent goes from idea to live.",
+"## Built for the world","The site launches in English, Portuguese and Spanish, and the agents themselves speak whatever language the client needs. Every section was designed mobile-first, fast and light, because the people who buy this are running businesses from their phones.",
+"## The result","A brand that feels enterprise-grade without feeling cold. Technology made understandable, design that builds trust, and a creative direction that turns an invisible product into something you can see working.",
+"* Built in Miami by Miami Versum."]]
+],
+pt:[
+['A regra 80/20 do conteúdo nas redes','Como manter as pessoas falando.',[
+"A maioria das marcas trata as redes sociais como um outdoor. Posta a oferta, posta o preço, posta a oferta de novo. Depois não entende por que ninguém interage.",
+"A regra 80/20 é simples: 80% do que você publica deve entregar algo ao seu público, e só 20% deve pedir algo em troca.",
+"## Como são os 80%","Bastidores. O processo, os erros, os detalhes que ninguém mostra. Ideias que ensinam algo útil ao seu cliente sobre o mundo dele. Histórias das pessoas que fazem o seu negócio funcionar. Momentos que fazem alguém parar de rolar a tela porque parecem reais, não ensaiados.",
+"## Como são os 20%","A oferta. O lançamento. O convite para agendar, comprar ou visitar. Quando os 80% são bem feitos, os 20% não parecem uma interrupção. Parecem o próximo passo natural, porque as pessoas já confiam em você.",
+"## Por que funciona","Atenção se conquista, não se compra. Cada post que entrega valor faz um pequeno depósito de confiança. Quando você finalmente pede, as pessoas dizem sim porque você já apareceu para elas dezenas de vezes.",
+"## Como aplicamos","Na Miami Versum, todo plano de conteúdo começa com esse equilíbrio. Mapeamos as histórias que a marca pode contar, o conhecimento que pode compartilhar e os momentos que pode abrir. Depois posicionamos as ofertas onde elas vão ter mais peso. O resultado é um feed que as pessoas querem seguir, não um que elas toleram.",
+"Continue entregando. Peça com intenção. É assim que você mantém as pessoas falando."]],
+['Por que o feeling vence a fórmula','Direção criativa que as pessoas lembram.',[
+"Hoje existe fórmula para tudo. O gancho certo nos primeiros três segundos. O áudio do momento. O template que \"sempre converte\". Mesmo assim, quase tudo some da memória no instante em que você rola a tela.",
+"As pessoas não lembram de fórmulas. Lembram de como algo as fez sentir.",
+"## O problema de jogar no seguro","Fórmulas nascem do que funcionou para outra pessoa, ontem. Siga à risca e você acaba parecido com todo mundo, hoje. Sua marca fica eficiente, mas esquecível.",
+"## O que é feeling de verdade","Feeling é a luz numa foto que dá vontade de estar ali. É a pausa antes de uma frase num vídeo. A cor que diz que uma marca é calma, ousada ou luxuosa antes de você ler uma palavra. Vem de gosto, intuição e experiência, coisas que nenhum checklist substitui.",
+"## Direção, não decoração","Direção criativa é a disciplina de fazer cada escolha servir a esse feeling: o casting, a locação, a tipografia, o ritmo da edição, as palavras na tela. Quando tudo aponta para o mesmo lado, o público não só vê a sua marca. Ele sente.",
+"## Como trabalhamos","Depois de mais de 20 anos em criação, design e branding, aprendemos a começar com uma pergunta: como as pessoas devem se sentir ao conhecer esta marca? Cada foto, vídeo e campanha que criamos é construída a partir dessa resposta.",
+"Fórmulas fazem você ser visto. Feeling faz você ser lembrado."]],
+['Universo de marca vs. manual de marca','Por que ecossistemas atmosféricos vencem.',[
+"Toda marca tem um manual. Um PDF com o logo, as cores, as fontes e algumas regras de espaçamento. É útil. Também é onde a maioria das marcas para, e esse é o problema.",
+"Um manual diz como usar uma marca. Um universo diz como viver dentro dela.",
+"## O que um manual entrega","Consistência. O logo nunca é esticado, o azul é sempre o azul certo. Necessário, mas não faz ninguém se importar.",
+"## O que um universo de marca entrega","Atmosfera. Um ponto de vista sobre o mundo. Como a marca soa quando fala, o que ela fotografaria, que música toca nos seus espaços, como ela cumprimenta alguém pela primeira vez e como se despede. O universo é o motivo de duas marcas com o mesmo produto parecerem completamente diferentes.",
+"## Por que universos vencem","As pessoas não se conectam com logos. Elas se conectam com mundos a que querem pertencer. Quando cada ponto de contato, do site ao story do Instagram e ao cartão de visita, vem do mesmo universo, a marca deixa de parecer uma empresa e passa a parecer um lugar.",
+"## Como construímos","É daí que vem o nosso nome. Na Miami Versum, não entregamos só um logo e um manual. Desenhamos o mundo inteiro em volta da marca: a linguagem visual, o tom, as imagens, as experiências. E garantimos que cada peça pertença a ele.",
+"Um manual mantém a marca consistente. Um universo a torna inesquecível."]],
+['Construindo a Miami iX','Desenhando uma equipe de IA em que as pessoas confiam.',[
+"A Miami iX chegou até nós com uma promessa ousada: agentes de IA que encontram compradores, iniciam a conversa e fecham a venda, 24/7, por uma fração do custo de um funcionário. A tecnologia era poderosa. O desafio era fazer tudo parecer real, confiável e humano desde o primeiro segundo na tela.",
+"## A ideia: mostrar o trabalho, não explicar","A maioria das empresas de IA se esconde atrás de gradientes abstratos e promessas vagas. Fizemos o contrário. O topo do site é um terminal ao vivo em que os agentes relatam o trabalho enquanto ele acontece: um comprador qualificado, uma ligação marcada, um chamado resolvido. O visitante vê a equipe trabalhando antes de ler um único parágrafo.",
+"## Design: editorial, preto e branco, zero ruído","Construímos a identidade com contenção. Tipografia editorial grande, preto profundo, muito espaço negativo e uma única linha fina ligando MIAMI ao \"iX\" no logo. Atrás do título, uma constelação de pontos se move devagar, uma metáfora visual de agentes conectados e sempre ativos.",
+"## Estrutura: uma equipe, não uma lista de recursos","Em vez de listar funcionalidades, organizamos a oferta do jeito que um negócio pensa em contratar: Agente de Vendas, Atendimento, Recepcionista de Voz, Gerente, Marketing, Assistente Executivo, Operações, Financeiro e agentes personalizados. Cada um parece uma vaga que você pode preencher amanhã. Um protocolo claro de implantação em seis etapas mostra como um agente vai da ideia ao ar.",
+"## Feito para o mundo","O site nasce em inglês, português e espanhol, e os próprios agentes falam o idioma que o cliente precisar. Cada seção foi pensada primeiro para o celular, rápida e leve, porque quem compra isso comanda o negócio pelo telefone.",
+"## O resultado","Uma marca com nível enterprise sem parecer fria. Tecnologia que se entende, design que gera confiança e uma direção criativa que transforma um produto invisível em algo que você vê funcionando.",
+"* Feito em Miami pela Miami Versum."]]
+],
+es:[
+['La regla 80/20 del contenido en redes','Cómo mantener a la gente hablando.',[
+"La mayoría de las marcas trata las redes sociales como una valla publicitaria. Publica la oferta, publica el precio, publica la oferta otra vez. Luego no entiende por qué nadie interactúa.",
+"La regla 80/20 es simple: el 80% de lo que publicas debe darle algo a tu audiencia, y solo el 20% debe pedir algo a cambio.",
+"## Cómo es el 80%","Detrás de escena. El proceso, los errores, los detalles que nadie más muestra. Ideas que le enseñan algo útil a tu cliente sobre su propio mundo. Historias de las personas que hacen funcionar tu negocio. Momentos que hacen que alguien deje de deslizar porque se sienten reales, no ensayados.",
+"## Cómo es el 20%","La oferta. El lanzamiento. La invitación a reservar, comprar o visitar. Cuando el 80% está bien hecho, el 20% no se siente como una interrupción. Se siente como el siguiente paso natural, porque la gente ya confía en ti.",
+"## Por qué funciona","La atención se gana, no se compra. Cada publicación que aporta valor hace un pequeño depósito de confianza. Cuando por fin pides, la gente dice que sí porque ya apareciste para ella decenas de veces.",
+"## Cómo lo aplicamos","En Miami Versum, cada plan de contenido empieza con este equilibrio. Mapeamos las historias que una marca puede contar, el conocimiento que puede compartir y los momentos que puede abrir. Luego colocamos las ofertas donde tendrán más peso. El resultado es un feed que la gente quiere seguir, no uno que tolera.",
+"Sigue dando. Pide con intención. Así mantienes a la gente hablando."]],
+['Por qué el feeling vence a la fórmula','Dirección creativa que la gente recuerda.',[
+"Hoy existe una fórmula para todo. El gancho correcto en los primeros tres segundos. El audio de moda. La plantilla que \"siempre convierte\". Y aun así, casi todo desaparece de la memoria en cuanto sigues deslizando.",
+"La gente no recuerda fórmulas. Recuerda cómo algo la hizo sentir.",
+"## El problema de ir a lo seguro","Las fórmulas nacen de lo que funcionó para otro, ayer. Síguelas al pie de la letra y terminarás pareciéndote a todos, hoy. Tu marca se vuelve eficiente, pero olvidable.",
+"## Qué es realmente el feeling","El feeling es la luz en una foto que te hace querer estar ahí. Es la pausa antes de una frase en un video. El color que te dice que una marca es serena, audaz o lujosa antes de leer una palabra. Nace del gusto, la intuición y la experiencia, cosas que ningún checklist reemplaza.",
+"## Dirección, no decoración","La dirección creativa es la disciplina de hacer que cada decisión sirva a ese feeling: el casting, la locación, la tipografía, el ritmo de la edición, las palabras en pantalla. Cuando todo apunta en la misma dirección, el público no solo ve tu marca. La siente.",
+"## Cómo trabajamos","Después de más de 20 años en creatividad, diseño y branding, aprendimos a empezar con una pregunta: ¿cómo debe sentirse la gente al conocer esta marca? Cada foto, video y campaña que creamos se construye a partir de esa respuesta.",
+"Las fórmulas te hacen visible. El feeling te hace inolvidable."]],
+['Universo de marca vs. manual de marca','Por qué los ecosistemas atmosféricos ganan.',[
+"Toda marca tiene un manual. Un PDF con el logo, los colores, las tipografías y algunas reglas de espaciado. Es útil. También es donde la mayoría de las marcas se detiene, y ese es el problema.",
+"Un manual te dice cómo usar una marca. Un universo te dice cómo vivir dentro de ella.",
+"## Lo que te da un manual","Consistencia. El logo nunca se estira, el azul siempre es el azul correcto. Necesario, pero no hace que a nadie le importe.",
+"## Lo que te da un universo de marca","Atmósfera. Un punto de vista sobre el mundo. Cómo suena la marca cuando habla, qué fotografiaría, qué música suena en sus espacios, cómo saluda a alguien por primera vez y cómo se despide. El universo es la razón por la que dos marcas con el mismo producto se sienten completamente distintas.",
+"## Por qué ganan los universos","La gente no se conecta con logos. Se conecta con mundos a los que quiere pertenecer. Cuando cada punto de contacto, desde el sitio web hasta una historia de Instagram o una tarjeta de presentación, viene del mismo universo, la marca deja de sentirse como una empresa y empieza a sentirse como un lugar.",
+"## Cómo los construimos","De ahí viene nuestro nombre. En Miami Versum no entregamos solo un logo y un manual. Diseñamos el mundo entero alrededor de una marca: el lenguaje visual, el tono, las imágenes, las experiencias. Y nos aseguramos de que cada pieza pertenezca a él.",
+"Un manual mantiene una marca consistente. Un universo la vuelve inolvidable."]],
+['Construyendo Miami iX','Diseñando un equipo de IA en el que la gente confía.',[
+"Miami iX llegó a nosotros con una promesa audaz: agentes de IA que encuentran compradores, inician la conversación y cierran la venta, 24/7, por una fracción del costo de un empleado. La tecnología era poderosa. El reto era que se sintiera real, creíble y humana desde el primer segundo en pantalla.",
+"## La idea: mostrar el trabajo, no explicarlo","La mayoría de las empresas de IA se esconde detrás de degradados abstractos y promesas vagas. Hicimos lo contrario. El inicio del sitio es una terminal en vivo donde los agentes reportan su trabajo mientras ocurre: un comprador calificado, una llamada agendada, un ticket resuelto. El visitante ve al equipo trabajando antes de leer un solo párrafo.",
+"## Diseño: editorial, blanco y negro, cero ruido","Construimos la identidad con contención. Tipografía editorial grande, negro profundo, mucho espacio negativo y una sola línea fina que une MIAMI con \"iX\" en el logo. Detrás del titular, una constelación de puntos se mueve despacio, una metáfora visual de agentes conectados y siempre activos.",
+"## Estructura: un equipo, no una lista de funciones","En lugar de listar capacidades, organizamos la oferta como un negocio piensa en contratar: Agente de Ventas, Atención al Cliente, Recepcionista de Voz, Gerente, Marketing, Asistente Ejecutivo, Operaciones, Finanzas y agentes personalizados. Cada uno se lee como un puesto que puedes cubrir mañana. Un protocolo claro de implementación en seis pasos muestra cómo un agente pasa de la idea a estar activo.",
+"## Hecho para el mundo","El sitio se lanza en inglés, portugués y español, y los agentes hablan el idioma que el cliente necesite. Cada sección se diseñó primero para el celular, rápida y ligera, porque quienes compran esto dirigen su negocio desde el teléfono.",
+"## El resultado","Una marca de nivel enterprise que no se siente fría. Tecnología que se entiende, diseño que genera confianza y una dirección creativa que convierte un producto invisible en algo que ves funcionando.",
+"* Hecho en Miami por Miami Versum."]]
+]};
+const JX={en:{read:'Read article',close:'Close',r_cta:'Ready to build your world?'},pt:{read:'Ler artigo',close:'Fechar',r_cta:'Pronto para construir o seu mundo?'},es:{read:'Leer artículo',close:'Cerrar',r_cta:'¿Listo para construir tu mundo?'}};
+const JLAB=['80/20','FEELING','WORLD','iX'];
+for(const l in T){Object.assign(T[l],JX[l]);T[l].journal=ARTICLES[l].map((a,i)=>[JLAB[i],a[0],a[1]]);}
+/* journal art: generative loops, run only while visible */
+const ART={
+ b8020: (x,w,h,t)=>{x.fillStyle='#ff3316';x.fillRect(0,0,w,h);const n=10,g=w*.018,bw=(w*.86-g*(n-1))/n,x0=w*.07;
+  for(let i=0;i<n;i++){const hh=h*(.22+.42*(.5+.5*Math.sin(t*1.4+i*.55)));const xx=x0+i*(bw+g),yy=h*.7-hh;
+   if(i<8){x.fillStyle='rgba(255,255,255,.92)';x.fillRect(xx,yy,bw,hh)}else{x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(xx+1,yy+1,bw-2,hh-2)}}
+  x.fillStyle='rgba(255,255,255,.5)';x.fillRect(x0,h*.7+6,w*.86,1.5)},
+ feeling: (x,w,h,t)=>{x.fillStyle='#111';x.fillRect(0,0,w,h);for(let k=0;k<22;k++){const p=k/22;x.beginPath();
+  for(let i=0;i<=60;i++){const u=i/60,xx=u*w,yy=h*(.18+p*.55)+Math.sin(u*5+t*.9+p*3)*h*.07*(1+Math.sin(t*.5+p*6)*.5)+Math.sin(u*11-t*1.3)*h*.015;i?x.lineTo(xx,yy):x.moveTo(xx,yy)}
+  x.strokeStyle=k%7===3?'rgba(255,51,22,.95)':`rgba(255,255,255,${.12+p*.45})`;x.lineWidth=k%7===3?2:1.1;x.stroke()}},
+ world: (x,w,h,t)=>{x.fillStyle='#f0efef';x.fillRect(0,0,w,h);const r=Math.min(w,h)*.36,amp=Math.max(0,w/2-r-14),cx=w/2+amp*Math.sin(t*.45),cy=h*.42,rot=t*.35,tl=.35;
+  for(let la=-80;la<=80;la+=10){const a=la*Math.PI/180;for(let lo=0;lo<360;lo+=8){const b=lo*Math.PI/180+rot;
+   let X=Math.cos(a)*Math.sin(b),Y=Math.sin(a),Z=Math.cos(a)*Math.cos(b);const Y2=Y*Math.cos(tl)-Z*Math.sin(tl),Z2=Y*Math.sin(tl)+Z*Math.cos(tl);
+   if(Z2<0)continue;x.fillStyle=(la===0)?'#ff3316':`rgba(27,4,1,${.25+Z2*.7})`;x.beginPath();x.arc(cx+X*r,cy-Y2*r,1+Z2*1.8,0,7);x.fill()}}
+  x.strokeStyle='rgba(27,4,1,.25)';x.lineWidth=1;x.beginPath();x.arc(cx,cy,r+6,0,7);x.stroke()},
+ // iX — agent network with orange pulses
+ ix:(x,w,h,t)=>{x.fillStyle='#0b0b0b';x.fillRect(0,0,w,h);const N=26,P=[];
+  for(let i=0;i<N;i++){const a=i*2.399,rr=.15+.33*((i*37)%26)/26;P.push([w*(.58+Math.cos(a+t*.05)*rr*.75)+Math.sin(t*.4+i)*6,h*(.42+Math.sin(a+t*.05)*rr*.95)+Math.cos(t*.35+i)*5])}
+  for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const dx=P[i][0]-P[j][0],dy=P[i][1]-P[j][1],d=Math.hypot(dx,dy),m=Math.min(w,h)*.3;if(d<m){x.strokeStyle=`rgba(255,255,255,${.22*(1-d/m)})`;x.lineWidth=1;x.beginPath();x.moveTo(P[i][0],P[i][1]);x.lineTo(P[j][0],P[j][1]);x.stroke();
+    const k=(i*7+j*3)%11;if(k<2){const u=((t*.5+i*.13+j*.07)%1);x.fillStyle='#ff3316';x.beginPath();x.arc(P[i][0]-dx*u,P[i][1]-dy*u,2.2,0,7);x.fill()}}}
+  P.forEach((p,i)=>{const on=(Math.sin(t*1.6+i*1.7)>.75);x.fillStyle=on?'#ff3316':'rgba(255,255,255,.85)';x.beginPath();x.arc(p[0],p[1],on?3.4:2,0,7);x.fill();if(on){x.strokeStyle='rgba(255,51,22,.4)';x.beginPath();x.arc(p[0],p[1],8+4*Math.sin(t*4),0,7);x.stroke()}})},
+ // 01 Discover — radar sweep over a dot grid (transparent: card bg shows)
+ discover:(x,w,h,t)=>{x.clearRect(0,0,w,h);const cx=w*.5,cy=h*.46,R0=Math.min(w,h)*.42,a=t*1.1,g=Math.max(14,w/14);
+  for(let yy=g;yy<h*.8;yy+=g)for(let xx=g/2;xx<w;xx+=g){const dx=xx-cx,dy=yy-cy,d=Math.hypot(dx,dy);if(d>R0)continue;
+   let da=(Math.atan2(dy,dx)-a)%(Math.PI*2);if(da<0)da+=Math.PI*2;const lit=Math.max(0,1-da/1.6);const hit=((xx*7+yy*3)|0)%9===0;
+   x.fillStyle=`rgba(255,255,255,${.25+lit*.75})`;x.beginPath();x.arc(xx,yy,hit&&lit>.6?4:1.6+lit*1.2,0,7);x.fill()}
+  for(let i=1;i<=3;i++){x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1;x.beginPath();x.arc(cx,cy,R0*i/3,0,7);x.stroke()}
+  const gr=x.createConicGradient?x.createConicGradient(a-1.6,cx,cy):null;
+  if(gr){gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.25,'rgba(255,255,255,.28)');gr.addColorStop(.2501,'rgba(255,255,255,0)');x.fillStyle=gr;x.beginPath();x.arc(cx,cy,R0,0,7);x.fill()}
+  x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*R0,cy+Math.sin(a)*R0);x.stroke()},
+ // 02 Build — blocks assembling a page, then resetting
+ build:(x,w,h,t)=>{x.clearRect(0,0,w,h);const C=4,Rw=6,pad=w*.1,top=h*.2,gw=(w-pad*2)/C,gh=(h*.52)/Rw,cyc=(t*.55)%1.25,prog=Math.min(1,cyc);
+  const cells=[[0,0,4,1],[0,1,2,2],[2,1,2,1],[2,2,1,1],[3,2,1,1],[0,3,1,1],[1,3,1,1],[2,3,2,2],[0,4,2,1],[0,5,4,1]];
+  cells.forEach((c,i)=>{const s=i/cells.length,p=Math.max(0,Math.min(1,(prog-s)*cells.length*.8)),e=1-Math.pow(1-p,3);
+   const X=pad+c[0]*gw+3,Y=top+c[1]*gh+3,W=c[2]*gw-6,H=c[3]*gh-6;x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;x.strokeRect(X,Y,W,H);
+   if(e>0){x.fillStyle=i===7?'#ff3316':`rgba(255,255,255,${i===0?.9:.16})`;x.fillRect(X,Y+(1-e)*-24,W,H*e)}});
+  const cx=pad+((prog*cells.length|0)%C)*gw+gw/2;x.fillStyle='#ff3316';x.fillRect(cx-1,top-14,2,10)},
+ // 03 Launch — growth curve drawing with arrow
+ launch:(x,w,h,t)=>{x.clearRect(0,0,w,h);const L0=w*.1,R1=w*.9,B=h*.72,T0=h*.2,cyc=(t*.35)%1.2,p=Math.min(1,cyc);
+  x.strokeStyle='rgba(27,4,1,.12)';x.lineWidth=1;for(let i=0;i<=5;i++){const y=T0+(B-T0)*i/5;x.beginPath();x.moveTo(L0,y);x.lineTo(R1,y);x.stroke()}
+  const f=u=>B-(B-T0)*(Math.pow(u,2.2)*.92+.04*Math.sin(u*12)*u);x.strokeStyle='#1b0401';x.lineWidth=3;x.beginPath();
+  const n=80;let ex=L0,ey=f(0);for(let i=0;i<=n*p;i++){const u=i/n;ex=L0+(R1-L0)*u;ey=f(u);i?x.lineTo(ex,ey):x.moveTo(ex,ey)}x.stroke();
+  const u2=Math.max(0,p-.02),ax=L0+(R1-L0)*u2,ay=f(u2),ang=Math.atan2(ey-ay,ex-ax||1);
+  x.save();x.translate(ex,ey);x.rotate(ang);x.fillStyle='#ff3316';x.beginPath();x.moveTo(10,0);x.lineTo(-8,-7);x.lineTo(-8,7);x.closePath();x.fill();x.restore();
+  for(let i=1;i<6;i++){const u=i/6;if(u<=p){x.fillStyle='#1b0401';x.beginPath();x.arc(L0+(R1-L0)*u,f(u),3,0,7);x.fill()}}}
+};
+const jVis=new Set();let jRAF=0;
+const jIO=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?jVis.add(e.target):jVis.delete(e.target));if(jVis.size&&!jRAF&&!R)jRAF=requestAnimationFrame(jLoop)},{threshold:.05});
+function jDraw(c,t){const w=c.clientWidth,h=c.clientHeight;if(!w)return;const d=Math.min(2,devicePixelRatio||1);
+  if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);ART[c.dataset.art](x,w,h,t)}
+function jLoop(ms){jRAF=0;if(!jVis.size)return;jVis.forEach(c=>jDraw(c,ms/1000));jRAF=requestAnimationFrame(jLoop)}
+const JART=['b8020','feeling','world','ix'];
+function jArt(){$$('#jgrid canvas').forEach((c,i)=>{c.dataset.art=JART[i];jDraw(c,1.5);jIO.observe(c)});$$('.pc canvas').forEach(c=>{jDraw(c,1.5);jIO.observe(c)})}
+let L='en';const tr=k=>T[L][k]??T.en[k]??k;
+
+/* services tabs */
+let si=0;
+function svcBuild(){const ul=$('#tablist');ul.innerHTML='';T[L].svc.forEach((s,i)=>{const li=document.createElement('li');const b=document.createElement('button');
+  b.setAttribute('role','tab');b.id='tab'+i;b.setAttribute('aria-controls','panel');b.textContent=s[0];b.onclick=()=>svcShow(i);
+  b.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();svcShow((si+1)%4,1)}if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();svcShow((si+3)%4,1)}};
+  li.appendChild(b);ul.appendChild(li)});svcShow(si)}
+function svcShow(i,focus){si=i;const s=T[L].svc[i];$$('#tablist button').forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1});if(focus)$('#tab'+i).focus();
+  $('#panel').setAttribute('aria-labelledby','tab'+i);$('#chips').innerHTML='';s[2].forEach(c=>{const sp=document.createElement('span');sp.textContent=c;$('#chips').appendChild(sp)});
+  $('#pTitle').textContent=s[1];$('#pTag').textContent=s[0];$('#pText').textContent=s[3];const img=$('#pImg');img.src='work/'+SVC_IMG[i]+'.jpg';img.alt=s[0]}
+
+/* work carousel */
+let wi=0;const wd=$('#wdots');WORK.forEach((w,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',w[0]);b.onclick=()=>wShow(i);wd.appendChild(b)});
+function wShow(i){wi=i;const [n,k,u]=WORK[i],[c,t]=T[L].work[i];const img=$('#wImg');img.style.opacity=.2;setTimeout(()=>{img.src='work/'+k+'.jpg';img.alt=n;img.style.opacity=1},R?0:180);
+  $('#wName').textContent=n==='Miami iX'?'MIAMI iX':n.toUpperCase();$('#wCat').textContent=c;$('#wText').textContent=t;$('#wLink').href=u;[...wd.children].forEach((b,j)=>b.classList.toggle('on',j===i))}
+const wp=$('#wPic');let sx=null,sy=0,moved=false;
+function sStart(x,y){sx=x;sy=y;moved=false}
+function sEnd(x,y){if(sx===null)return;const dx=x-sx,dy=y-sy;sx=null;
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.2){moved=true;setTimeout(()=>moved=false,400);wShow(dx<0?(wi+1)%WORK.length:(wi-1+WORK.length)%WORK.length)}}
+wp.addEventListener('touchstart',e=>{const t=e.changedTouches[0];sStart(t.clientX,t.clientY)},{passive:true});
+wp.addEventListener('touchend',e=>{const t=e.changedTouches[0];sEnd(t.clientX,t.clientY)},{passive:true});
+wp.addEventListener('touchcancel',()=>{sx=null});
+wp.addEventListener('mousedown',e=>sStart(e.clientX,e.clientY));
+wp.addEventListener('mouseup',e=>sEnd(e.clientX,e.clientY));
+wp.onclick=()=>{if(moved){moved=false;return}wShow((wi+1)%WORK.length)};wp.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wShow((wi+1)%WORK.length)}};
+
+/* journal */
+function jBuild(){const g=$('#jgrid');g.innerHTML='';T[L].journal.forEach(([b,t,s],i)=>{const a=document.createElement('a');a.className='jc reveal on';a.href='#journal-'+(i+1);
+  a.innerHTML='<div class="bl"><canvas aria-hidden="true"></canvas><span></span></div><h4></h4><p></p><span class="mono"></span>';a.querySelector('.bl span').textContent=b;a.querySelector('h4').textContent=t;a.querySelector('p').textContent=s;a.querySelector('.mono').textContent=tr('read')+' →';
+  a.onclick=e=>{e.preventDefault();openArt(i,a)};g.appendChild(a)})}
+const BG=['#ff3316','#111','#f0efef','#0b0b0b'],FG=['#fff','#fff','#1b0401','#ff3316'];let rIdx=-1,rFrom=null;
+function fillArt(i){const [t,sub,body]=ARTICLES[L][i];$('#rTitle').textContent=t;$('#rSub').textContent=sub;const box=$('#rText');box.innerHTML='';
+  body.forEach(line=>{let el;if(line.startsWith('## ')){el=document.createElement('h3');el.textContent=line.slice(3)}else if(line.startsWith('* ')){el=document.createElement('p');el.className='sign';el.textContent=line.slice(2)}else{el=document.createElement('p');el.textContent=line}box.appendChild(el)});
+  const art=$('#rArt');art.style.background=BG[i];art.style.color=FG[i];$('#rLabel').textContent=JLAB[i];const c=art.querySelector('canvas');c.dataset.art=JART[i];c.width=0;}
+function openArt(i,from){rIdx=i;rFrom=from||null;fillArt(i);const r=$('#reader');r.classList.add('on');document.body.classList.add('lock');$('#rSheet').scrollTop=0;
+  const c=$('#rArt canvas');requestAnimationFrame(()=>{jDraw(c,1.5);jIO.observe(c)});$('#rClose').focus();try{history.replaceState(null,'','#journal-'+(i+1))}catch(_){}}
+function closeArt(){if(rIdx<0)return;rIdx=-1;$('#reader').classList.remove('on');document.body.classList.remove('lock');const c=$('#rArt canvas');jIO.unobserve(c);jVis.delete(c);
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}if(rFrom)rFrom.focus()}
+$('#rClose').onclick=closeArt;$('#reader').addEventListener('click',e=>{if(e.target.id==='reader')closeArt()});$('#rGo').addEventListener('click',()=>closeArt());
+addEventListener('keydown',e=>{if(rIdx<0)return;if(e.key==='Escape')closeArt();if(e.key==='Tab'){const f=[...$('#rSheet').querySelectorAll('button,a[href]')];const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+
+/* language */
+function setLang(l,save){L=T[l]?l:'en';document.documentElement.lang=L;if(save){try{localStorage.setItem('mv-lang',L)}catch(_){}}
+  $$('[data-i18n]').forEach(e=>e.textContent=tr(e.dataset.i18n));
+  $$('[data-i18n-html]').forEach(e=>e.innerHTML=tr(e.dataset.i18nHtml));
+  $$('[data-i18n-ph]').forEach(e=>{e.placeholder=tr(e.dataset.i18nPh);if(e.hasAttribute('aria-label'))e.setAttribute('aria-label',tr(e.dataset.i18nPh))});
+  $$('[data-i18n-alt]').forEach(e=>e.alt=tr(e.dataset.i18nAlt));
+  $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===L));
+  svcBuild();wShow(wi);jBuild();jArt();if(rIdx>=0)fillArt(rIdx);$$('.msg,.nmsg').forEach(m=>m.textContent='')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang,true)});
+function initial(){const q=new URLSearchParams(location.search).get('lang');if(q&&T[q])return q;try{const s=localStorage.getItem('mv-lang');if(s&&T[s])return s}catch(_){}const n=(navigator.language||'en').slice(0,2);return T[n]?n:'en'}
+
+/* forms (Netlify) */
+const post=f=>fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()}).then(r=>{if(!r.ok)throw 0});
+$('[data-form]').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,m=f.querySelector('.msg'),n=f.name.value.trim(),em=f.email.value.trim();
+  if(!n||!/^\S+@\S+\.\S+$/.test(em)){m.textContent=tr('err');return}
+  try{await post(f);m.textContent=tr('thanks').replace('{n}',n.split(' ')[0]);f.reset()}catch(_){m.textContent=tr('offline')}});
+$('[data-news]').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,m=$('.nmsg');if(!/^\S+@\S+\.\S+$/.test(f.email.value.trim())){m.textContent=tr('err');return}
+  try{await post(f);m.textContent=tr('news_ok');f.reset()}catch(_){m.textContent=tr('offline')}});
+
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}}),{threshold:.12});
+$$('.trust,.svc,.plan,.ab .g3>div,.ab .who,.ab .fd,.eff .big,.eff .s,.slide,.close>*').forEach(el=>{el.classList.add('reveal');io.observe(el)});
+
+setLang(initial());
+{const m=location.hash.match(/^#journal-([1-4])$/);if(m)openArt(+m[1]-1)}
+addEventListener('resize',()=>$$('canvas[data-art]').forEach(c=>jDraw(c,performance.now()/1000)));
+})();
+</script>
+<script>
+(function(){const w=document.getElementById('about-wrap');if(!w)return;
+function openAbout(e){if(e)e.preventDefault();w.hidden=false;requestAnimationFrame(()=>document.getElementById('about').scrollIntoView({behavior:'smooth'}));if(location.hash!=='#about')history.replaceState(null,'','#about')}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href="#about"]');if(a)openAbout(e)});
+if(location.hash==='#about')openAbout();addEventListener('hashchange',()=>{if(location.hash==='#about')openAbout()})})();
+</script>
+<script src="lia.js?v=2" defer></script>
+<script src="lia-chat.js?v=1" defer></script>
+</body>
+</html>
