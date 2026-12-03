@@ -1,0 +1,17 @@
+# Guia para agentes de IA (Claude, Grok Build, Cursor, Codex)
+
+**Projeto:** Miami Versum, estúdio criativo do Marcos (dono da conta iXMiami). Fale com ele em português brasileiro.
+
+## Onde está cada coisa
+- `index.html`: o site inteiro (HTML + CSS + JS inline). Comece por aqui.
+- `lia.js`, `lia-chat.js`: assistente Lia.
+- `work/`: imagens do portfólio (carregadas por `work/${nome}.jpg` no JS).
+- `privacy.html`, `terms.html`: páginas legais.
+- `docs/identidade-visual.md`: cores e fontes. Use sempre essas.
+- `docs/decisoes-e-notas.md`: histórico de decisões. Leia antes de mudar algo e registre o que decidir.
+
+## Regras
+- Site estático, sem build. Edite os arquivos direto.
+- Produção: miamiversum.com no Netlify (`miamiversum`). Não publique no Netlify sem ok do Marcos.
+- Prévia: GitHub Pages deste repositório (https://ixmiami.github.io/miami-versum/).
+- Nunca coloque chaves de API ou senhas no repositório.
