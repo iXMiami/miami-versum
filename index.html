@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Miami Versum — Built in Miami</title>
+<title>Miami Versum — Branding, Websites &amp; Social Media Agency in Miami</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Miami Versum">
 <meta property="og:title" content="Miami Versum">
@@ -19,9 +19,9 @@
 <meta name="twitter:description" content="A creative studio built in Miami. Brand, web, social media, content and growth.">
 <meta name="twitter:image" content="https://miamiversum.com/og-image.jpg">
 <meta name="description" content="Miami Versum is a creative studio built in Miami. Brand, websites, social media, content and growth for ambitious brands and creators.">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon.png?v=3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
@@ -107,6 +107,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdro
 .chips{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .chips span{border:1px solid #fff;border-radius:99px;padding:5px 14px;font-size:12px;font-weight:500}
 @media(min-width:700px){.tabs{grid-template-columns:1fr auto}.chips{align-items:flex-end}}
+.chips{display:none!important}
 .svc .r{padding:clamp(16px,2vw,28px);display:flex}
 .card{background:#fff;color:var(--ink);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:16px;width:100%}
 .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -339,22 +340,73 @@ footer{background:var(--dark);color:#fff;overflow:hidden;padding:26px var(--pad)
 @media (prefers-reduced-motion:reduce){.lia .lv-in{opacity:1;transform:none;transition:none}.lia .lv-card[data-s=off] .lv-mic:after,.lia .lv-card[data-s=off] .lv-ring{animation:none}}
 /* ABOUT: hidden on the home page, opens from the About links */
 .ab-wrap[hidden]{display:none}
+/* AVATAR CASE */
+.av{background:var(--dark);color:#fff}
+.av .frame{border-color:#3a3433}
+.av .av-g{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(36px,5vw,72px);align-items:center;padding:clamp(48px,7vw,100px) clamp(16px,6vw,110px)}
+.av .av-k{margin:0 0 18px;color:#a59c9b}
+.av h2{font-size:clamp(36px,5vw,76px)}
+.av h2 em{font-style:normal;color:var(--orange)}
+.av .av-p{margin:26px 0 0;font-size:clamp(16px,1.35vw,19px);line-height:1.5;max-width:52ch;color:#d9d4d3}
+.av .av-p2{margin-top:14px;color:#fff}
+.av .av-meta{list-style:none;margin:30px 0 0;padding:0;border-top:1px dashed #4a4443;max-width:520px}
+.av .av-meta li{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px dashed #4a4443;font-size:14px}
+.av .av-meta span{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;color:#a59c9b;padding-top:2px}
+.av .av-meta b{font-weight:600;text-align:right}
+.av .av-act{margin-top:30px;display:flex;gap:12px;flex-wrap:wrap}
+.av .av-vid{position:relative;justify-self:center;width:min(100%,360px);aspect-ratio:9/16;background:#222;overflow:hidden;border:1px solid #3a3433}
+.av .av-vid video{width:100%;height:100%;object-fit:cover;display:block}
+.av .av-tag{position:absolute;left:12px;top:12px;font-family:var(--f-mono);font-size:11px;text-transform:uppercase;background:rgba(0,0,0,.55);padding:4px 8px;display:flex;align-items:center;gap:8px}
+.av .av-tag:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.av .av-vid video{cursor:pointer}
+.av .av-po{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity 1.1s ease,transform 1.1s ease}
+.av .av-vid.played .av-po{opacity:0;transform:scale(1.03)}
+@media(prefers-reduced-motion:reduce){.av .av-po{transition:opacity .3s}}
+.av .av-snd{position:absolute;left:12px;bottom:12px;height:34px;padding:0 13px;border:1px solid rgba(255,255,255,.7);background:rgba(0,0,0,.5);color:#fff;font:600 12px/1 var(--f-sans);display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);transition:background .2s,color .2s,opacity .3s}
+.av .av-snd:hover{background:#fff;color:var(--ink)}
+.av .av-snd svg{width:13px;height:13px}.av .av-snd .pl{color:var(--orange)}.av .av-snd .pa{display:none}
+.av .av-vid.on .av-snd{opacity:.8}
+.av .av-vid.on .av-snd .pl{display:none}.av .av-vid.on .av-snd .pa{display:block}
+@media(min-width:900px){.av .av-g{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+/* v2 improvements */
+.hero .hk{text-align:center;color:var(--mute);margin:0 0 clamp(10px,1.4vw,18px)}
+.hero .strips{margin-top:clamp(10px,1.6vw,24px);height:clamp(220px,24vw,380px)}
+.hero h1{white-space:normal;font-size:clamp(46px,10.4vw,176px);line-height:.86}
+.marks .grp{font-family:var(--f-mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);padding:1px 5px;margin-left:4px;vertical-align:middle;white-space:nowrap}
+.mtog{display:inline-flex;flex-direction:column;justify-content:center;gap:6px;width:40px;height:38px;border:1px solid var(--ink);background:transparent;padding:0 10px;cursor:pointer}
+.mtog span{display:block;height:1.5px;background:var(--ink);transition:transform .25s}
+header.open .mtog span:first-child{transform:translateY(3.75px) rotate(45deg)}header.open .mtog span:last-child{transform:translateY(-3.75px) rotate(-45deg)}
+@media(max-width:899px){
+ header .links{position:absolute;left:0;right:0;top:64px;flex-direction:column;gap:0;background:#fff;border-bottom:1px dashed var(--line);padding:6px var(--pad) 14px;font-size:20px;font-weight:700}
+ header .links a{padding:12px 0;border-bottom:1px dashed var(--line)}header .links a:last-child{border-bottom:0}
+ header.open .links{display:flex}
+ .nr{gap:6px}.nr .btn.or{padding:0 14px}
+ .mono{font-size:12.5px}.pc .mono{font-size:12.5px}.langs button{font-size:12px;padding:6px 4px}
+}
+@media(min-width:900px){.mtog{display:none}}
+@media(max-width:389px){.nr .langs{display:none}}
+/* shorter process */
+.proc{padding-bottom:clamp(40px,6vh,80px)}
+.pc{margin-bottom:10vh}
+@media(min-width:900px){.proc .cards{padding-top:clamp(120px,20vh,220px)}.pc{height:min(58vh,560px);margin-bottom:10vh}}
+@media(max-width:699px){.pc{margin-bottom:6vh}}
 </style>
 </head>
 <body>
 <header>
   <div class="nav">
     <a class="logo" href="#top" aria-label="Miami Versum home"><small>MIAMI</small>versum</a>
-    <nav class="links" aria-label="Main">
+    <nav class="links" id="mnav" aria-label="Main">
       <a href="#services" data-i18n="n_services">Services</a>
       <a href="#work" data-i18n="n_work">Work</a>
       <a href="#process" data-i18n="n_process">Process</a>
       <a href="#about" data-i18n="n_about">About</a>
+      <a href="#contact" data-i18n="n_contact">Contact</a>
     </nav>
     <div class="nr">
       <div class="langs" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="pt">PT</button><button data-lang="es">ES</button></div>
-      <a class="btn dash" href="https://calendar.app.google/TiJXYSXZRQLUSrDG6" target="_blank" rel="noopener" data-i18n="b_call">Book a call</a>
-      <a class="btn or" href="#contact" data-i18n="b_start">Start a project</a>
+      <a class="btn or" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1Obt1IWFLU2HiJd-t5baaXSSGHxNQjJ5ceiggys7mwXJx8nUoFpmHFYILWhJnh-bU17iaD-1hG" target="_blank" rel="noopener" data-i18n="b_call">Book a call</a>
+      <button type="button" class="mtog" aria-expanded="false" aria-controls="mnav" aria-label="Menu"><span></span><span></span></button>
     </div>
   </div>
 </header>
@@ -363,7 +415,8 @@ footer{background:var(--dark);color:#fff;overflow:hidden;padding:26px var(--pad)
 <div class="frame">
   <!-- HERO -->
   <section class="hero" aria-labelledby="h1">
-    <h1 class="H" id="h1" data-i18n="h1">Built in Miami</h1>
+    <p class="mono hk" data-i18n="hk">Creative studio · Built in Miami</p>
+    <h1 class="H" id="h1" data-i18n-html="h1n">Get seen.<br>Get chosen.</h1>
     <div class="strips" id="strips" aria-hidden="true"></div>
     <div class="rule"></div>
     <div class="offer">
@@ -371,7 +424,7 @@ footer{background:var(--dark);color:#fff;overflow:hidden;padding:26px var(--pad)
         <h3 data-i18n="o_t">Free discovery call</h3>
         <p class="mono" data-i18n="o_p">Miami Versum builds brands, websites and creative that get you seen and chosen. Tell us what you're building and we'll show you where to start — no cost, no pressure.</p>
       </div>
-      <a class="btn or" href="https://calendar.app.google/TiJXYSXZRQLUSrDG6" target="_blank" rel="noopener" data-i18n="b_call">Book a call</a>
+      <a class="btn or" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1Obt1IWFLU2HiJd-t5baaXSSGHxNQjJ5ceiggys7mwXJx8nUoFpmHFYILWhJnh-bU17iaD-1hG" target="_blank" rel="noopener" data-i18n="b_free">Book your free discovery call</a>
       <a class="scroll mono" href="#trust"><span data-i18n="scroll">Scroll down to discover</span> <span aria-hidden="true">↘</span></a>
     </div>
   </section>
@@ -387,7 +440,7 @@ footer{background:var(--dark);color:#fff;overflow:hidden;padding:26px var(--pad)
       <a class="m4" href="https://tiagocanuto.com" target="_blank" rel="noopener">Tiago Canuto</a>
       <a class="m5" href="https://miamisocieta.com" target="_blank" rel="noopener">MIAMI SOCIETÀ</a>
       <a class="m2" href="https://yoenso.com" target="_blank" rel="noopener">YOENSO</a>
-      <a class="m3" href="https://miamiix.one" target="_blank" rel="noopener">MIAMI iX</a>
+      <a class="m3" href="https://miamiix.one" target="_blank" rel="noopener">MIAMI iX <small class="grp" data-i18n="grp">Group brand</small></a>
     </div>
   </section>
   <div class="rule"></div>
@@ -407,6 +460,54 @@ footer{background:var(--dark);color:#fff;overflow:hidden;padding:26px var(--pad)
       <div class="top"><h4 id="pTitle"></h4><span class="tag" id="pTag"></span></div>
       <div class="shot"><img id="pImg" src="work/societa.jpg" alt="" width="1600" height="842"></div>
       <p id="pText"></p>
+    </div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section class="work" id="work" aria-labelledby="wk-h">
+  <div class="frame">
+    <h2 class="H" id="wk-h" data-i18n="wk_h">Selected work</h2>
+    <div class="rule"></div>
+    <div class="slide">
+      <div class="pic" id="wPic" role="button" tabindex="0" aria-label="Next project"><img id="wImg" src="work/tamires.jpg" alt="" width="1600" height="842"><span class="hint mono" data-i18n="next">Click to see next</span></div>
+      <div class="meta">
+        <h3><span id="wName"></span><em id="wCat"></em></h3>
+        <p class="mono" id="wText"></p>
+        <a class="btn light" id="wLink" href="#" target="_blank" rel="noopener"><span data-i18n="visit">Visit site</span>&nbsp;↗&#xFE0E;</a>
+      </div>
+    </div>
+    <div class="wdots" id="wdots"></div>
+    <div class="rule"></div>
+  </div>
+</section>
+
+
+<!-- AVATAR CASE -->
+<section class="av" id="avatar" aria-labelledby="av-h">
+  <div class="frame">
+    <div class="av-g">
+      <div>
+        <p class="mono av-k" data-ak="k">Case · AI avatar · Miami iX</p>
+        <h2 class="H" id="av-h" data-ak="h">Meet Mia.<br>An AI avatar<br><em>we built for Miami iX.</em></h2>
+        <p class="av-p" data-ak="p">Miami iX needed a face and a voice for its brand. Miami Versum created Mia, the Digital Intelligence Executive: a lifelike avatar that presents the company on film, speaks with her own voice and greets every visitor on miamiix.one.</p>
+        <p class="av-p av-p2" data-ak="p2">Your brand can have one too. An AI avatar records commercials and campaigns without days on set, stars in your videos and social content, and can even work as your brand's own influencer, always on message, in any language.</p>
+        <ul class="av-meta">
+          <li><span data-ak="m1">Client</span><b data-ak="cv">Miami iX · Versum group</b></li>
+          <li><span data-ak="m2">Avatar</span><b data-ak="v2">Mia · Digital Intelligence Executive</b></li>
+          <li><span data-ak="m3">Delivered</span><b data-ak="v3">Avatar, voice and brand film</b></li>
+        </ul>
+        <div class="av-act">
+          <a class="btn or" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1Obt1IWFLU2HiJd-t5baaXSSGHxNQjJ5ceiggys7mwXJx8nUoFpmHFYILWhJnh-bU17iaD-1hG" target="_blank" rel="noopener" data-ak="b1">Create your brand avatar</a>
+          <a class="btn light" href="https://miamiix.one" target="_blank" rel="noopener"><span data-ak="b2">See it live</span>&nbsp;↗&#xFE0E;</a>
+        </div>
+      </div>
+      <div class="av-vid">
+        <video id="avV" src="work/mia-avatar.mp4" poster="work/mia-avatar.jpg?v=3" playsinline preload="metadata" aria-label="Mia, the AI avatar Miami Versum created for Miami iX"></video>
+        <img class="av-po" src="work/mia-avatar.jpg?v=3" alt="" aria-hidden="true">
+        <span class="av-tag" data-ak="tag">AI avatar · Miami iX</span>
+        <button type="button" class="av-snd" id="avS" aria-pressed="false"><svg class="pl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span data-ak="on">Watch with sound · 1 min</span></button>
+      </div>
     </div>
   </div>
 </section>
@@ -460,7 +561,7 @@ footer{background:var(--dark);color:#fff;overflow:hidden;padding:26px var(--pad)
       </div>
       <div class="plan dk">
         <h4 data-i18n="pl2">Brand &amp; web projects</h4>
-        <div><div class="mono" data-i18n="pl2s">Custom scope</div><div class="amt word" data-i18n="pl2a">Tailored</div><p class="mono" data-i18n="pl2t">Every project is designed around your goal. Let's talk.</p><a class="btn light" href="https://calendar.app.google/TiJXYSXZRQLUSrDG6" target="_blank" rel="noopener" style="margin-top:18px" data-i18n="b_call">Book a call</a></div>
+        <div><div class="mono" data-i18n="pl2s">Custom scope</div><div class="amt word" data-i18n="pl2a">Tailored</div><p class="mono" data-i18n="pl2t">Every project is designed around your goal. Let's talk.</p><a class="btn light" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1Obt1IWFLU2HiJd-t5baaXSSGHxNQjJ5ceiggys7mwXJx8nUoFpmHFYILWhJnh-bU17iaD-1hG" target="_blank" rel="noopener" style="margin-top:18px" data-i18n="b_call">Book a call</a></div>
       </div>
     </div>
   </section>
@@ -474,7 +575,7 @@ footer{background:var(--dark);color:#fff;overflow:hidden;padding:26px var(--pad)
       <div>
         <p class="lead" data-i18n="ab_p1">Miami Versum designs brands, websites and creative that make people stop, feel something and choose you. Built in Miami, in English, Spanish and Portuguese.</p>
         <p class="mono" data-i18n="ab_p2">We don't sell templates or packages. We build a world around your brand, shaped by your story, your client and your goals, and we refine it until every detail feels right.</p>
-        <div class="bt"><a class="btn or" href="https://calendar.app.google/TiJXYSXZRQLUSrDG6" target="_blank" rel="noopener" data-i18n="ab_b1">Book a free discovery call</a><a class="btn" href="#work" data-i18n="ab_b2">See our work</a></div>
+        <div class="bt"><a class="btn or" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1Obt1IWFLU2HiJd-t5baaXSSGHxNQjJ5ceiggys7mwXJx8nUoFpmHFYILWhJnh-bU17iaD-1hG" target="_blank" rel="noopener" data-i18n="ab_b1">Book a free discovery call</a><a class="btn" href="#work" data-i18n="ab_b2">See our work</a></div>
       </div>
     </div>
     <div class="how"><h3 class="H" data-i18n="ab_how">How we work</h3>
@@ -501,24 +602,6 @@ footer{background:var(--dark);color:#fff;overflow:hidden;padding:26px var(--pad)
     </div>
   </section>
 </div>
-
-<!-- WORK -->
-<section class="work" id="work" aria-labelledby="wk-h">
-  <div class="frame">
-    <h2 class="H" id="wk-h" data-i18n="wk_h">Selected work</h2>
-    <div class="rule"></div>
-    <div class="slide">
-      <div class="pic" id="wPic" role="button" tabindex="0" aria-label="Next project"><img id="wImg" src="work/tamires.jpg" alt="" width="1600" height="842"><span class="hint mono" data-i18n="next">Click to see next</span></div>
-      <div class="meta">
-        <h3><span id="wName"></span><em id="wCat"></em></h3>
-        <p class="mono" id="wText"></p>
-        <a class="btn light" id="wLink" href="#" target="_blank" rel="noopener"><span data-i18n="visit">Visit site</span>&nbsp;↗&#xFE0E;</a>
-      </div>
-    </div>
-    <div class="wdots" id="wdots"></div>
-    <div class="rule"></div>
-  </div>
-</section>
 
 <div class="frame">
   <!-- CLOSING / CONTACT -->
@@ -661,7 +744,7 @@ en:{n_process:'Process',o_p:"Miami Versum builds brands, websites and creative t
  ef2n:'Any language',ef2:'In whatever language your clients speak.',ef3n:'Worldwide',ef3:'From Miami to the whole world.',
  offline:'The form works once the site is live. Please try again shortly.',
  svc2:['Content','Creative with real feeling',['Creative direction','Branding','Photography','Video','Campaigns'],'Creative direction, branding, photography, video and campaigns — made by people, with feeling.'],
- work6:[['All-in-one business branding','A bold, multilingual site for a branding studio: photo, video, marketing and podcasting, with packages and a shop.'],['AI agents · Miami','A dark, tech-forward site with a live terminal hero, built in English, Portuguese and Spanish.']],
+ work6:[['All-in-one business branding','A bold, multilingual site for a branding studio: photo, video, marketing and podcasting, with packages and a shop.'],['High-ticket deals · Miami','A clean, editorial black-and-white site led by Mia, its AI executive, on film and live by voice, in English, Portuguese and Spanish.']],
  j2:['Feeling','Why feeling beats formulas','Creative direction people remember.']},
 pt:{n_process:'Processo',o_p:'A Miami Versum cria marcas, sites e criativos que fazem você ser visto e escolhido. Conte o que você está construindo e mostramos por onde começar — sem custo, sem pressão.',
  pr_h:'Como começar',pl2s:'Escopo sob medida',pl2a:'Sob medida',pl2t:'Cada projeto é desenhado para o seu objetivo. Vamos conversar.',
@@ -670,7 +753,7 @@ pt:{n_process:'Processo',o_p:'A Miami Versum cria marcas, sites e criativos que 
  ef2n:'Qualquer idioma',ef2:'Na língua que os seus clientes falam.',ef3n:'Mundo afora',ef3:'De Miami para o mundo inteiro.',
  offline:'O formulário funciona quando o site estiver no ar. Tente novamente em instantes.',
  svc2:['Conteúdo','Criativo com sentimento de verdade',['Direção criativa','Branding','Fotografia','Vídeo','Campanhas'],'Direção criativa, branding, fotografia, vídeo e campanhas — feitos por pessoas, com feeling.'],
- work6:[['Branding completo para negócios','Um site forte e multilíngue para um estúdio de branding: foto, vídeo, marketing e podcast, com pacotes e loja.'],['Agentes de IA · Miami','Um site escuro e tecnológico, com terminal ao vivo no topo, em inglês, português e espanhol.']],
+ work6:[['Branding completo para negócios','Um site forte e multilíngue para um estúdio de branding: foto, vídeo, marketing e podcast, com pacotes e loja.'],['Negócios high-ticket · Miami','Um site editorial, limpo, em preto e branco, conduzido pela Mia, a executiva de IA, em vídeo e ao vivo por voz, em inglês, português e espanhol.']],
  j2:['Feeling','Por que o feeling vence a fórmula','Direção criativa que as pessoas lembram.']},
 es:{n_process:'Proceso',o_p:'Miami Versum crea marcas, sitios web y creatividad que te hacen visible y elegido. Cuéntanos qué estás construyendo y te mostramos por dónde empezar — sin costo, sin presión.',
  pr_h:'Cómo empezar',pl2s:'Alcance a medida',pl2a:'A medida',pl2t:'Cada proyecto se diseña según tu objetivo. Hablemos.',
@@ -679,7 +762,7 @@ es:{n_process:'Proceso',o_p:'Miami Versum crea marcas, sitios web y creatividad 
  ef2n:'Cualquier idioma',ef2:'En el idioma que hablan tus clientes.',ef3n:'Todo el mundo',ef3:'De Miami para el mundo entero.',
  offline:'El formulario funciona cuando el sitio esté publicado. Inténtalo de nuevo en un momento.',
  svc2:['Contenido','Creatividad con sentimiento real',['Dirección creativa','Branding','Fotografía','Video','Campañas'],'Dirección creativa, branding, fotografía, video y campañas — hechos por personas, con feeling.'],
- work6:[['Branding integral para negocios','Un sitio potente y multilingüe para un estudio de branding: foto, video, marketing y podcast, con paquetes y tienda.'],['Agentes de IA · Miami','Un sitio oscuro y tecnológico, con terminal en vivo en el hero, en inglés, portugués y español.']],
+ work6:[['Branding integral para negocios','Un sitio potente y multilingüe para un estudio de branding: foto, video, marketing y podcast, con paquetes y tienda.'],['Negocios high-ticket · Miami','Un sitio editorial, limpio, en blanco y negro, guiado por Mia, su ejecutiva de IA, en video y en vivo por voz, en inglés, portugués y español.']],
  j2:['Feeling','Por qué el feeling vence a la fórmula','Dirección creativa que la gente recuerda.']}
 };
 for(const l in OVR){const o=OVR[l],t=T[l];const{svc2,work6,j2,...rest}=o;Object.assign(t,rest);t.svc[2]=svc2;t.work.push(...work6);t.journal[1]=j2;t.work.unshift(t.work.pop());}
@@ -932,6 +1015,12 @@ $('[data-news]').addEventListener('submit',async e=>{e.preventDefault();const f=
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}}),{threshold:.12});
 $$('.trust,.svc,.plan,.ab .g3>div,.ab .who,.ab .fd,.eff .big,.eff .s,.slide,.close>*').forEach(el=>{el.classList.add('reveal');io.observe(el)});
 
+const NEW={
+en:{hk:'Creative studio · Built in Miami',h1n:'Get seen.<br>Get chosen.',o_t:'Brand, web and social for businesses and creators',b_free:'Book your free discovery call',grp:'Group brand',n_contact:'Contact',ab_fr:'Founder, Miami Versum & Miami iX'},
+pt:{hk:'Estúdio criativo · Feito em Miami',h1n:'Seja visto.<br>Seja escolhido.',o_t:'Marca, site e redes sociais para negócios e criadores',b_free:'Agende sua call gratuita',grp:'Marca do grupo',n_contact:'Contato',ab_fr:'Fundador da Miami Versum e da Miami iX'},
+es:{hk:'Estudio creativo · Hecho en Miami',h1n:'Que te vean.<br>Que te elijan.',o_t:'Marca, web y redes sociales para negocios y creadores',b_free:'Agenda tu llamada gratis',grp:'Marca del grupo',n_contact:'Contacto',ab_fr:'Fundador de Miami Versum y Miami iX'}};
+for(const l in NEW){if(!T[l])continue;Object.assign(T[l],NEW[l]);(T[l].work||[]).forEach(w=>{if(/high-ticket/i.test(w[0])&&w[0].indexOf(NEW[l].grp)<0)w[0]=NEW[l].grp+' · '+w[0]})}
+{const hd=document.querySelector('header'),mt=document.querySelector('.mtog');if(mt){mt.addEventListener('click',()=>{const o=hd.classList.toggle('open');mt.setAttribute('aria-expanded',o)});document.querySelectorAll('#mnav a').forEach(a=>a.addEventListener('click',()=>{hd.classList.remove('open');mt.setAttribute('aria-expanded','false')}))}}
 setLang(initial());
 {const m=location.hash.match(/^#journal-([1-4])$/);if(m)openArt(+m[1]-1)}
 addEventListener('resize',()=>$$('canvas[data-art]').forEach(c=>jDraw(c,performance.now()/1000)));
@@ -943,7 +1032,25 @@ function openAbout(e){if(e)e.preventDefault();w.hidden=false;requestAnimationFra
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="#about"]');if(a)openAbout(e)});
 if(location.hash==='#about')openAbout();addEventListener('hashchange',()=>{if(location.hash==='#about')openAbout()})})();
 </script>
-<script src="lia.js?v=2" defer></script>
-<script src="lia-chat.js?v=1" defer></script>
+<script>
+(()=>{const TX={
+en:{k:'Case · AI avatar · Miami iX',h:'Meet Mia.<br>An AI avatar<br><em>we built for Miami iX.</em>',p:'Miami iX needed a face and a voice for its brand. Miami Versum created Mia, the Digital Intelligence Executive: a lifelike avatar that presents the company on film, speaks with her own voice and greets every visitor on miamiix.one.',p2:"Your brand can have one too. An AI avatar records commercials and campaigns without days on set, stars in your videos and social content, and can even work as your brand's own influencer, always on message, in any language.",m1:'Client',cv:'Miami iX · Versum group brand',m2:'Avatar',v2:'Mia · Digital Intelligence Executive',m3:'Delivered',v3:'Avatar, voice and brand film',b1:'Create your brand avatar',b2:'See it live',tag:'AI avatar · Miami iX',on:'Watch with sound · 1 min',res:'Resume',off:'Pause'},
+pt:{k:'Case · Avatar IA · Miami iX',h:'Conheça a Mia.<br>Um avatar de IA<br><em>criado para a Miami iX.</em>',p:'A Miami iX precisava de um rosto e uma voz para a marca. A Miami Versum criou a Mia, Digital Intelligence Executive: um avatar realista que apresenta a empresa em vídeo, fala com voz própria e recebe cada visitante no miamiix.one.',p2:'Sua marca também pode ter o seu. Um avatar de IA estrela comerciais e campanhas sem horas de gravação, aparece nos seus vídeos e redes sociais e pode até ser o influencer da sua marca, sempre no tom certo e em qualquer idioma.',m1:'Cliente',cv:'Miami iX · marca do grupo Versum',m2:'Avatar',v2:'Mia · Digital Intelligence Executive',m3:'Entregas',v3:'Avatar, voz e filme da marca',b1:'Crie o avatar da sua marca',b2:'Ver ao vivo',tag:'Avatar IA · Miami iX',on:'Assistir com som · 1 min',res:'Continuar',off:'Pausar'},
+es:{k:'Caso · Avatar IA · Miami iX',h:'Conoce a Mia.<br>Un avatar de IA<br><em>creado para Miami iX.</em>',p:'Miami iX necesitaba un rostro y una voz para su marca. Miami Versum creó a Mia, Digital Intelligence Executive: un avatar realista que presenta la empresa en video, habla con voz propia y recibe a cada visitante en miamiix.one.',p2:'Tu marca también puede tener el suyo. Un avatar de IA protagoniza comerciales y campañas sin horas de grabación, aparece en tus videos y redes sociales e incluso puede ser el influencer de tu marca, siempre en el tono correcto y en cualquier idioma.',m1:'Cliente',cv:'Miami iX · marca del grupo Versum',m2:'Avatar',v2:'Mia · Digital Intelligence Executive',m3:'Entregas',v3:'Avatar, voz y film de marca',b1:'Crea el avatar de tu marca',b2:'Verlo en vivo',tag:'Avatar IA · Miami iX',on:'Ver con sonido · 1 min',res:'Continuar',off:'Pausar'}};
+const v=document.getElementById('avV'),b=document.getElementById('avS');if(!v)return;
+const L=()=>{const l=(document.documentElement.lang||'en').slice(0,2);return TX[l]?l:'en'};
+const paint=()=>{const t=TX[L()];document.querySelectorAll('[data-ak]').forEach(e=>{const k=e.dataset.ak;if(k==='on')e.textContent=v.paused?(v.currentTime>.2&&!v.ended?t.res:t.on):t.off;else if(t[k]!=null)e.innerHTML=t[k]});b.setAttribute('aria-pressed',String(!v.paused));b.parentElement.classList.toggle('on',!v.paused)};
+new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+const go=()=>{if(v.paused){if(v.ended||v.currentTime<.2)v.currentTime=0;v.muted=false;v.volume=1;v.play().catch(()=>{})}else v.pause()};
+b.addEventListener('click',go);v.addEventListener('click',go);
+['play','pause','ended'].forEach(ev=>v.addEventListener(ev,paint));
+const box=v.parentElement;v.addEventListener('playing',()=>box.classList.add('played'));v.addEventListener('ended',()=>box.classList.remove('played'));
+new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting&&!v.paused)v.pause()}),{threshold:.2}).observe(v);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!v.paused)v.pause()});
+paint();
+})();
+</script>
+<script src="lia.js?v=3" defer></script>
+<script src="lia-chat.js?v=3" defer></script>
 </body>
 </html>

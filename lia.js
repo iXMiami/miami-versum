@@ -3,7 +3,7 @@
    right on the page, no chat window. Booking button appears when Lia offers the discovery call. */
 (function () {
   const AGENT_ID = 'agent_2601m8yahkxqetp9yq04f3x7zzrz';
-  const BOOKING = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ013xcBKhhEM-qjRVemIj0-64o7ut5Xy6GImeoQBISbXo6sYbonG_ExbkULl7Z_T0gBXXjpwXK8';
+  const BOOKING = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1Obt1IWFLU2HiJd-t5baaXSSGHxNQjJ5ceiggys7mwXJx8nUoFpmHFYILWhJnh-bU17iaD-1hG';
   const SDK_URL = 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.38.0/dist/lib.iife.js';
   const MAX_S = 420;
 
