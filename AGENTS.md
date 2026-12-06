@@ -1,3 +1,5 @@
+A governança carregada na sessão do operador prevalece sobre este arquivo em prévia, assinatura e publicação. Não copie essa governança para cá.
+
 # Guia para agentes de IA (Claude, Grok Build, Cursor, Codex)
 
 **Projeto:** Miami Versum, estúdio criativo do Marcos (dono da conta iXMiami). Fale com ele em português brasileiro.
