@@ -5,7 +5,7 @@ A governança carregada na sessão do operador prevalece sobre este arquivo em p
 **Projeto:** Miami Versum, estúdio criativo do Marcos (dono da conta iXMiami). Fale com ele em português brasileiro.
 
 ## Onde está cada coisa
-- `index.html`: o site inteiro (HTML + CSS + JS inline). Comece por aqui.
+- `index.html` e `lia.html`: as páginas. Estilo em `assets/site.css`, textos EN/PT/ES e comportamento em `assets/site.js`, imagens em `work/v2/`. A Lia usa `lia.js` e `lia-chat.js`.
 - `lia.js`, `lia-chat.js`: assistente Lia.
 - `work/`: imagens do portfólio (carregadas por `work/${nome}.jpg` no JS).
 - `privacy.html`, `terms.html`: páginas legais.
