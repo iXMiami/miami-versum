@@ -143,3 +143,27 @@ dialog[open]{animation:open .48s ease-out}body:has(dialog[open]){overflow:hidden
 .form{align-self:start}
 body.at-hero .lc-fab{opacity:0;pointer-events:none}
 .lc-fab{transition:opacity .3s,background .2s,color .2s}
+/* R1 contrast in the red block */
+#contact .lead{font-weight:600;font-size:clamp(19px,1.45vw,23px)}
+#contact .alt{font-size:19px;font-weight:600}
+#contact .who>div{font-size:19px;font-weight:600}
+#contact .who small{color:#111;font-weight:600}
+.form{background:#111;border:0}
+.form input,.form textarea{border-bottom-color:#ffffff59}
+.form ::placeholder{color:#ffffffa6}
+/* R2 touch targets (44px) */
+.langs button{min-width:44px;min-height:44px;padding:0 4px}
+.news button{min-width:44px;min-height:44px}
+.news input{min-height:44px}
+.fcol a,.legal a{display:inline-flex;align-items:center;min-height:44px}
+#contact .alt a{display:inline-block;padding:12px 0}
+@media(max-width:730px){.langs button{min-width:36px}}
+/* R3 CTA back in the mobile menu */
+@media(max-width:730px){.nr .cta{display:inline-flex;padding:10px 14px;font-size:13px;gap:8px}.nr .cta b{display:none}.nr{gap:4px}.langs button{min-width:32px;font-size:10px}.logo{font-size:26px}}
+/* R4 Lia card footer on mobile */
+@media(max-width:730px){.lv-bot span+span{display:none}}
+/* R5 H1 on /lia, same look as the red block title */
+#contact .lia-h1{font-size:clamp(62px,10vw,210px);margin:32px 0}
+.cta .sm{display:none}
+@media(max-width:730px){.nr .cta .lg{display:none}.nr .cta .sm{display:inline}.nr .cta{white-space:nowrap}}
+#contact .alt a{border-bottom:0;text-decoration:underline;text-underline-offset:4px;padding:12px 0}
