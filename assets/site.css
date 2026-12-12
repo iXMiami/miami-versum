@@ -167,3 +167,6 @@ body.at-hero .lc-fab{opacity:0;pointer-events:none}
 .cta .sm{display:none}
 @media(max-width:730px){.nr .cta .lg{display:none}.nr .cta .sm{display:inline}.nr .cta{white-space:nowrap}}
 #contact .alt a{border-bottom:0;text-decoration:underline;text-underline-offset:4px;padding:12px 0}
+/* About page */
+.about-page main #founder{padding-top:7vw;padding-bottom:7vw}
+.about-page #founder h1{font:800 clamp(48px,7vw,120px)/.9 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.05em;margin:28px 0 26px}
