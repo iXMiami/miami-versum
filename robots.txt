@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://miamiversum.com/sitemap.xml

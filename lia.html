@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Talk to Lia · Miami Versum — Creative Intelligence, live by voice</title>
+<meta name="description" content="Lia is the Creative Intelligence Executive of Miami Versum. Tell her what you are building, by voice or chat, in English, Português or Español, and book your free discovery call.">
+<link rel="canonical" href="https://miamiversum.com/lia">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Miami Versum">
+<meta property="og:title" content="Talk to Lia · Miami Versum">
+<meta property="og:description" content="Lia is the Creative Intelligence Executive of Miami Versum. Talk to her by voice and book your free discovery call.">
+<meta property="og:url" content="https://miamiversum.com/lia">
+<meta property="og:image" content="https://miamiversum.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Miami Versum - Built in Miami">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Talk to Lia · Miami Versum">
+<meta name="twitter:description" content="Lia is the Creative Intelligence Executive of Miami Versum. Talk to her by voice and book your free discovery call.">
+<meta name="twitter:image" content="https://miamiversum.com/og-image.jpg">
+<link rel="icon" href="favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=1">
+<!-- GA4 · Miami Versum -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-C54RN05C4J"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());gtag('config','G-C54RN05C4J');
+(function(){var s=0;function ev(n,p){try{gtag('event',n,Object.assign({agent:'lia'},p||{}));}catch(e){}}
+function start(){if(!s){s=1;ev('chat_start');}}
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
+var a=t.closest('a[href]');if(a&&/calendar\.google\.com|calendar\.app\.google/.test(a.href)){ev('book_call_click',{link_url:a.href});return;}
+if(t.closest('.lv-mic')||(t.closest('.mic')&&t.closest('[class*="lc"]'))){ev('voice_start');start();return;}
+if(t.closest('.lc-fab,[data-lia-chat]'))ev('chat_open');},true);
+document.addEventListener('submit',function(e){if(e.target&&e.target.matches&&e.target.matches('.lc-f'))start();},true);
+document.addEventListener('keydown',function(e){var t=e.target;if(e.key==='Enter'&&!e.shiftKey&&t&&t.closest&&t.closest('.lc-f')&&(t.value||'').trim())start();},true);
+})();
+</script>
+</head>
+<body class="lia-page">
+<header id="home"><nav><a class="logo" href="./"><small>Miami</small>versum</a>
+<div class="group links"><a href="./#work" data-i18n="n_work">Work</a><a href="./#studio" data-i18n="n_studio">Studio</a><a href="./#services" data-i18n="n_services">Services</a><a href="./#contact" data-i18n="n_contact">Contact</a></div>
+<div class="nr"><div class="langs" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="pt" aria-pressed="false">PT</button><button type="button" data-lang="es" aria-pressed="false">ES</button></div>
+<a class="cta" href="./#contact"><span data-i18n="start">Start a project</span> <b>↗</b></a></div></nav></header>
+<main>
+<section id="contact">
+<div class="group who"><img alt="Lia, Creative Intelligence Executive of Miami Versum" src="work/lia.jpg" width="640" height="640" loading="lazy"><div>Lia<br><small data-i18n="lia_role">Creative Intelligence Executive</small></div></div>
+<h2>Talk to<br>Lia<em style="color:#111">.</em></h2>
+<p class="lead" data-i18n="c_p">Talk to Lia by voice, chat with her, or send us a message. We reply within one business day.</p>
+<div class="cgrid solo">
+<div id="lia">
+<div class="lv-card" data-s="off">
+<div class="lv-top"><span data-lk="ai">Lia · AI</span><span class="lv-st">Ready</span></div>
+<div class="lv-face"><span class="lv-ring" aria-hidden="true"></span><img src="work/lia.jpg" alt="" width="640" height="640" loading="lazy"></div>
+<div class="lv-ctl">
+<button type="button" class="lv-mic" aria-label="Talk to Lia by voice"><svg class="m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+<div class="lv-say" aria-live="polite">Tap to talk</div><div class="lv-tm"></div>
+<a class="cta lv-book" target="_blank" rel="noopener" data-lk="book" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1Obt1IWFLU2HiJd-t5baaXSSGHxNQjJ5ceiggys7mwXJx8nUoFpmHFYILWhJnh-bU17iaD-1hG">Book your free discovery call</a>
+<p class="lv-msg" aria-live="polite"></p>
+</div>
+<div class="lv-bot"><span data-lk="rt">Real-time conversation</span><span>Miami Versum</span></div>
+</div>
+<div class="acts"><button type="button" class="cta lv-go"><span data-lk="go">Talk to Lia</span> <b>→</b></button><a class="cta dark" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1Obt1IWFLU2HiJd-t5baaXSSGHxNQjJ5ceiggys7mwXJx8nUoFpmHFYILWhJnh-bU17iaD-1hG" target="_blank" rel="noopener"><span data-i18n="book">Book a free discovery call</span> <b>↗</b></a></div>
+<p class="alt"><span data-lk="alt">Prefer to type?</span><a href="#" data-lia-chat data-lk="altA">Open the chat</a></p>
+</div>
+
+</div>
+</section>
+</main>
+<footer>
+<a href="./" class="logo"><small>Miami</small>versum</a>
+<div class="fcol"><small data-i18n="f_contact">Contact</small><a href="mailto:marcos@miamiversum.com">marcos@miamiversum.com</a></div>
+<div class="fcol"><small data-i18n="f_follow">Follow</small><a href="https://instagram.com/miamiversum" target="_blank" rel="noopener">Instagram ↗</a></div>
+<div class="fcol"><small data-i18n="f_news">Versum newsletter</small>
+<form class="news" name="newsletter" method="POST" data-netlify="true" data-news><input type="hidden" name="form-name" value="newsletter"><input name="email" type="email" placeholder="Enter your e-mail to subscribe" data-i18n-ph="ph_news" aria-label="Enter your e-mail to subscribe"><button type="submit" aria-label="Subscribe">→</button></form><span class="nmsg" aria-live="polite"></span></div>
+<div class="legal"><span>© 2026 Miami Versum · Miami, FL</span><span><a href="privacy" data-i18n="privacy">Privacy Policy</a> &nbsp;·&nbsp; <a href="terms" data-i18n="terms">Terms &amp; Conditions</a></span><a href="./" data-i18n="top">Back to top ↑</a></div>
+</footer>
+<script src="assets/site.js?v=1"></script>
+<script src="lia.js?v=4"></script>
+<script src="lia-chat.js?v=4"></script>
+</body>
+</html>
