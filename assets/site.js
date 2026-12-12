@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 
 const T = {
 en: {
-  n_work:'Work', n_studio:'Studio', n_services:'Services', n_contact:'Contact', start:'Start a project',
+  n_work:'Work', n_studio:'Studio', n_about:'About', n_services:'Services', n_contact:'Contact', start:'Start a project',
   tag:'Creative studio &nbsp; / &nbsp; Miami, FL', h1:'Get seen.<br>Get chosen<em>.</em>', sub:'Branding, websites and social campaigns for businesses ready to grow.',
   prev:'Previous project', next:'Next project', view:'View', work_h:'Selected work<em>.</em>', work_k:'01 — 08 &nbsp; / &nbsp; Web design',
   st_tag:'The studio', st_h:'Built in<br>Miami<em>.</em>', st_p:'We design the whole path from a first impression to a booked appointment. Our studio works in English, Portuguese and Spanish.',
@@ -35,7 +35,7 @@ en: {
   w7:'Marketing, websites & AI', w7t:'A clear services site for a Conway, Arkansas partner, with packages, AI teammates and a direct path to a call.'
 },
 pt: {
-  n_work:'Trabalhos', n_studio:'Estúdio', n_services:'Serviços', n_contact:'Contato', start:'Começar um projeto',
+  n_work:'Trabalhos', n_studio:'Estúdio', n_about:'Sobre', n_services:'Serviços', n_contact:'Contato', start:'Começar um projeto',
   tag:'Estúdio criativo &nbsp; / &nbsp; Miami, FL', h1:'Seja visto.<br>Seja escolhido<em>.</em>', sub:'Marca, sites e campanhas sociais para negócios prontos para crescer.',
   prev:'Projeto anterior', next:'Próximo projeto', view:'Ver', work_h:'Trabalhos<em>.</em>', work_k:'01 — 08 &nbsp; / &nbsp; Web design',
   st_tag:'O estúdio', st_h:'Feito em<br>Miami<em>.</em>', st_p:'Desenhamos todo o caminho, da primeira impressão ao horário marcado. Nosso estúdio trabalha em inglês, português e espanhol.',
@@ -66,7 +66,7 @@ pt: {
   w7:'Marketing, sites e IA', w7t:'Um site de serviços claro para um parceiro de Conway, Arkansas, com pacotes, colegas de IA e um caminho direto para a call.'
 },
 es: {
-  n_work:'Trabajos', n_studio:'Estudio', n_services:'Servicios', n_contact:'Contacto', start:'Empezar un proyecto',
+  n_work:'Trabajos', n_studio:'Estudio', n_about:'Nosotros', n_services:'Servicios', n_contact:'Contacto', start:'Empezar un proyecto',
   tag:'Estudio creativo &nbsp; / &nbsp; Miami, FL', h1:'Que te vean.<br>Que te elijan<em>.</em>', sub:'Marca, sitios web y campañas sociales para negocios listos para crecer.',
   prev:'Proyecto anterior', next:'Proyecto siguiente', view:'Ver', work_h:'Trabajos<em>.</em>', work_k:'01 — 08 &nbsp; / &nbsp; Diseño web',
   st_tag:'El estudio', st_h:'Hecho en<br>Miami<em>.</em>', st_p:'Diseñamos todo el camino, de la primera impresión a la cita agendada. Nuestro estudio trabaja en inglés, portugués y español.',
