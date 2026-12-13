@@ -24,3 +24,4 @@ Fonte: https://higgsfield.ai/community/generations
 - road: @glazesunday · https://higgsfield.ai (id cbe8d8e5-b1ae-472a-a452-f3af863a786a) · https://cdn.higgsfield.ai/user_3JFqEqbrpqYoeiEdPRoTRUXa4sN/hf_20261120_123544_c9e588f8-55f5-4bcf-9eb2-8415e7070052_min.mp4
 - driving: @beautifulsoul · https://higgsfield.ai (id a217c4fb-0119-4ef9-862f-267ae5c59356) · https://cdn.higgsfield.ai/user_3HskdK2XKus9uqKofk4D8Cwrxit/hf_20261123_020451_59f441d8-ef6b-46a5-9f7d-70692e540624_min.mp4
 - dining: @alfonso_pericoloso · https://higgsfield.ai (id 139987de-d2b9-4a47-8338-20d7bb61e362) · https://cdn.higgsfield.ai/user_3L8iCHQd7JBxUqN2xqutimPOuLL/hf_20261117_145255_7f978b68-6b21-4725-a09d-7a8f78250693_min.mp4
+Business creator (Social & paid media): @jdesane1 · veo3_speak · 2026-01-29 · https://higgsfield.ai/community/generations · id 9a7a1975-227a-4105-bb73-d9324ef7bebe
