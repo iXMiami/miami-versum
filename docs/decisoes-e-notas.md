@@ -15,3 +15,4 @@ Registro do que foi decidido. Adicione no topo, com data.
 - Fonte dos títulos: Bricolage Grotesque (Google Fonts), porque a fonte embutida na prévia estava corrompida.
 - Revisões aprovadas: contraste no bloco vermelho, área de toque de 44 px, "Contato" no menu do celular, rodapé do cartão da Lia no celular, H1 na /lia.
 - miamiversum.com só muda com o ok do Marcos depois da prévia.
+- Hero da home: a foto da Lia com a Lamborghini foi trocada pela imagem escolhida pelo Marcos (`Pasted 2026-12-12 at 7.59.42 PM.png`, 1774×887). Mesmos arquivos (`work/v2/hero-lia-miami.webp` e `-1280.webp`), no tamanho original, sem ampliar; o `srcset` passou de 2240w para 1774w.
