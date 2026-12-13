@@ -15,3 +15,5 @@ Registro do que foi decidido. Adicione no topo, com data.
 - Fonte dos títulos: Bricolage Grotesque (Google Fonts), porque a fonte embutida na prévia estava corrompida.
 - Revisões aprovadas: contraste no bloco vermelho, área de toque de 44 px, "Contato" no menu do celular, rodapé do cartão da Lia no celular, H1 na /lia.
 - miamiversum.com só muda com o ok do Marcos depois da prévia.
+- Referência balda.ai (pedido do Marcos): o bloco "In motion" virou faixa de cartões com rótulo (cantos arredondados, larguras mistas, etiqueta tipo "Fashion film"), e os serviços viraram blocos grandes, cada um com imagem ou vídeo de trabalho, número, texto aprovado, etiquetas e botão. Textos e vídeos do balda.ai não foram copiados.
+- TESTE: 20 cartões do "In motion" (classe `ref`) usam vídeos públicos da comunidade Higgsfield, de outros criadores, salvos só na máquina do Marcos em `work/ref/` (fora do Git, créditos em `work/ref/CREDITOS.md`). Não publicar com esses vídeos: trocar por vídeos próprios antes do merge.

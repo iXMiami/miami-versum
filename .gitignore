@@ -2,3 +2,6 @@
 .env*
 .netlify/
 node_modules/
+
+# Vídeos de teste de terceiros (Higgsfield). Não publicar.
+work/ref/
