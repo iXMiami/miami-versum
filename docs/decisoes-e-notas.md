@@ -15,6 +15,8 @@ Registro do que foi decidido. Adicione no topo, com data.
 - Fonte dos títulos: Bricolage Grotesque (Google Fonts), porque a fonte embutida na prévia estava corrompida.
 - Revisões aprovadas: contraste no bloco vermelho, área de toque de 44 px, "Contato" no menu do celular, rodapé do cartão da Lia no celular, H1 na /lia.
 - miamiversum.com só muda com o ok do Marcos depois da prévia.
+- Removida a seção "Comece com uma call" (`#start`), com os cartões de preço "$0" e "Sob medida", a pedido do Marcos (12/12). Saíram também o CSS e as chaves de tradução dela.
+- Rodapé refeito em grade de 4 colunas (marca + frase, Menu, Contato, Newsletter), com a linha legal embaixo (copyright à esquerda, políticas ao lado) e "Back to top" na coluna da marca. Placeholder da newsletter encurtado para "Your e-mail" e o campo deixou de estourar a borda.
 - Social & paid media (bloco de serviços): clipe de teste de criador UGC falando com microfone na rua (`work/ref/ugc-creator.mp4`, 6 s, 600×800, mudo, loop; créditos em `work/ref/CREDITOS.md`). O bloco passou a usar o formato retrato 3:4, como o de AI avatars, e o chip virou "UGC creator" / "Criador UGC" / "Creador UGC".
 - Brand identity (bloco de serviços): imagem do site da Flavia Duarte (`work/v2/flavia.webp`), no lugar da Miami Società.
 - Referência balda.ai (pedido do Marcos): o bloco "In motion" virou faixa de cartões com rótulo (cantos arredondados, larguras mistas, etiqueta tipo "Fashion film"), e os serviços viraram blocos grandes, cada um com imagem ou vídeo de trabalho, número, texto aprovado, etiquetas e botão. Textos e vídeos do balda.ai não foram copiados.
