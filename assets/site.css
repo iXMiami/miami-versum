@@ -207,3 +207,7 @@ body.at-hero .lc-fab{opacity:0;pointer-events:none}
 .mq-t{animation-duration:100s}.mq.rev .mq-t{animation-duration:115s}
 @media(max-width:730px){.mq-t{animation-duration:75s}.mq.rev .mq-t{animation-duration:85s}}
 .mi.n .chip{white-space:normal}
+/* AI avatars: portrait media (2026-12-12) */
+.svc-m.tall{aspect-ratio:3/4;max-height:580px}
+.svc-m.tall video,.svc-m.tall img{object-position:center 30%}
+@media(max-width:730px){.svc-m.tall{max-height:none}}
