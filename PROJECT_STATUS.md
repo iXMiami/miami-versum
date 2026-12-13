@@ -2,6 +2,7 @@
 
 ## Handoff (2026-12-12, Claude)
 - **Estado:** branch `claude/reel-services` (a partir do `main`): "In motion" no estilo balda.ai (cartões com rótulo, 20 itens de teste) e serviços em blocos com trabalho real. Em teste local. Produção (miamiversum.com) segue no estado do PR #2. PR #4 (foto do hero) está aberto em outra branch.
+- **AI avatars & voice:** bloco com `work/mia-film.mp4` (Miami-iX-Flight-Neon, 15 s). Modal "Watch Mia" com `work/mia-avatar.mp4` (58 s).
 - **Hero:** a foto nova (escolhida pelo Marcos, 1774×887) já está nesta branch, trazida de `claude/hero-lia-v2` (PR #4). Se o PR #4 for juntado antes, este arquivo dá conflito simples; a foto é a mesma.
 - **Última alteração validada:** removidos e apagados os 10 vídeos originais do carrossel (`work/reel/`); o "In motion" agora tem só os 20 de teste, e Social, AI video e AI imagery usam clipes de teste. Antes: reel e serviços validados no local em 800 px e 390 px, sem erros no console. EN/PT/ES completos.
 - **Arquivos:** `index.html`, `assets/site.css`, `assets/site.js` (cache v=4, também em `about.html` e `lia.html`), `.gitignore` (`work/ref/`), `docs/decisoes-e-notas.md`.
