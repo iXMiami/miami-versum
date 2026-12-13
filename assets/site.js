@@ -11,7 +11,8 @@ en: {
   s1:'Brand identity', s1t:'We define what makes you different, then give it a name, a voice and a visual identity your team can use every day.',
   s2:'Web design', s2t:'From the first sketch to a working mobile site, we build around the decision your customer needs to make.',
   s3:'Social & paid media', s3t:'We plan shoots, produce short films and test campaigns against inquiries and bookings.',
-  s4:'AI avatars', s4t:'We create a digital spokesperson with a distinct voice and a knowledge base built around your business.', film:'Watch Mia for Miami iX ▶',
+  s5:'AI video', s5t:'Ads, brand films and product spots made with AI. We write the script, plan every frame, generate, edit and finish with sound, in wide and vertical cuts for Reels and TikTok.', s6:'AI imagery', s6t:'Product shots, lifestyle scenes and campaign visuals built from your real product and logo, without a studio day.', rl_h:'In motion<em>.</em>', rl_k:'Video &nbsp; / &nbsp; Imagery &nbsp; / &nbsp; AI',
+  s4:'AI avatars & voice', s4t:'A digital spokesperson with a distinct voice and a knowledge base built around your business, plus voice-over and dubbing in English, Portuguese and Spanish.', film:'Watch Mia for Miami iX ▶',
   p1:'Discover', p1t:'A short call to understand your business, your client and your goals. You get a clear proposal, scope and timeline.',
   p2:'Build', p2t:'Fast iterations with frequent previews. You see brand, site and content take shape every few days.',
   p3:'Launch', p3t:'We go live, connect your forms, ads and analytics, then test and scale what works.',
@@ -42,7 +43,8 @@ pt: {
   s1:'Identidade de marca', s1t:'Definimos o que te diferencia e damos a isso um nome, uma voz e uma identidade visual que o seu time usa todos os dias.',
   s2:'Web design', s2t:'Do primeiro rascunho ao site funcionando no celular, construímos em volta da decisão que o seu cliente precisa tomar.',
   s3:'Social e mídia paga', s3t:'Planejamos ensaios, produzimos filmes curtos e testamos campanhas pelo número de contatos e agendamentos.',
-  s4:'Avatares de IA', s4t:'Criamos um porta-voz digital com voz própria e uma base de conhecimento construída em volta do seu negócio.', film:'Assista à Mia da Miami iX ▶',
+  s5:'Vídeo com IA', s5t:'Anúncios, filmes de marca e vídeos de produto feitos com IA. Escrevemos o roteiro, planejamos cada cena, geramos, editamos e finalizamos com som, em versões horizontais e verticais para Reels e TikTok.', s6:'Imagens com IA', s6t:'Fotos de produto, cenas lifestyle e visuais de campanha feitos a partir do seu produto e logo reais, sem precisar de estúdio.', rl_h:'Em movimento<em>.</em>', rl_k:'Vídeo &nbsp; / &nbsp; Imagens &nbsp; / &nbsp; IA',
+  s4:'Avatares e voz com IA', s4t:'Um porta-voz digital com voz própria e uma base de conhecimento construída em volta do seu negócio, além de locução e dublagem em inglês, português e espanhol.', film:'Assista à Mia da Miami iX ▶',
   p1:'Descobrir', p1t:'Uma call curta para entender seu negócio, seu cliente e seus objetivos. Você recebe proposta, escopo e prazo claros.',
   p2:'Construir', p2t:'Iterações rápidas com prévias frequentes. Você vê marca, site e conteúdo tomando forma a cada poucos dias.',
   p3:'Lançar', p3t:'Colocamos no ar, conectamos formulários, anúncios e analytics, e escalamos o que funciona.',
@@ -73,7 +75,8 @@ es: {
   s1:'Identidad de marca', s1t:'Definimos lo que te hace diferente y le damos un nombre, una voz y una identidad visual que tu equipo usa todos los días.',
   s2:'Diseño web', s2t:'Del primer boceto al sitio funcionando en el móvil, construimos alrededor de la decisión que tu cliente necesita tomar.',
   s3:'Social y medios pagados', s3t:'Planeamos sesiones, producimos cortometrajes y medimos campañas por consultas y citas.',
-  s4:'Avatares de IA', s4t:'Creamos un vocero digital con voz propia y una base de conocimiento construida alrededor de tu negocio.', film:'Mira a Mia para Miami iX ▶',
+  s5:'Video con IA', s5t:'Anuncios, films de marca y videos de producto hechos con IA. Escribimos el guion, planeamos cada escena, generamos, editamos y terminamos con sonido, en versiones horizontales y verticales para Reels y TikTok.', s6:'Imágenes con IA', s6t:'Fotos de producto, escenas lifestyle y visuales de campaña creados a partir de tu producto y logo reales, sin día de estudio.', rl_h:'En movimiento<em>.</em>', rl_k:'Video &nbsp; / &nbsp; Imágenes &nbsp; / &nbsp; IA',
+  s4:'Avatares y voz con IA', s4t:'Un vocero digital con voz propia y una base de conocimiento construida alrededor de tu negocio, además de locución y doblaje en inglés, portugués y español.', film:'Mira a Mia para Miami iX ▶',
   p1:'Descubrir', p1t:'Una llamada breve para entender tu negocio, tu cliente y tus metas. Recibes propuesta, alcance y plazos claros.',
   p2:'Construir', p2t:'Iteraciones rápidas con avances frecuentes. Ves tu marca, sitio y contenido tomar forma cada pocos días.',
   p3:'Lanzar', p3t:'Publicamos, conectamos formularios, anuncios y analítica, y escalamos lo que funciona.',
@@ -195,4 +198,18 @@ if (home && 'IntersectionObserver' in window) {
 }
 
 apply(initial(), false);
+
+/* reel marquee and service clips: load and play only when visible */
+(function(){
+  const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.mq-t').forEach(tr => { tr.innerHTML += tr.innerHTML; });
+  const vids = [...document.querySelectorAll('#reel video, video.svc-media')];
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting) { if (!v.getAttribute('src')) v.src = v.dataset.src; if (!rm) v.play().catch(() => {}); }
+    else if (v.getAttribute('src')) v.pause();
+  }), { rootMargin: '200px' });
+  vids.forEach(v => io.observe(v));
+})();
 })();
