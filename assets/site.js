@@ -7,7 +7,7 @@ en: {
   c_life:'Lifestyle film', c_fashion:'Fashion film', c_hosp:'Hospitality', c_city:'City film', c_beauty:'Beauty spot', c_auto:'Auto film', c_food:'Food spot', c_brand:'Brand identity', c_estate:'Real estate', c_product:'Product spot', c_local:'Local business', c_pimage:'Product image', c_web:'Website', c_avatar:'AI avatar', c_biz:'Business creator', t1a:'Naming', t1b:'Visual identity', t1c:'Brand voice', t1d:'Guidelines', t2a:'Landing pages', t2b:'Brand sites', t2c:'Mobile first', t2d:'Forms & booking', t3a:'Shoots', t3b:'Short films', t3c:'Campaigns', t3d:'Ad testing', t5a:'Ads', t5b:'Brand films', t5c:'Product spots', t5d:'Vertical cuts', t6a:'Product shots', t6b:'Lifestyle scenes', t6c:'Campaign visuals', t6d:'Social sets', t4a:'Digital spokesperson', t4b:'Voice-over', t4c:'Dubbing', t4d:'EN / PT / ES',
   n_work:'Work', n_studio:'Studio', n_about:'About', n_services:'Services', n_contact:'Contact', start:'Start a project',
   tag:'Creative studio &nbsp; / &nbsp; Miami, FL', h1:'Get seen.<br>Get chosen<em>.</em>', sub:'Branding, websites and social campaigns for businesses ready to grow.',
-  prev:'Previous project', next:'Next project', view:'View', work_h:'Selected work<em>.</em>', work_k:'01 — 08 &nbsp; / &nbsp; Web design',
+  prev:'Previous project', next:'Next project', view:'View', drag:'Drag to see more', work_h:'Selected work<em>.</em>', work_k:'01 — 08 &nbsp; / &nbsp; Web design',
   st_tag:'The studio', st_h:'Built in<br>Miami<em>.</em>', st_p:'We design the whole path from a first impression to a booked appointment. Our studio works in English, Portuguese and Spanish.',
   s1:'Brand identity', s1t:'We define what makes you different, then give it a name, a voice and a visual identity your team can use every day.',
   s2:'Web design', s2t:'From the first sketch to a working mobile site, we build around the decision your customer needs to make.',
@@ -37,7 +37,7 @@ pt: {
   c_life:'Filme lifestyle', c_fashion:'Filme de moda', c_hosp:'Hotelaria', c_city:'Filme urbano', c_beauty:'Beleza', c_auto:'Filme automotivo', c_food:'Gastronomia', c_brand:'Identidade de marca', c_estate:'Imóveis', c_product:'Vídeo de produto', c_local:'Negócio local', c_pimage:'Imagem de produto', c_web:'Site', c_avatar:'Avatar de IA', c_biz:'Criador de negócios', t1a:'Naming', t1b:'Identidade visual', t1c:'Voz da marca', t1d:'Manual de marca', t2a:'Landing pages', t2b:'Sites de marca', t2c:'Pensado para o celular', t2d:'Formulários e agenda', t3a:'Ensaios', t3b:'Filmes curtos', t3c:'Campanhas', t3d:'Teste de anúncios', t5a:'Anúncios', t5b:'Filmes de marca', t5c:'Vídeos de produto', t5d:'Versões verticais', t6a:'Fotos de produto', t6b:'Cenas lifestyle', t6c:'Visuais de campanha', t6d:'Kits para redes', t4a:'Porta-voz digital', t4b:'Locução', t4c:'Dublagem', t4d:'EN / PT / ES',
   n_work:'Trabalhos', n_studio:'Estúdio', n_about:'Sobre', n_services:'Serviços', n_contact:'Contato', start:'Começar um projeto',
   tag:'Estúdio criativo &nbsp; / &nbsp; Miami, FL', h1:'Seja visto.<br>Seja escolhido<em>.</em>', sub:'Marca, sites e campanhas sociais para negócios prontos para crescer.',
-  prev:'Projeto anterior', next:'Próximo projeto', view:'Ver', work_h:'Trabalhos<em>.</em>', work_k:'01 — 08 &nbsp; / &nbsp; Web design',
+  prev:'Projeto anterior', next:'Próximo projeto', view:'Ver', drag:'Arraste para ver mais', work_h:'Trabalhos<em>.</em>', work_k:'01 — 08 &nbsp; / &nbsp; Web design',
   st_tag:'O estúdio', st_h:'Feito em<br>Miami<em>.</em>', st_p:'Desenhamos todo o caminho, da primeira impressão ao horário marcado. Nosso estúdio trabalha em inglês, português e espanhol.',
   s1:'Identidade de marca', s1t:'Definimos o que te diferencia e damos a isso um nome, uma voz e uma identidade visual que o seu time usa todos os dias.',
   s2:'Web design', s2t:'Do primeiro rascunho ao site funcionando no celular, construímos em volta da decisão que o seu cliente precisa tomar.',
@@ -67,7 +67,7 @@ es: {
   c_life:'Film lifestyle', c_fashion:'Film de moda', c_hosp:'Hotelería', c_city:'Film urbano', c_beauty:'Belleza', c_auto:'Film automotriz', c_food:'Gastronomía', c_brand:'Identidad de marca', c_estate:'Bienes raíces', c_product:'Video de producto', c_local:'Negocio local', c_pimage:'Imagen de producto', c_web:'Sitio web', c_avatar:'Avatar de IA', c_biz:'Creador de negocios', t1a:'Naming', t1b:'Identidad visual', t1c:'Voz de marca', t1d:'Manual de marca', t2a:'Landing pages', t2b:'Sitios de marca', t2c:'Pensado para móvil', t2d:'Formularios y citas', t3a:'Sesiones', t3b:'Cortometrajes', t3c:'Campañas', t3d:'Pruebas de anuncios', t5a:'Anuncios', t5b:'Films de marca', t5c:'Videos de producto', t5d:'Versiones verticales', t6a:'Fotos de producto', t6b:'Escenas lifestyle', t6c:'Visuales de campaña', t6d:'Sets para redes', t4a:'Vocero digital', t4b:'Locución', t4c:'Doblaje', t4d:'EN / PT / ES',
   n_work:'Trabajos', n_studio:'Estudio', n_about:'Nosotros', n_services:'Servicios', n_contact:'Contacto', start:'Empezar un proyecto',
   tag:'Estudio creativo &nbsp; / &nbsp; Miami, FL', h1:'Que te vean.<br>Que te elijan<em>.</em>', sub:'Marca, sitios web y campañas sociales para negocios listos para crecer.',
-  prev:'Proyecto anterior', next:'Proyecto siguiente', view:'Ver', work_h:'Trabajos<em>.</em>', work_k:'01 — 08 &nbsp; / &nbsp; Diseño web',
+  prev:'Proyecto anterior', next:'Proyecto siguiente', view:'Ver', drag:'Arrastra para ver más', work_h:'Trabajos<em>.</em>', work_k:'01 — 08 &nbsp; / &nbsp; Diseño web',
   st_tag:'El estudio', st_h:'Hecho en<br>Miami<em>.</em>', st_p:'Diseñamos todo el camino, de la primera impresión a la cita agendada. Nuestro estudio trabaja en inglés, portugués y español.',
   s1:'Identidad de marca', s1t:'Definimos lo que te hace diferente y le damos un nombre, una voz y una identidad visual que tu equipo usa todos los días.',
   s2:'Diseño web', s2t:'Del primer boceto al sitio funcionando en el móvil, construimos alrededor de la decisión que tu cliente necesita tomar.',
@@ -129,13 +129,78 @@ document.addEventListener('click', e => { const b = e.target.closest('.langs [da
 
 /* work grid, hero and film (home page only) */
 const grid = $('.grid'), modal = $('dialog'), home = $('#home.hero');
-if (grid) W.forEach(w => {
+const ORDER = [2, 0, 1, 3, 4, 5, 6, 7]; /* Miami iX first, then the rest */
+if (grid) ORDER.forEach(j => {
+  const w = W[j];
   const el = document.createElement('button'); el.className = 'tile'; el.dataset.j = w.j;
   el.innerHTML = '<span><img loading="lazy" alt="" width="1600" height="842"></span><h3></h3><p></p>';
   const img = el.querySelector('img'); img.src = w.pic; img.alt = w.name + ' website';
   el.querySelector('h3').innerHTML = w.name + ' <b>↗</b>';
   el.onclick = () => view(w.j); grid.append(el);
 });
+/* horizontal work slider: drag with the mouse, arrows, keyboard */
+if (grid) {
+  const bar = grid.parentElement.querySelector('.wk-bar');
+  const fill = bar.querySelector('.wk-line i');
+  const prev = bar.querySelector('[data-wk="-1"]'), next = bar.querySelector('[data-wk="1"]');
+  const rm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const unit = () => {
+    const t = grid.querySelector('.tile');
+    const gap = parseFloat(getComputedStyle(grid).columnGap) || 24;
+    return (t ? t.getBoundingClientRect().width : grid.clientWidth * .7) + gap;
+  };
+  const step = dir => grid.scrollBy({ left: dir * unit(), behavior: rm() ? 'instant' : 'smooth' });
+  prev.onclick = () => step(-1); next.onclick = () => step(1);
+  const sync = () => {
+    const max = grid.scrollWidth - grid.clientWidth;
+    const x = Math.max(0, Math.min(max, grid.scrollLeft));
+    const thumb = Math.max(10, (grid.clientWidth / grid.scrollWidth) * 100);
+    const p = max ? x / max : 0;
+    fill.style.width = thumb + '%';
+    fill.style.left = (p * (100 - thumb)) + '%';
+    prev.disabled = x < 2;
+    next.disabled = x > max - 2;
+  };
+  grid.addEventListener('scroll', sync, { passive: true });
+  addEventListener('resize', sync, { passive: true });
+  grid.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1); }
+  });
+  let down = false, dragging = false, sx = 0, sl = 0, lastDrag = -1e9;
+  grid.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    down = true; dragging = false; sx = e.clientX; sl = grid.scrollLeft;
+  });
+  grid.addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - sx;
+    if (!dragging && Math.abs(dx) > 6) {
+      dragging = true; grid.classList.add('dragging');
+      try { grid.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    if (!dragging) return;
+    e.preventDefault();
+    grid.scrollLeft = sl - dx;
+  });
+  const stop = e => {
+    if (!down) return;
+    down = false;
+    if (dragging) {
+      lastDrag = performance.now();
+      grid.classList.remove('dragging');
+      const u = unit();
+      grid.scrollTo({ left: Math.round(grid.scrollLeft / u) * u, behavior: rm() ? 'instant' : 'smooth' });
+      try { grid.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+    dragging = false;
+  };
+  grid.addEventListener('pointerup', stop);
+  grid.addEventListener('pointercancel', stop);
+  grid.addEventListener('click', e => {
+    if (performance.now() - lastDrag < 220) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  sync();
+}
 const film = modal && modal.querySelector('video');
 function view(j, watch) {
   const w = W[j];
