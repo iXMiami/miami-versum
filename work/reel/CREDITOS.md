@@ -1,4 +1,9 @@
-# Referências de teste (Higgsfield Community). NÃO publicar. Fora do Git.
+# Créditos das referências visuais
+
+Clipes da comunidade Higgsfield usados como referência visual no site. Fonte e autoria abaixo.
+
+Fonte: https://higgsfield.ai/community/generations
+
 - hospitality: @marshallmediacompany · https://higgsfield.ai (id 742f45fb-d5bd-4d27-927f-6673921c6158) · https://cdn.higgsfield.ai/user_3LD1KxXf1841S6LNsybm3tWgtHz/hf_20261104_170833_467a724f-807d-4b10-a286-9a4bc6cb9e52_min.mp4
 - street: @yurchik14 · https://higgsfield.ai (id 88a5156a-e046-4298-a6da-0964034d240f) · https://cdn.higgsfield.ai/user_3L96V0Xi64pxcuUP8HlvMda8s5N/hf_20261212_202908_1778ce9e-3f8f-4670-a9b8-f0c8f45b85b1_min.mp4
 - ballroom: @tj4president · https://higgsfield.ai (id 1e2f4763-8605-4154-a26e-5aaaa42e55a7) · https://cdn.higgsfield.ai/user_35xjGCc8ycwLRd2SbJDtJUbW5KY/hf_20261208_072738_0f853acd-51c1-441d-8a52-b5353760ed11_min.mp4
