@@ -204,5 +204,6 @@ body.at-hero .lc-fab{opacity:0;pointer-events:none}
 .cta.ghost{background:transparent;color:#fff;border:1px solid #ffffff70}.cta.ghost:hover{background:var(--o);border-color:var(--o)}
 @media(max-width:730px){.mi{height:150px;border-radius:10px}.chip{left:8px;bottom:8px;padding:6px 9px;font-size:9px}
 .svc{grid-template-columns:1fr;gap:22px;padding:40px 0}.svc:nth-child(even) .svc-m{order:0}.svc-m{border-radius:10px}.svc p{font-size:16px}}
-.mq-t{animation-duration:150s}.mq.rev .mq-t{animation-duration:170s}
-@media(max-width:730px){.mq-t{animation-duration:110s}.mq.rev .mq-t{animation-duration:125s}}
+.mq-t{animation-duration:100s}.mq.rev .mq-t{animation-duration:115s}
+@media(max-width:730px){.mq-t{animation-duration:75s}.mq.rev .mq-t{animation-duration:85s}}
+.mi.n .chip{white-space:normal}

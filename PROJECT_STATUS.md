@@ -1,9 +1,9 @@
 # PROJECT_STATUS — Miami Versum
 
 ## Handoff (2026-12-12, Claude)
-- **Estado:** branch `claude/reel-services` (a partir do `main`): "In motion" no estilo balda.ai (cartões com rótulo, 30 itens) e serviços em blocos com trabalho real. Em teste local. Produção (miamiversum.com) segue no estado do PR #2. PR #4 (foto do hero) está aberto em outra branch.
-- **Última alteração validada:** reel e serviços validados no local em 800 px e 390 px, sem erros no console. EN/PT/ES completos.
+- **Estado:** branch `claude/reel-services` (a partir do `main`): "In motion" no estilo balda.ai (cartões com rótulo, 20 itens de teste) e serviços em blocos com trabalho real. Em teste local. Produção (miamiversum.com) segue no estado do PR #2. PR #4 (foto do hero) está aberto em outra branch.
+- **Última alteração validada:** removidos e apagados os 10 vídeos originais do carrossel (`work/reel/`); o "In motion" agora tem só os 20 de teste, e Social, AI video e AI imagery usam clipes de teste. Antes: reel e serviços validados no local em 800 px e 390 px, sem erros no console. EN/PT/ES completos.
 - **Arquivos:** `index.html`, `assets/site.css`, `assets/site.js` (cache v=4, também em `about.html` e `lia.html`), `.gitignore` (`work/ref/`), `docs/decisoes-e-notas.md`.
-- **Pendências:** os 20 cartões `.mi.ref` apontam para `work/ref/*`, vídeos de terceiros (Higgsfield) que existem só na máquina do Marcos e não estão no Git: no GitHub/Netlify esses cartões ficam vazios. Trocar por vídeos próprios antes de qualquer merge ou publicação. Rótulo "Video / Imagery / AI" do reel quebra em duas linhas no celular (já vinha do PR #3). Itens da análise de 12/12 seguem abertos.
+- **Pendências:** os 20 cartões `.mi.ref` e as mídias de Social, AI video e AI imagery apontam para `work/ref/*`, vídeos de terceiros (Higgsfield) que existem só na máquina do Marcos e não estão no Git: no GitHub/Netlify esses cartões ficam vazios. Trocar por vídeos próprios antes de qualquer merge ou publicação. Rótulo "Video / Imagery / AI" do reel quebra em duas linhas no celular (já vinha do PR #3). Itens da análise de 12/12 seguem abertos.
 - **Próxima ação:** Marcos aprova o visual; gerar ou escolher vídeos próprios para os 20 cartões.
 - **Commit:** ver `git log` da branch `claude/reel-services`.
