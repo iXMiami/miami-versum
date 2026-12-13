@@ -2,7 +2,8 @@
 
 ## Handoff (2026-12-12, Claude)
 - **Estado:** branch `claude/reel-services` (a partir do `main`): "In motion" no estilo balda.ai (cartões com rótulo, 20 itens de teste) e serviços em blocos com trabalho real. Em teste local. Produção (miamiversum.com) segue no estado do PR #2. PR #4 (foto do hero) está aberto em outra branch.
-- **Rodapé:** grade de 4 colunas com marca, Menu, Contato e Newsletter; linha legal embaixo. Seção "Comece com uma call" (`#start`) removida.
+- **Rodapé:** grade de 4 colunas com marca, Menu, Contato e Newsletter; linha legal embaixo, colada nas colunas. Seção "Comece com uma call" (`#start`) removida.
+- **Efeito de pilha:** seções da home em "carta sobre carta" (sticky + cantos arredondados + sombra), com altura mínima de uma tela; rodapé como último cartão.
 - **Social & paid media:** bloco 16:9 com clipe de teste de criador de negócios em `work/ref/biz-creator.mp4` (fora do Git).
 - **AI avatars & voice:** bloco com `work/mia-eleven.mp4` (ElevenLabs, 28 s, retrato). Modal "Watch Mia" com `work/mia-avatar.mp4` (58 s).
 - **Hero:** a foto nova (escolhida pelo Marcos, 1774×887) já está nesta branch, trazida de `claude/hero-lia-v2` (PR #4). Se o PR #4 for juntado antes, este arquivo dá conflito simples; a foto é a mesma.

@@ -207,3 +207,49 @@ apply(initial(), false);
   vids.forEach(v => io.observe(v));
 })();
 })();
+
+/* stacking sections: each section pins by its bottom edge, the next one slides over it */
+(function(){
+  if (document.body.classList.contains('lia-page')) return;
+  const secs = [...document.querySelectorAll('main > section')];
+  if (!secs.length) return;
+  const set = () => {
+    const vh = innerHeight;
+    secs.forEach(s => s.style.setProperty('--stick', Math.round(Math.min(0, vh - s.offsetHeight)) + 'px'));
+  };
+  addEventListener('resize', set, { passive: true });
+  addEventListener('load', set);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(set);
+  if ('ResizeObserver' in window) new ResizeObserver(set).observe(document.body);
+  set();
+})();
+
+/* anchor jumps by flow position: sticky sections would otherwise report their pinned offset */
+(function(){
+  if (document.body.classList.contains('lia-page')) return;
+  const flowTop = el => {
+    document.documentElement.classList.add('measuring');
+    const y = el.getBoundingClientRect().top + scrollY;
+    document.documentElement.classList.remove('measuring');
+    return y;
+  };
+  const go = (hash, smooth) => {
+    if (!hash || hash === '#') return false;
+    let el; try { el = document.querySelector(hash); } catch (e) { return false; }
+    if (!el) return false;
+    const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({ top: Math.max(0, flowTop(el)), behavior: smooth && !rm ? 'smooth' : 'instant' });
+    return true;
+  };
+  document.addEventListener('click', e => {
+    const t = e.target;
+    const a = t && t.closest ? t.closest('a[href^="#"]') : null;
+    if (!a) return;
+    const hash = a.getAttribute('href');
+    if (!go(hash, true)) return;
+    e.preventDefault();
+    history.pushState(null, '', hash);
+  });
+  addEventListener('hashchange', () => go(location.hash, false));
+  if (location.hash) setTimeout(() => go(location.hash, false), 80);
+})();
