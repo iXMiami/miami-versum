@@ -57,7 +57,7 @@ h2{font-size:clamp(53px,7vw,140px)}
 .wk-btns button:disabled{opacity:.28;cursor:default}
 
 #studio{background:#111;color:white;display:grid;grid-template-columns:1fr 1fr;gap:6vw}
-#studio>div>p{max-width:40ch;color:#ddd;margin-top:24px;font-size:19px}#studio h2{margin-top:32px}
+#studio>div>p{max-width:40ch;color:#ddd;margin-top:24px;font-size:19px}
 details{border-top:1px solid #ffffff42;padding:25px 0}details p{color:#ddd;margin-top:14px;max-width:46ch}
 summary{font-weight:600;cursor:pointer;list-style:none;font-size:clamp(26px,3vw,60px)}summary::-webkit-details-marker{display:none}
 summary:after{content:'+';float:right;color:var(--o)}details[open] summary:after{content:'−'}
