@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Miami Versum | Desk</title>
+<meta name="description" content="Your project Desk with Miami Versum: messages, files and updates in one place.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:site_name" content="Miami Versum">
+<meta property="og:title" content="Miami Versum | Desk">
+<meta property="og:description" content="Messages, files and updates for your project. In one place.">
+<meta property="og:image" content="https://miamiversum.com/og-image.jpg">
+<link rel="icon" href="/favicon.ico?v=4" sizes="any"><link rel="icon" type="image/png" href="/favicon.png?v=4"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+<link rel="stylesheet" href="/desk/portal.css?v=1">
+<link rel="stylesheet" href="/desk/versum.css?v=1">
+</head>
+<body>
+<div class="offline" id="offline" hidden></div>
+<header class="top">
+  <div class="brand"><a class="logo mv" href="/" aria-label="Miami Versum"><small>Miami</small>versum</a><span class="k" id="tag">Desk</span></div>
+  <div class="top-r"><div class="lang" id="lang"></div><button class="btn-line" id="signout" hidden>Sign out</button></div>
+</header>
+<main class="gate" id="gate"><div class="loading">…</div></main>
+<div class="app" id="app" hidden>
+  <aside class="side"><div class="side-in" id="side-in"></div><div class="side-foot" id="side-foot"></div></aside>
+  <section class="main" id="main"></section>
+</div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+<script>window.PORTAL_MODE = 'client';</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
+<script src="/desk/config.js?v=1"></script>
+<script src="/desk/i18n.js?v=1"></script>
+<script src="/desk/app.js?v=1"></script>
+</body></html>

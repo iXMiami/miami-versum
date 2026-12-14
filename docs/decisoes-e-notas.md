@@ -2,6 +2,13 @@
 
 Registro do que foi decidido. Adicione no topo, com data.
 
+## 14/12/2026
+- Brief do site (/brief) e Desk do cliente (/desk), pedidos pelo Marcos. Mesmo sistema do miamiix.one/brief e /desk: mesmo banco (Supabase miamiix-portal), mesmo Desk do admin (miamiix.one/desk), contas marcadas como "Miami Versum".
+- O brief é só de site (~5 min). Ao enviar, o banco cria o cliente, o projeto e a primeira demanda com o brief e os arquivos. O convite de acesso não sai automático: o Marcos entra em contato.
+- Isolamento: cada site manda o cabeçalho x-portal-brand; cliente da Versum só entra e só vê a Versum, e o da Miami iX só a Miami iX.
+- desk/app.js é cópia do client/app.js da Miami iX (mantenha iguais). desk/i18n.js é gerado do i18n.js de lá, trocando o nome da marca.
+- Topo do brief sempre claro. Sem preço, prazo, depoimentos ou cases nessas páginas.
+
 ## 03/12/2026
 - Criado este repositório para guardar o site, a identidade visual e as decisões da Miami Versum no GitHub.
 - Prévias de clientes passam a ser publicadas pelo GitHub (Pages), não por novos projetos no Netlify.
