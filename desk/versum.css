@@ -1,0 +1,41 @@
+/* Miami Versum · tema do Desk e do Brief sobre o portal.css da Miami iX.
+   Só branco, vermelho (#ff3316) e preto. Mesmas fontes do miamiversum.com. */
+:root{
+  --bg:#ffffff;
+  --ink:#111111;
+  --text:#3a3a3a;
+  --muted:#6f6f6f;
+  --faint:#9a9a9a;
+  --line:#e6e6e6;
+  --soft:#f6f6f6;
+  --panel:#ffffff;
+  --mine-bg:#111111;
+  --mine-ink:#ffffff;
+  --theirs-bg:#f3f3f3;
+  --danger:#ff3316;
+  --new:#ff3316;
+  --red:#ff3316;
+  --f-display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Helvetica Neue",Arial,sans-serif;
+  --f-mono:'SFMono-Regular',ui-monospace,Menlo,monospace;
+}
+html,body{background:#fff}
+.top{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+.logo.mv{font-family:"Bricolage Grotesque",Arial,sans-serif;font-weight:800;font-size:30px;letter-spacing:-.02em;line-height:.75;color:#111;text-decoration:none;display:block}
+.logo.mv small{display:block;font:500 8px/1 'SFMono-Regular',ui-monospace,Menlo,monospace;letter-spacing:.36em;text-transform:uppercase;margin:0 0 3px 2px}
+@media (max-width:520px){.logo.mv{font-size:25px}}
+.brand .k{color:var(--red)}
+.k{letter-spacing:.12em}
+h1,h2,h3,.gate-card h1{font-family:var(--f-display);font-weight:800;letter-spacing:-.015em}
+.lang button{border-color:#ddd;border-radius:20px;padding:6px 9px}
+.lang button.on{border-color:#111;color:#111}
+.btn,.btn.full{background:#111;color:#fff;border-color:#111;border-radius:40px}
+.btn:hover{background:var(--red);border-color:var(--red)}
+.btn.ghost{background:#fff;color:#111}
+.btn.ghost:hover{background:#111;color:#fff}
+.btn-line{border-radius:40px}
+.btn-line:hover{background:var(--red);border-color:var(--red);color:#fff}
+.input:focus,.textarea:focus,select:focus{border-color:var(--red)!important;outline:none}
+.badge{background:var(--red);color:#fff}
+.gate-card{border-radius:24px;box-shadow:0 18px 54px #0000000f}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
