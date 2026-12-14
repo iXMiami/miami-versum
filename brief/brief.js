@@ -1,5 +1,5 @@
-/* Miami Versum · Brief do site · miamiversum.com/brief/
-   Baseado no brief da Miami iX (miamiix.one/brief/brief.js): mesma lógica, sem a escolha de escopo (é só site).
+/* Miami Versum · Brief do projeto · miamiversum.com/brief/
+   Baseado no brief da Miami iX (miamiix.one/brief/brief.js): o cliente escolhe os serviços e só vê as perguntas deles.
    Link personalizado: /brief/#c=Empresa  (mostra "Prepared for Empresa")
    Idioma: ?lang=pt|es ou os botões (o mesmo do site, chave mv-lang). Respostas ficam no aparelho até enviar.
    Envio: arquivos → Storage "briefs/<id>/", depois rpc submit_brief com brand 'versum':
@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var C = window.PORTAL_CONFIG, B = window.BRIEF;
-  var UI = B.UI, SECTIONS = B.SECTIONS;
+  var UI = B.UI, SECTIONS = B.SECTIONS, SERVICES = B.SERVICES, TYPE_OF = B.TYPE_OF;
   var MAX_MB = 50, MAX_FILES = 20;
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -102,7 +102,8 @@
     return '';
   }
 
-  function visible(sec) { return true; }
+  function picked() { return (Array.isArray(S.a.services) ? S.a.services : []).filter(function (v) { return TYPE_OF[v]; }); }
+  function visible(sec) { return !sec.show || picked().indexOf(sec.show) > -1; }
 
   function render() {
     if (S.done) return renderDone();
@@ -172,7 +173,7 @@
   function progress() {
     if (S.done) { var b0 = $('#prog'); if (b0) b0.style.width = '100%'; return; }
     var req = [], done = 0;
-    SECTIONS.forEach(function (s) { s.fields.forEach(function (f) { if (f.type !== 'files') req.push(f.id); }); });
+    SECTIONS.forEach(function (s) { if (visible(s)) s.fields.forEach(function (f) { if (f.type !== 'files') req.push(f.id); }); });
     req.forEach(function (id) { var v = S.a[id]; if (Array.isArray(v) ? v.length : String(v || '').trim()) done++; });
     var pct = Math.min(100, Math.round(done / req.length * 100));
     var bar = $('#prog'); if (bar) bar.style.width = pct + '%';
@@ -196,7 +197,9 @@
         var a = Array.isArray(S.a[b.dataset.id]) ? S.a[b.dataset.id] : (S.a[b.dataset.id] = []);
         var j = a.indexOf(b.dataset.v);
         if (j > -1) a.splice(j, 1); else a.push(b.dataset.v);
-        b.setAttribute('aria-pressed', j < 0); save(); return;
+        b.setAttribute('aria-pressed', j < 0);
+        if (b.dataset.id === 'services') { var fs = b.closest('.field'); if (fs) fs.classList.remove('err'); renumber(); }
+        save(); return;
       }
       if (b.dataset.k === 'radio') {
         var on = S.a[b.dataset.id] === b.dataset.v;
@@ -258,7 +261,7 @@
     var info = [a.company, a.email, a.role, a.phone, a.site].map(function (x) { return String(x || '').trim(); }).filter(Boolean);
     if (info.length) out.push(info.join(' · '), '');
     SECTIONS.forEach(function (sec) {
-      if (sec.id === 'you') return;
+      if (sec.id === 'you' || !visible(sec)) return;
       var rows = sec.fields.filter(function (f) { return f.type !== 'files' && (Array.isArray(a[f.id]) ? a[f.id].length : String(a[f.id] || '').trim()); });
       if (!rows.length) return;
       out.push('— ' + L(sec.title).toUpperCase() + ' —');
@@ -271,6 +274,16 @@
     });
     var txt = out.join('\n').trim();
     return txt.length > 7900 ? txt.slice(0, 7880) + '\n[…]' : txt;
+  }
+
+  // Título e tipo da demanda no Desk: "Brief · Site + Vídeo com IA"; tipo único quando todos os serviços batem.
+  function briefTitle() {
+    var names = picked().map(function (v) { var o = SERVICES.filter(function (x) { return x.v === v; })[0]; return o[S.lang] || o.en; });
+    return (T('title') + ' · ' + names.join(' + ')).slice(0, 160);
+  }
+  function briefType() {
+    var ts = picked().map(function (v) { return TYPE_OF[v]; }).filter(function (t, i, a) { return a.indexOf(t) === i; });
+    return ts.length === 1 ? ts[0] : 'other';
   }
 
   async function onSubmit(e) {
@@ -292,16 +305,17 @@
         x.done = true;
       }
       btn.textContent = T('sending');
-      var answers = {};
+      var answers = {}, keep = {};
+      SECTIONS.forEach(function (sec) { if (visible(sec)) sec.fields.forEach(function (f) { keep[f.id] = 1; }); });
       Object.keys(S.a).forEach(function (k) {
-        if (k[0] === '_' || k === 'name' || k === 'email' || k === 'company') return;
+        if (k[0] === '_' || k === 'name' || k === 'email' || k === 'company' || !keep[k]) return;
         var v = S.a[k];
         if (Array.isArray(v) ? v.length : String(v || '').trim()) answers[k] = v;
       });
       var r = await sb.rpc('submit_brief', { p_id: id, p_brief: {
-        brand: 'versum', title: T('title'), text: briefText(),
+        brand: 'versum', title: briefTitle(), type: briefType(), text: briefText(),
         name: String(S.a.name).trim(), email: String(S.a.email).trim(), company: String(S.a.company || '').trim(),
-        lang: S.lang, ref: ref, scope: ['website'], answers: answers
+        lang: S.lang, ref: ref, scope: picked(), answers: answers
       } });
       if (r.error) throw r.error;
       S.done = true; lsSet(KEY, null);
