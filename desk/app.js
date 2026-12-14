@@ -13,7 +13,7 @@
   var TYPES = window.PORTAL_TYPES;
   var LONG = window.PORTAL_LONG;
   var MODE = window.PORTAL_MODE === 'admin' ? 'admin' : 'client';
-  var ADMIN = MODE === 'admin';
+  var ADMIN = MODE === 'admin';  // no Desk da Versum (modo cliente) vira true quando o Marcos entra
   var STATUSES = ['received', 'in_production', 'review', 'delivered', 'cancelled'];
   var CLOSED = { delivered: 1, cancelled: 1 };
   var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -301,8 +301,10 @@
       var isAdmin = await run(sb.rpc('is_admin'), true);
       if (!isAdmin) { S.booted = false; showBlocked(t('noAccess'), true); return; }
     } else if (BRAND !== 'miamiix' && await run(sb.rpc('is_admin'), true)) {
-      // O Marcos atende todas as marcas num lugar só: o Desk da Miami iX.
-      S.booted = false; showBlocked(t('adminElsewhere'), true); return;
+      // Cada marca tem o seu Desk de admin: na Versum, o Marcos entra pelo mesmo /desk dos clientes.
+      MODE = 'admin'; ADMIN = true;
+      $('#tag').textContent = 'Desk';
+      initLang();  // admin abre em português, como no Desk da Miami iX
     }
     var ok = await loadAll();
     if (!ok) { S.booted = false; showGate('<p class="note err">' + esc(t('netErr')) + '</p><button class="btn full" onclick="location.reload()">↻</button>'); return; }
@@ -331,6 +333,16 @@
       run(sb.from('messages').select('id,thread_id,sender,body,files,created_at,read_at').order('created_at', { ascending: false }).limit(600), true)
     ]);
     if (r.some(function (x) { return x === null; })) return false;
+    if (ADMIN) {
+      // O admin enxerga todas as marcas no banco; cada Desk mostra só os clientes da sua marca.
+      S.acct = {};
+      r[0] = r[0].filter(function (a) { return (a.brand || 'miamiix') === BRAND; });
+      r[0].forEach(function (a) { S.acct[a.id] = 1; });
+      var inBrand = function (x) { return !!S.acct[x.account_id]; };
+      r[1] = r[1].filter(inBrand); r[2] = r[2].filter(inBrand); r[3] = r[3].filter(inBrand);
+      var th = {}; r[3].forEach(function (x) { th[x.id] = 1; });
+      r[4] = r[4].filter(function (m) { return th[m.thread_id]; });
+    }
     S.accounts = r[0]; S.members = r[1]; S.projects = r[2]; S.threads = r[3];
     S.unread = {}; S.last = {}; S.lastClient = {};
     r[4].forEach(function (m) {
@@ -341,7 +353,7 @@
     if (ADMIN) {
       // Briefs que ainda não viraram cliente nem foram arquivados (aparecem no topo da coluna).
       var b = await run(sb.from('briefs').select('id,name,company,status,created_at,account_id')
-        .is('account_id', null).neq('status', 'archived').order('created_at', { ascending: false }), true);
+        .eq('brand', BRAND).is('account_id', null).neq('status', 'archived').order('created_at', { ascending: false }), true);
       S.briefs = b || [];
     }
     return true;
@@ -353,10 +365,12 @@
   function subscribe() {
     S.channel = sb.channel('portal-' + MODE)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, function (p) {
+        if (ADMIN && p.new && p.new.thread_id && !S.threads.some(function (x) { return x.id === p.new.thread_id; })) return;
         if (p.eventType === 'INSERT') onMessage(p.new);
         else if (p.eventType === 'UPDATE') onMessageUpdate(p.new);
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'threads' }, function (p) {
+        if (ADMIN && p.new && p.new.account_id && !S.acct[p.new.account_id]) { otherBrand(); return; }
         if (p.eventType === 'DELETE') {
           S.threads = S.threads.filter(function (x) { return x.id !== p.old.id; });
           if (S.current && S.current.id === p.old.id) { S.current = null; renderMain(); }
@@ -365,6 +379,7 @@
         renderSide();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'projects' }, function (p) {
+        if (ADMIN && p.new && p.new.account_id && !S.acct[p.new.account_id]) { otherBrand(); return; }
         if (p.eventType === 'DELETE') S.projects = S.projects.filter(function (x) { return x.id !== p.old.id; });
         else upsert(S.projects, p.new);
         renderSide();
@@ -375,6 +390,9 @@
         if (status === 'SUBSCRIBED') S.subscribedOnce = true;
       });
   }
+  // Conta que o Desk ainda não conhece: pode ser cliente novo desta marca (brief) ou da outra marca.
+  var otherTimer;
+  function otherBrand() { clearTimeout(otherTimer); otherTimer = setTimeout(refresh, 1500); }
   function upsert(list, row) {
     for (var i = 0; i < list.length; i++) if (list[i].id === row.id) { list[i] = row; return; }
     list.unshift(row);
@@ -463,9 +481,9 @@
   }
 
   // No Desk do Marcos, contas da Miami Versum levam a etiqueta da marca.
-  function brandTag(a) { return ADMIN && a && a.brand === 'versum' ? ' <span class="brand-tag">Miami Versum</span>' : ''; }
+  function brandTag(a) { return ADMIN && a && (a.brand || 'miamiix') !== BRAND ? ' <span class="brand-tag">Miami Versum</span>' : ''; }
   function renderSide() {
-    var html = ADMIN ? briefsHtml() : '';
+    var html = ADMIN && BRAND === 'miamiix' ? briefsHtml() : '';
     var tree = ADMIN && S.accounts.length > 1;
     var TL = { pt: ['Abrir', 'Fechar'], es: ['Abrir', 'Cerrar'], en: ['Open', 'Close'] }[S.lang] || ['Open', 'Close'];
     var accts = ADMIN ? byRecent(S.accounts, function (a) { return S.threads.filter(function (x) { return x.account_id === a.id; }); }) : S.accounts;
@@ -546,7 +564,7 @@
     var p = th.project_id ? projOf(th.project_id) : null;
     var a = acctOf(th.account_id);
     var sub = [];
-    if (ADMIN && a) sub.push(esc(a.name) + (a.brand === 'versum' ? ' · Miami Versum' : ''));
+    if (ADMIN && a) sub.push(esc(a.name) + ((a.brand || 'miamiix') !== BRAND ? ' · ' + (a.brand === 'versum' ? 'Miami Versum' : 'Miami iX') : ''));
     if (p) sub.push(esc(p.name));
     if (th.kind === 'request') sub.push(esc(t('type_' + th.type)));
     if (th.due_date) sub.push(esc(t('dueShort', { d: fmtDate(th.due_date) })));
@@ -1054,7 +1072,7 @@
           var err = $('#nc-err', ov);
           if (!c || !n || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { err.textContent = t('badEmail'); err.hidden = false; return; }
           $('#nc-go', ov).disabled = true;
-          var a = await run(sb.from('accounts').insert({ name: c }).select().single());
+          var a = await run(sb.from('accounts').insert({ name: c, brand: BRAND }).select().single());
           if (!a) { $('#nc-go', ov).disabled = false; return; }
           var m = await run(sb.from('members').insert({ account_id: a.id, email: em, name: n }).select().single());
           if (!m) { err.textContent = t('netErr'); err.hidden = false; }
