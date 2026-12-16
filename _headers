@@ -1,0 +1,3 @@
+# Commercial previews: never indexed, links not followed (pages stay online at the same URLs)
+/preview/*
+  X-Robots-Tag: noindex, nofollow

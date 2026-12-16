@@ -5,3 +5,5 @@
 /pay  /payment/  301
 /payment/new  /payment/  301
 /payment/new/  /payment/  301
+/pt/work/*  /work/:splat  200
+/es/work/*  /work/:splat  200

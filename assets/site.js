@@ -108,7 +108,7 @@ const W = [
   ['Solar Master', 'https://solarmasterusa.com', 'solar'],
   ['Flavia Duarte', 'https://www.flaviaduarte.com', 'flavia'],
   ['YOENSO', 'https://yoenso.com', 'yoenso']
-].map(([name, url, f], j) => ({ name, url, pic: 'work/v2/' + f + '.webp', j }));
+].map(([name, url, f], j) => ({ name, url, pic: (document.documentElement.dataset.homeRoot || '') + 'work/v2/' + f + '.webp', j }));
 
 function apply(l, save) {
   lang = T[l] ? l : 'en';
@@ -121,9 +121,12 @@ function apply(l, save) {
   $$('.tile').forEach(el => { el.querySelector('p').textContent = tr('w' + el.dataset.j); });
   if (window.__heroShow) window.__heroShow();
   if (document.body.dataset.page === 'home' && T[lang].meta_title) { document.title = tr('meta_title'); const md = $('meta[name=description]'); if (md) md.content = tr('meta_desc'); }
+  if (document.body.dataset.page === 'about' && T[lang].ab_title) { document.title = tr('ab_title'); const md = $('meta[name=description]'); if (md) md.content = tr('ab_desc'); }
   if (save) { try { localStorage.setItem('mv-lang', lang); } catch (_) {} }
+  document.dispatchEvent(new CustomEvent('mv-lang', { detail: lang }));
 }
 function initial() {
+  const f = document.documentElement.dataset.langPage; if (f && T[f]) return f; /* /pt/ and /es/ pages */
   const q = new URLSearchParams(location.search).get('lang'); if (q && T[q]) return q;
   try { const s = localStorage.getItem('mv-lang'); if (s && T[s]) return s; } catch (_) {}
   const n = (navigator.language || 'en').slice(0, 2); return T[n] ? n : 'en';
@@ -132,7 +135,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.langs [da
 
 /* work grid, hero and film (home page only) */
 const grid = $('.grid'), modal = $('dialog'), home = $('#home.hero');
-const ORDER = [2, 0, 1, 3, 4, 5, 6, 7]; /* Miami iX first, then the rest */
+const ORDER = [2, 0, 1, 3, 4, 5, 6]; /* Miami iX first, then the rest (YOENSO now has its own Business & Industry section) */
 if (grid) ORDER.forEach(j => {
   const w = W[j];
   const el = document.createElement('button'); el.className = 'tile'; el.dataset.j = w.j;

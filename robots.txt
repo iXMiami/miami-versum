@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+# /preview/ pages stay reachable so crawlers can read their noindex (meta tag + X-Robots-Tag in _headers).
 Sitemap: https://miamiversum.com/sitemap.xml
