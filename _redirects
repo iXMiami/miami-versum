@@ -2,3 +2,6 @@
 /terms  /terms.html  200
 /lia  /lia.html  200
 /about /about.html 200
+/pay  /payment/  301
+/payment/new  /payment/  301
+/payment/new/  /payment/  301

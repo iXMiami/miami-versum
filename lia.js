@@ -160,7 +160,7 @@
   }
 
   mic.addEventListener('click', () => { state === 'off' ? start() : stop('ended'); });
-  $('.lv-go').addEventListener('click', () => { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); start(); });
+  $('.lv-go')?.addEventListener('click', () => { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); start(); });
   addEventListener('pagehide', () => { if (conv) stop(); });
 
   // reveal on scroll
