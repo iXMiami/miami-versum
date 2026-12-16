@@ -386,3 +386,35 @@ html:not(.cap-js) .cap-p{border-top:1px solid #ffffff2e;padding-top:28px;margin-
 .ie-demo[data-step="4"] .dm-chat{opacity:0;transform:translateY(12px) scale(.96)}
 .ie-demo[data-step="4"] .dm-note{top:auto;bottom:8%;left:6%;width:min(78%,380px);padding:18px 20px}
 .dm-note b{font-size:17px}
+
+/* v5 (2026-12-16): one type scale for the whole site + aligned section heads */
+:root{--t-h2:clamp(46px,5.9vw,112px);--t-h3:clamp(30px,3.2vw,60px);--t-card:clamp(26px,2.2vw,40px);--t-close:clamp(28px,3.2vw,58px);--t-lead:clamp(19px,1.55vw,26px);--t-body:clamp(16px,1.2vw,19px);--t-line:clamp(20px,2vw,36px)}
+/* section titles: same size everywhere */
+main section h2,.v3-ml .ml-copy h2,#faq h2,#contact.v3-contact h2{font-size:var(--t-h2)!important;line-height:.91}
+/* secondary titles inside a section */
+.ie-talk h3,.ml-foot h3{font-size:var(--t-h3)!important}
+/* card titles (work, capabilities, process) */
+#work .grid h3,.cap-b h3,.proc h3{font-size:var(--t-card)!important}
+/* closing lines in Bricolage */
+.ie-close p,.cp-close p,.pr-close{font-size:var(--t-close)!important}
+/* lead lines: one size, one weight */
+.v3-big,#contact .lead,.st-ans,.lm-hi,.ab-lines li{font-size:var(--t-lead)!important;font-weight:600!important;letter-spacing:-.015em;line-height:1.4}
+/* emphasis lines at body size */
+.ie-end,.lm-end,.if-cat,.fq summary{font-weight:600!important;font-size:var(--t-body)!important}
+.fq summary{font-size:clamp(17px,1.35vw,22px)!important}
+/* body text */
+.v3-side p:not(.v3-big),.fq p,.lm-lines p:not(.lm-hi):not(.lm-end),.ie-story p,.if-d{font-size:var(--t-body)!important}
+/* story lists */
+.st-lines li,.ml-lines li{font-size:var(--t-line)!important}
+/* stacked section heads start on the same left edge as the text below */
+@media(max-width:900px){
+  main section .row.v3-head{align-items:stretch!important}
+  main section .row.v3-head>div,main section .v3-side{width:100%;max-width:none}
+  .v3-side p{max-width:44ch}
+}
+/* FAQ page */
+.faq-page main #faq{padding-top:clamp(48px,7vw,120px);padding-bottom:clamp(56px,7vw,120px);min-height:70svh}
+.faq-page #faq h1{font-size:var(--t-h2);line-height:.91;margin-top:22px}
+@media(max-width:730px){.faq-page #faq h1 br{display:none}}
+.nr .cta{white-space:nowrap}
+@media(max-width:1280px){nav .group.links{gap:clamp(14px,1.6vw,24px)!important}nav .group.links a{font-size:14px}}
