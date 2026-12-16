@@ -94,6 +94,8 @@ es: {
   w7:'Marketing, sitios web e IA', w7t:'Un sitio de servicios claro para un socio de Conway, Arkansas, con paquetes, compañeros de IA y un camino directo a la llamada.'
 }};
 
+if (window.MV3) Object.keys(window.MV3).forEach(l => { if (T[l]) Object.assign(T[l], window.MV3[l]); }); /* copy v3, 2026-12-16 */
+
 let lang = 'en';
 const tr = k => (T[lang] && T[lang][k] != null) ? T[lang][k] : T.en[k];
 
@@ -118,6 +120,7 @@ function apply(l, save) {
   $$('.langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   $$('.tile').forEach(el => { el.querySelector('p').textContent = tr('w' + el.dataset.j); });
   if (window.__heroShow) window.__heroShow();
+  if (document.body.dataset.page === 'home' && T[lang].meta_title) { document.title = tr('meta_title'); const md = $('meta[name=description]'); if (md) md.content = tr('meta_desc'); }
   if (save) { try { localStorage.setItem('mv-lang', lang); } catch (_) {} }
 }
 function initial() {

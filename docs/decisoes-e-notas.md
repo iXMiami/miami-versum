@@ -2,6 +2,13 @@
 
 Registro do que foi decidido. Adicione no topo, com data.
 
+## 16/12/2026
+- Nova visão do Marcos: "Intelligent Digital Experiences". Assinatura "Beautiful by design. Intelligent by nature." e "Designed in Miami. Ready for the world.". Todo site da Versum nasce com IA integrada.
+- Homepage v3 em prévia (branch claude/nova-visao): Hero, Selected Work, In Motion, The Studio, Intelligent Experiences (história das 21h47), Multilingual, Capabilities (6 serviços), Creativity Meets Industry (Baron, Mr. Plastic, Alltool como "Independent Design Concept", separado do portfólio), Process (Discover/Create/Connect), Meet Lia, Contact (nome, empresa, e-mail, telefone opcional), Footer. EN/PT/ES em assets/copy-v3.js.
+- Planos (Essential/Signature/Presence), custos e a divisão Versum x Miami iX são internos: não publicar.
+- Contatos que a Lia salva (save_contact) agora vão para o formulário Netlify "lia-lead" (antes o evento não era ouvido por ninguém).
+- Nada vai para miamiversum.com sem o ok do Marcos; promessas ainda não validadas ficam fora da produção.
+
 ## 14/12/2026
 - Brief do site (/brief) e Desk do cliente (/desk), pedidos pelo Marcos. Mesmo sistema do miamiix.one/brief e /desk: mesmo banco (Supabase miamiix-portal), mesmo Desk do admin (miamiix.one/desk), contas marcadas como "Miami Versum".
 - O brief é só de site (~5 min). Ao enviar, o banco cria o cliente, o projeto e a primeira demanda com o brief e os arquivos. O convite de acesso não sai automático: o Marcos entra em contato.
