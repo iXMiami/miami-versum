@@ -125,9 +125,11 @@
       agentId: AGENT_ID,
       overrides: { agent: { firstMessage: t().greet, language: L() } },
       clientTools: {
-        save_contact: a => {
-          try { document.dispatchEvent(new CustomEvent('lia-contact', { detail: a || {} })); } catch (_) {}
-          return JSON.stringify({ saved: true });
+        save_contact: async a => {
+          let ok = false;
+          try { ok = window.MVLead ? await window.MVLead(Object.assign({ via: 'voice' }, a || {})) : false; } catch (_) {}
+          if (!ok) showBooking();
+          return JSON.stringify(ok ? { saved: true } : { saved: false, note: 'The contact was NOT saved. Do not say it was saved. Apologize briefly and ask the visitor to email marcos@miamiversum.com or book the free discovery call with the link on screen.' });
         },
         show_booking_link: () => { showBooking(); return JSON.stringify({ shown: true }); }
       },

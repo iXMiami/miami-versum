@@ -145,15 +145,21 @@
     if (mic && $('#lia .lv-card').dataset.s === 'off') mic.click();
   });
 
-  /* Lia's save_contact tool fires "lia-contact"; send it to the Netlify form "lia-lead" so the team gets it */
-  let last = '';
-  document.addEventListener('lia-contact', e => {
-    const d = e.detail || {};
+  /* Lia's save_contact tool calls window.MVLead(details). It posts to the Netlify form "lia-lead" and
+     resolves true only when Netlify answered OK, so Lia never confirms a contact that was not saved. */
+  let lastOk = '';
+  window.MVLead = d => {
+    d = d || {};
     const body = new URLSearchParams({
       'form-name': 'lia-lead', name: d.name || '', phone: d.phone || '', email: d.email || '', business: d.business || '',
       via: d.via || 'voice', language: document.documentElement.lang || '', page: location.pathname
     }).toString();
-    if (body === last) return; last = body;
-    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }).catch(() => {});
-  });
+    if (body === lastOk) return Promise.resolve(true);
+    const ctl = 'AbortController' in window ? new AbortController() : null;
+    const to = ctl && setTimeout(() => ctl.abort(), 10000);
+    return fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body, signal: ctl ? ctl.signal : undefined })
+      .then(r => { if (r.ok) lastOk = body; return r.ok; })
+      .catch(() => false)
+      .finally(() => clearTimeout(to));
+  };
 })();

@@ -26,6 +26,7 @@
 .lc-fab img{width:26px;height:26px;border-radius:50%;object-fit:cover}
 .lc-fab .dot{position:absolute;left:24px;top:4px;width:7px;height:7px;border-radius:50%;background:var(--orange,#ff3316);border:1.5px solid #fff}
 .lc-fab.hide{opacity:0;pointer-events:none}
+@media (max-width:600px){.lc-fab{right:12px;bottom:12px;width:44px;height:44px;padding:0;gap:0;justify-content:center;transition:opacity .25s,transform .25s,background .2s}.lc-fab img{width:38px;height:38px}.lc-fab .dot{left:auto;right:3px;top:3px}.lc-fab .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.lc-fab.away{opacity:0;transform:translateY(14px);pointer-events:none}}
 .lc-p{position:fixed;right:clamp(12px,2vw,24px);bottom:clamp(12px,2vw,24px);z-index:90;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 24px));background:#fff;border:1px solid var(--ink,#1b0401);display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(27,4,1,.18);opacity:0;transform:translateY(16px) scale(.98);pointer-events:none;transition:opacity .25s,transform .25s}
 .lc-p.on{opacity:1;transform:none;pointer-events:auto}
 .lc-h{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:#fff;color:var(--ink,#1b0401);border-bottom:1px dashed var(--line,#c9c4c3)}
@@ -132,7 +133,12 @@
         textOnly: true,
         overrides: { conversation: { textOnly: true }, agent: { firstMessage: t().hello, language: L() } },
         clientTools: {
-          save_contact: a => { try { document.dispatchEvent(new CustomEvent('lia-contact', { detail: Object.assign({ via: 'chat' }, a || {}) })); } catch (_) {} return JSON.stringify({ saved: true }); },
+          save_contact: async a => {
+            let ok = false;
+            try { ok = window.MVLead ? await window.MVLead(Object.assign({ via: 'chat' }, a || {})) : false; } catch (_) {}
+            if (!ok) showBooking();
+            return JSON.stringify(ok ? { saved: true } : { saved: false, note: 'The contact was NOT saved. Do not say it was saved. Apologize briefly and ask the visitor to email marcos@miamiversum.com or book the free discovery call with the link on screen.' });
+          },
           show_booking_link: () => { showBooking(); return JSON.stringify({ shown: true }); }
         },
         onMessage: m => {
@@ -162,6 +168,13 @@
   }
   function close() { p.classList.remove('on'); fab.classList.remove('hide'); fab.focus(); }
   fab.addEventListener('click', () => p.classList.contains('on') ? close() : open());
+  // phones: the button steps aside while the page scrolls and comes back when it stops
+  { let y = scrollY, idle = null; const mq = matchMedia('(max-width:600px)');
+    addEventListener('scroll', () => {
+      if (!mq.matches) return;
+      if (Math.abs(scrollY - y) > 6) fab.classList.add('away');
+      y = scrollY; clearTimeout(idle); idle = setTimeout(() => fab.classList.remove('away'), 900);
+    }, { passive: true }); }
   p.querySelector('.cl').addEventListener('click', close);
   addEventListener('keydown', e => { if (e.key === 'Escape' && p.classList.contains('on')) close(); });
 

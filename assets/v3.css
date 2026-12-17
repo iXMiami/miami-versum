@@ -422,3 +422,8 @@ h1,h2,h3,summary{font-variation-settings:normal}
 main h1,main h2,#home h1{text-transform:uppercase;letter-spacing:-.05em!important;line-height:.9!important}
 main h3,.ie-close p,.cp-close p,.pr-close,.st-q,.ms-links a,.cap-list button{letter-spacing:-.035em!important}
 :root{--t-h2:clamp(40px,5.2vw,100px)}
+/* v7 (2026-12-17): statement under the hero + one function line per capability */
+.v3-decl{background:#fff;color:var(--ink);padding:clamp(40px,5vw,88px) var(--p)!important;border-bottom:1px solid #1b04011a}
+.v3-decl p{max-width:44ch;margin:0;font-size:var(--t-lead);font-weight:500;line-height:1.35;letter-spacing:-.015em;color:#4a3a36}
+.v3-decl strong{display:block;margin-bottom:.35em;color:var(--ink);font-weight:800;text-transform:uppercase;letter-spacing:-.035em;font-size:var(--t-card);line-height:1}
+.cap-fn{margin:10px 0 18px;font:500 12px/1.45 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--o,#ff3316)}

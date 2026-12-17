@@ -12,9 +12,9 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
 <style>
-:root{--ink:#1b0401;--orange:#ff3316;--line:#c9c4c3;--mute:#7d7372;--f-sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--f-logo:"Bricolage Grotesque","Arial Black",sans-serif;--pad:clamp(16px,3vw,40px)}
+:root{--ink:#1b0401;--orange:#ff3316;--line:#c9c4c3;--mute:#7d7372;--f-sans:"Inter","Helvetica Neue",Arial,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--f-logo:"Bricolage Grotesque","Arial Black",sans-serif;--pad:clamp(16px,3vw,40px)}
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--ink);font-family:var(--f-sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:inherit}a:hover{color:var(--orange)}
@@ -41,15 +41,37 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none}
 <header><div class="nav"><a class="logo" href="/" aria-label="Miami Versum home"><small>MIAMI</small>versum</a><a class="mono" href="/">Back to site</a></div></header>
 <main>
 <h1>Privacy Policy</h1>
-<p class="mono up">Last updated: December 3, 2026</p>
+<p class="mono up">Last updated: December 17, 2026</p>
 <p class="intro">This policy explains what information Miami Versum (“we”, “us”) collects through miamiversum.com, why we collect it and the choices you have.</p>
 <section>
 <h2>Information we collect</h2>
-<ul><li><strong>Contact form:</strong> your name, email address and message.</li><li><strong>Newsletter:</strong> your email address.</li><li><strong>Booking a call:</strong> bookings are made on Google Calendar. Google handles the information you enter there and shares the booking details with us.</li><li><strong>Request logs:</strong> our hosting provider may record technical data such as IP address, browser type, pages requested and time of access.</li><li><strong>Language preference:</strong> when you choose a language, it is stored in your browser’s localStorage. You can clear it at any time.</li></ul>
+<ul>
+<li><strong>Contact form:</strong> your name, business name, email address, phone number (optional) and message.</li>
+<li><strong>Conversations with Lia, our AI assistant:</strong> what you say or type to her, by voice or chat. Voice conversations are processed as audio and transcribed into text. When you share them, Lia notes your name, email, phone and business and sends them to us through our website forms, so our team can reply.</li>
+<li><strong>Newsletter:</strong> your email address.</li>
+<li><strong>Booking a call:</strong> bookings are made on Google Calendar, which shares the booking details with us.</li>
+<li><strong>Client areas (/brief and /desk):</strong> the information you enter in a project brief and your sign-in email.</li>
+<li><strong>Payments (/payment):</strong> handled by PayPal. We receive confirmation of the payment, not your card details.</li>
+<li><strong>Usage data:</strong> Google Analytics records pages visited, device and browser type, approximate location and similar data, using cookies. Our hosting provider records technical logs such as IP address, browser type and time of access.</li>
+<li><strong>Language preference:</strong> stored in your browser’s localStorage. You can clear it at any time.</li>
+</ul>
+</section>
+<section>
+<h2>What we keep from conversations with Lia</h2>
+<p>Conversations run on ElevenLabs, which provides Lia’s voice, speech recognition and chat, together with the language model providers it uses. ElevenLabs stores the transcript of each conversation, and may store the audio, so we can review conversations and improve Lia. The contact details Lia notes are stored in our form inbox at Netlify and emailed to our team.</p>
+<p>Lia is an automated assistant, not a person. Her answers may contain mistakes, and anything important is confirmed by our team. Please do not share sensitive information, such as health or financial details, in a conversation. To have a conversation deleted, write to <a href="mailto:marcos@miamiversum.com">marcos@miamiversum.com</a>.</p>
 </section>
 <section>
 <h2>How we use it</h2>
-<ul><li>To reply to your message and prepare proposals.</li><li>To schedule and hold calls.</li><li>To send the newsletter if you subscribed. You can unsubscribe at any time by contacting us.</li><li>To operate, secure and maintain the site.</li><li>To comply with legal obligations.</li></ul><p>Where the law requires a legal basis, we rely on your consent, steps taken at your request before a contract, our legitimate interest in running and securing the site, and legal obligations.</p>
+<ul>
+<li>To reply to you and prepare proposals.</li>
+<li>To schedule and hold calls.</li>
+<li>To run projects for clients.</li>
+<li>To send the newsletter if you subscribed. You can unsubscribe at any time by contacting us.</li>
+<li>To understand how the site is used and improve it, including Lia.</li>
+<li>To operate, secure and maintain the site, and to meet legal obligations.</li>
+</ul>
+<p>Where the law requires a legal basis, we rely on your consent, steps you asked for before a contract, our legitimate interest in running and improving the site, and legal obligations.</p>
 </section>
 <section>
 <h2>No sale of data</h2>
@@ -57,15 +79,19 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none}
 </section>
 <section>
 <h2>Service providers</h2>
-<p>We use providers that may process information on our behalf or under their own policies:</p><ul><li><strong>Netlify:</strong> hosting and form processing.</li><li><strong>Google Fonts:</strong> delivers the fonts. Your browser sends your IP address to Google to load them.</li><li><strong>Google Calendar:</strong> call booking.</li></ul><p>These providers may process data in the United States and other countries. We may also disclose information when the law requires it.</p>
+<p>We use providers that process information on our behalf or under their own policies: Netlify (hosting and forms), ElevenLabs and its language model providers (Lia’s voice and chat), Google (Analytics, Fonts and Calendar), jsDelivr (video delivery), Supabase (client areas), Resend (email delivery) and PayPal (payments). They may process data in the United States and other countries.</p>
+</section>
+<section>
+<h2>Cookies</h2>
+<p>Google Analytics sets cookies to measure visits. You can block or delete cookies in your browser settings.</p>
 </section>
 <section>
 <h2>Retention</h2>
-<p>We keep information only as long as needed for the purposes above, or as the law requires. Newsletter emails are kept until you unsubscribe. Providers keep their logs under their own retention policies.</p>
+<p>We keep information only as long as needed for the purposes above or as the law requires. Newsletter emails are kept until you unsubscribe. Providers keep their own logs under their own policies.</p>
 </section>
 <section>
 <h2>Your rights</h2>
-<p>Depending on where you live, you may have the right to access, correct, delete, receive a copy of, or object to or restrict the use of your information, and to withdraw consent.</p><ul><li><strong>EU and UK:</strong> you have rights under the GDPR and UK GDPR, including complaining to your data protection authority.</li><li><strong>Brazil:</strong> you have rights under the LGPD, including confirmation of processing and petitioning the ANPD.</li><li><strong>United States:</strong> some state laws give you rights to know, correct, delete and opt out, without discrimination for using them.</li></ul><p>To make a request, contact us. We may need to verify your identity.</p>
+<p>Depending on where you live, you may access, correct, delete, receive a copy of, or object to or restrict the use of your information, and withdraw consent. EU and UK residents have rights under the GDPR and UK GDPR, including complaining to a data protection authority. Brazilian residents have rights under the LGPD, including petitioning the ANPD. Some U.S. state laws give rights to know, correct, delete and opt out. To make a request, write to <a href="mailto:marcos@miamiversum.com">marcos@miamiversum.com</a>. We may need to verify your identity.</p>
 </section>
 <section>
 <h2>Children</h2>
@@ -77,7 +103,7 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none}
 </section>
 <section>
 <h2>Contact</h2>
-<p>Write to us through the <a href="/#contact">contact form</a> or on <a href="https://instagram.com/miamiversum" target="_blank" rel="noopener">Instagram @miamiversum</a>.</p>
+<p>Write to <a href="mailto:marcos@miamiversum.com">marcos@miamiversum.com</a>, use the <a href="/#contact">contact form</a> or reach us on <a href="https://instagram.com/miamiversum" target="_blank" rel="noopener">Instagram @miamiversum</a>.</p>
 </section>
 </main>
 <footer class="mono"><span>©2026 Miami Versum · Miami, Florida</span><nav aria-label="Footer"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/#contact">Contact</a></nav></footer>
