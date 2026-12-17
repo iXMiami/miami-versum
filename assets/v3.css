@@ -415,6 +415,5 @@ main section h2,.v3-ml .ml-copy h2,#faq h2,#contact.v3-contact h2{font-size:var(
 /* FAQ page */
 .faq-page main #faq{padding-top:clamp(48px,7vw,120px);padding-bottom:clamp(56px,7vw,120px);min-height:70svh}
 .faq-page #faq h1{font-size:var(--t-h2);line-height:.91;margin-top:22px}
-@media(max-width:730px){.faq-page #faq h1 br{display:none}}
 .nr .cta{white-space:nowrap}
 @media(max-width:1280px){nav .group.links{gap:clamp(14px,1.6vw,24px)!important}nav .group.links a{font-size:14px}}
