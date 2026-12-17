@@ -436,3 +436,6 @@ main h3,.ie-close p,.cp-close p,.pr-close,.st-q,.ms-links a,.cap-list button{let
 .v3-ml .ml-foot.cp-close p{color:var(--ink);max-width:none;margin:0}
 .v3-ml .ml-foot.cp-close p{text-wrap:balance}
 @media(max-width:730px){.v3-ml .ml-copy h2{margin-bottom:22px}.ml-demo .ml-pick{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:10px 12px}.ml-demo .ml-opts{margin-right:0}}
+/* v9 (2026-12-17): hero subtitle in the site's lead style (same Inter, same size/weight/spacing as .v3-big), so it reads with the headline */
+#home .v3-hero p{font-size:var(--t-lead)!important;font-weight:600;letter-spacing:-.015em;line-height:1.4;max-width:40ch;text-wrap:pretty}
+@media(max-width:730px){#home .v3-hero p{font-size:17px!important;max-width:none}}
