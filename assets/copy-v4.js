@@ -67,7 +67,7 @@ en: {
   a9: 'No one can promise or guarantee AI rankings or recommendations. Miami Versum builds the structure AI engines can find and understand, and measures citation presence weekly.',
 
   /* three structures: the names stay in English in every language */
-  ts_h: 'Three Structures.<br>One Standard.',
+  ts_tag: 'Our structures', ts_h: 'Three Structures.<br><em>One Standard.</em>',
   ts_sub: 'Every Miami Versum structure is built from the ground up with integrated AI. No static websites. No generic templates.',
   ts_a1: 'Your digital base, alive with AI.',
   ts_d1: 'Authorial website crafted from scratch with integrated, responsive text and voice AI that attends visitors, answers questions, and guides conversations seamlessly.',
@@ -152,7 +152,7 @@ pt: {
   a9: 'Ninguém pode prometer ou garantir posições ou recomendações em IA. A Miami Versum constrói a estrutura que os motores de IA conseguem encontrar e entender, e mede semanalmente a presença em citações.',
 
   /* three structures: the names stay in English in every language */
-  ts_h: 'Três estruturas.<br>Um só padrão.',
+  ts_tag: 'Nossas estruturas', ts_h: 'Três estruturas.<br><em>Um só padrão.</em>',
   ts_sub: 'Cada estrutura da Miami Versum é construída do zero, com IA integrada. Nada de sites estáticos. Nada de modelos genéricos.',
   ts_a1: 'Sua base digital, viva com IA.',
   ts_d1: 'Site autoral criado do zero, com IA de texto e voz integrada e responsiva, que atende os visitantes, responde às perguntas e conduz cada conversa com naturalidade.',
@@ -237,7 +237,7 @@ es: {
   a9: 'Nadie puede prometer ni garantizar posiciones ni recomendaciones en IA. Miami Versum construye la estructura que los motores de IA pueden encontrar y entender, y mide semanalmente la presencia en citas.',
 
   /* three structures: the names stay in English in every language */
-  ts_h: 'Tres estructuras.<br>Un solo estándar.',
+  ts_tag: 'Nuestras estructuras', ts_h: 'Tres estructuras.<br><em>Un solo estándar.</em>',
   ts_sub: 'Cada estructura de Miami Versum se construye desde cero, con IA integrada. Sin sitios estáticos. Sin plantillas genéricas.',
   ts_a1: 'Tu base digital, viva con IA.',
   ts_d1: 'Sitio web de autor creado desde cero, con IA de texto y voz integrada y responsiva, que atiende a los visitantes, responde sus preguntas y guía cada conversación con naturalidad.',
