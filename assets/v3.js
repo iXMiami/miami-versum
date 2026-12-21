@@ -137,12 +137,20 @@
     if (e.target.closest('[data-open-work]')) { const t = $('.grid .tile'); if (t) t.click(); }
   });
 
-  /* "Talk to Lia" starts the voice conversation on the Lia card */
+  /* "Talk to Lia" starts the voice conversation on the Lia card.
+     The card is brought on screen at once (no smooth scroll) BEFORE Lia starts, so the start is the same
+     as a tap on her mic: with the smooth scroll the conversation began while the card was still off screen
+     and Safari did not play her live face/voice. */
   document.addEventListener('click', e => {
     if (!e.target.closest('[data-lia-talk]')) return;
-    const card = $('#lia'), mic = $('#lia .lv-mic');
-    if (card) card.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'center' });
-    if (mic && $('#lia .lv-card').dataset.s === 'off') mic.click();
+    const card = $('#lia .lv-card'), mic = $('#lia .lv-mic');
+    if (!card || !mic) return;
+    e.preventDefault();
+    const de = document.documentElement, sb = de.style.scrollBehavior;
+    de.style.scrollBehavior = 'auto';
+    card.scrollIntoView({ block: 'center' });
+    de.style.scrollBehavior = sb;
+    if (card.dataset.s === 'off') mic.click();
   });
 
   /* Lia's save_contact tool calls window.MVLead(details). It posts to the Netlify form "lia-lead" and

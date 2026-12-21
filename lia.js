@@ -1,11 +1,18 @@
-/* Miami Versum - Lia on the page (v1, 2026-12-03).
-   "Talk to Lia" section: one tap starts a live voice conversation with Lia (ElevenLabs agent),
-   right on the page, no chat window. Booking button appears when Lia offers the discovery call. */
+/* Miami Versum - Lia on the page (v2, 2026-12-19: live face).
+   "Talk to Lia" section: one tap starts a live conversation with Lia, right on the page.
+   First choice: her live face (Anam, lip synced) running the same ElevenLabs agent server-side,
+   through /api/anam-session. If the face can't start (no keys, busy, network, 12 s with no picture),
+   the card falls back to the voice-only conversation (ElevenLabs agent), exactly as before.
+   Booking button appears when Lia offers the discovery call. */
 (function () {
   const AGENT_ID = 'agent_2601m8yahkxqetp9yq04f3x7zzrz';
   const BOOKING = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1Obt1IWFLU2HiJd-t5baaXSSGHxNQjJ5ceiggys7mwXJx8nUoFpmHFYILWhJnh-bU17iaD-1hG';
   const SDK_URL = 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.38.0/dist/lib.iife.js';
-  const MAX_S = 420;
+  let MAX_S = 420;
+  const VOICE_MAX_S = 420;
+  const ANAM_ON = true;
+  const ANAM_SDK = 'https://cdn.jsdelivr.net/npm/@anam-ai/js-sdk@4.30.1/dist/umd/anam.js';
+  const API = '/api/anam-session';
 
   const sec = document.getElementById('lia');
   if (!sec) return;
@@ -65,6 +72,63 @@
   book.href = BOOKING; sec.querySelectorAll('[data-lia-book]').forEach(a => { a.href = BOOKING; });
 
   let state = 'off', speaking = false, conv = null, startedAt = 0, timer = null, raf = 0, sdkP = null, notice = '';
+  let engine = null, anamP = null, anamClient = null, video = null, faceSpeakT = 0, faceT = 0, heard = false;
+  const faceBox = $('.lv-face');
+
+  // live face look: the round photo opens into a portrait frame while Lia's face is on
+  if (!document.getElementById('lv-face-css')) {
+    const css = document.createElement('style'); css.id = 'lv-face-css';
+    css.textContent =
+      '.lv-face{transition:width .45s ease,aspect-ratio .45s ease,margin .45s ease}' +
+      '.lv-face img{transition:border-radius .45s ease,opacity .5s ease}' +
+      '.lv-card.face .lv-face{width:min(84%,320px);aspect-ratio:2/3;margin:6px 0 10px}' +
+      '.lv-card.face .lv-face img{border-radius:22px}' +
+      '.lv-card.face .lv-ring{border-radius:30px;inset:-10px}.lv-card.face .lv-ring:after{border-radius:36px;inset:-10px}' +
+      '.lv-face video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:22px;z-index:2;opacity:0;transition:opacity .6s ease;background:#111}' +
+      '.lv-card.face-on .lv-face video{opacity:1}.lv-card.face-on .lv-face img{opacity:0}' +
+      '.lv-face video.lv-idle{z-index:1;opacity:0;background:#111}' +
+      // no crossfade from the photo: the frame is the video from the first moment
+      '.lv-card.idle-on .lv-face video.lv-idle{opacity:1;transition:none}.lv-card.idle-on .lv-face img{opacity:0;transition:none}' +
+      '.lv-card.idle-on .lv-ring{animation:none;opacity:.35}' +
+      // phones: the card and the face take (almost) the whole screen, like Mia on miamiix.one
+      '@media (max-width:760px){' +
+        '.lia-page .cgrid.solo{margin-left:calc(-1 * var(--p));margin-right:calc(-1 * var(--p))}' +
+        '.lia-page #lia .lv-card{min-height:calc(100svh - 90px)}' +
+        '.lia-page #lia .lv-face{width:min(86%,380px)}' +
+        '.lia-page #lia .lv-card.face .lv-face{width:min(98%,440px);margin:4px 0 10px}' +
+      '}';
+    document.head.appendChild(css);
+  }
+
+  // waiting loop: a short muted video of Lia (like Mia on miamiix.one) plays in the portrait frame
+  // when the card scrolls into view; the live face fades in over it. If the file is missing, the round photo stays.
+  const IDLE_SRC = '/api/anam-idle'; // Anam's own idle loop of Lia's avatar
+  let idleOk = false, idleVid = null, idleFailed = false;
+  (function idleLoop() {
+    if (!faceBox || !window.IntersectionObserver) return;
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const iv = document.createElement('video');
+    idleVid = iv;
+    iv.className = 'lv-idle'; iv.muted = true; iv.loop = true; iv.playsInline = true;
+    iv.setAttribute('playsinline', ''); iv.setAttribute('muted', ''); iv.setAttribute('aria-hidden', 'true');
+    iv.disablePictureInPicture = true; iv.preload = 'auto';
+    iv.addEventListener('loadeddata', () => { idleOk = true; card.classList.add('face', 'idle-on'); });
+    iv.addEventListener('error', () => { idleOk = false; idleFailed = true; card.classList.remove('idle-on'); if (!anamClient) card.classList.remove('face'); iv.remove(); });
+    faceBox.appendChild(iv);
+    // start loading the loop now, so the portrait frame opens straight on the video, never on the still photo
+    iv.src = IDLE_SRC; iv.load();
+    new IntersectionObserver(es => {
+      if (es[0].isIntersecting) {
+        // the frame opens on the video: hide the photo before the first frame, not after it
+        card.classList.add('face');
+        if (!idleFailed) card.classList.add('idle-on');
+        if (!still) iv.play().catch(() => {});
+        // Lia's live face: if the browser held it while the card was off screen, play it now
+        if (video && video.paused) video.play().catch(() => {});
+      }
+      else iv.pause();
+    }, { rootMargin: '300px' }).observe(faceBox);
+  })();
 
   function paint() {
     const x = t();
@@ -86,7 +150,10 @@
   }
   function animate() {
     let v = 0;
-    try { if (conv) v = speaking ? conv.getOutputVolume() : conv.getInputVolume() * 0.6; } catch (_) {}
+    try {
+      if (conv) v = speaking ? conv.getOutputVolume() : conv.getInputVolume() * 0.6;
+      else if (engine === 'anam' && speaking) v = 0.25 + 0.2 * Math.abs(Math.sin(Date.now() / 160));
+    } catch (_) {}
     ring.style.setProperty('--v', Math.min(1, v * 2.2).toFixed(3));
     raf = requestAnimationFrame(animate);
   }
@@ -111,28 +178,147 @@
     return 'Website context (from the site, not the visitor): page ' + location.href + '. Site language selected: ' + lang + ' (the visitor\'s spoken words still decide the language). Miami time: ' + miami + '. Visitor time zone: ' + (tz || 'unknown') + ', local time ' + local + '.';
   }
   function showBooking() { book.classList.add('on'); }
+  function tools() {
+    return {
+      save_contact: async a => {
+        let ok = false;
+        try { ok = window.MVLead ? await window.MVLead(Object.assign({ via: engine === 'anam' ? 'face' : 'voice' }, a || {})) : false; } catch (_) {}
+        if (!ok) showBooking();
+        return JSON.stringify(ok ? { saved: true } : { saved: false, note: 'The contact was NOT saved. Do not say it was saved. Apologize briefly and ask the visitor to email marcos@miamiversum.com or book the free discovery call with the link on screen.' });
+      },
+      show_booking_link: () => { showBooking(); return JSON.stringify({ shown: true }); }
+    };
+  }
+  function visitorId() {
+    try {
+      let v = localStorage.getItem('lia_vid');
+      if (!/^v_[a-z0-9]{16,40}$/.test(v || '')) { v = 'v_' + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 20); localStorage.setItem('lia_vid', v); }
+      return v;
+    } catch (_) { return ''; }
+  }
+  function goLive() {
+    if (state === 'off') return;
+    setState('live'); startedAt = Date.now(); clearInterval(timer); timer = setInterval(tick, 500); tick();
+    cancelAnimationFrame(raf); animate();
+  }
+
+  // ---- Lia's live face (Anam). Anam runs the same ElevenLabs agent (voice, prompt, tools) on its side. ----
+  function loadAnam() {
+    const ok = () => window.anam && window.anam.createClient;
+    if (ok()) return Promise.resolve(window.anam);
+    if (anamP) return anamP;
+    anamP = new Promise((res, rej) => {
+      const sc = document.createElement('script'); sc.src = ANAM_SDK; sc.async = true; sc.crossOrigin = 'anonymous';
+      sc.onload = () => ok() ? res(window.anam) : (anamP = null, rej(new Error('anam sdk')));
+      sc.onerror = () => { anamP = null; rej(new Error('anam sdk')); };
+      document.head.appendChild(sc);
+    });
+    return anamP;
+  }
+  function faceOff() {
+    clearTimeout(faceSpeakT); clearTimeout(faceT);
+    card.classList.remove('face-on'); if (!idleOk) card.classList.remove('face');
+    if (video) { try { video.srcObject = null; } catch (_) {} video.remove(); video = null; }
+  }
+  // the live stream must have the same aspect as the idle loop, or the face jumps size
+  // when the conversation starts (the idle is Anam's own framing of the avatar: 3:2 landscape)
+  function faceOrient() {
+    const w = idleVid && idleVid.videoWidth, h = idleVid && idleVid.videoHeight;
+    if (w && h) return h > w ? 'portrait' : 'landscape';
+    return 'landscape';
+  }
+  function endFace() {
+    const c = anamClient; anamClient = null;
+    if (c) { try { c.stopStreaming(); } catch (_) {} }
+    faceOff();
+  }
+  // resolves true when the face took the call (or the visitor stopped), false to use the voice instead
+  async function startFace() {
+    if (!ANAM_ON || !window.RTCPeerConnection) return false;
+    engine = 'anam'; heard = false;
+    card.classList.add('face');
+    let A, j;
+    try {
+      [A, j] = await Promise.all([
+        loadAnam(),
+        fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ page: location.href, vid: visitorId(), lang: L(), first: t().greet, ctx: context(), orient: faceOrient() }).toString() })
+          .then(async r => { const b = await r.json().catch(() => ({})); if (!r.ok || !b.sessionToken) throw new Error('anam session ' + r.status); return b; })
+      ]);
+    } catch (e) { console.warn('Lia (face)', e); faceOff(); return state === 'off'; }
+    if (state === 'off') { faceOff(); return true; }
+    MAX_S = j.maxSeconds || 180;
+    video = document.createElement('video'); video.id = 'lia-face'; video.autoplay = true; video.playsInline = true; video.setAttribute('playsinline', '');
+    faceBox.appendChild(video);
+    const c = A.createClient(j.sessionToken); anamClient = c;
+    const E = A.AnamEvent || {};
+    const H = tools();
+    Object.keys(H).forEach(name => {
+      try { c.registerToolCallHandler(name, { onStart: async ({ arguments: args }) => String(await H[name](args || {})) }); } catch (_) {}
+    });
+    let fellBack = false;
+    const fallback = why => {
+      if (fellBack || anamClient !== c) return; fellBack = true;
+      console.warn('Lia (face) ' + why + ', using the voice');
+      endFace(); engine = null; MAX_S = VOICE_MAX_S;
+      if (state !== 'off') startVoice();
+    };
+    const live = () => {
+      if (anamClient !== c || state === 'live' || state === 'off') return;
+      card.classList.add('face-on'); goLive(); note('notice');
+      if (video && video.paused) video.play().catch(() => {});
+    };
+    c.addListener(E.VIDEO_PLAY_STARTED || 'VIDEO_PLAY_STARTED', live);
+    c.addListener(E.CONNECTION_ESTABLISHED || 'CONNECTION_ESTABLISHED', () => setTimeout(live, 1500));
+    c.addListener(E.MESSAGE_STREAM_EVENT_RECEIVED || 'MESSAGE_STREAM_EVENT_RECEIVED', ev => {
+      if (!ev || anamClient !== c || ev.role !== 'persona') return;
+      heard = true; speaking = true; paint(); clearTimeout(faceSpeakT);
+      faceSpeakT = setTimeout(() => { speaking = false; paint(); }, 1600);
+    });
+    c.addListener(E.USER_SPEECH_STARTED || 'USER_SPEECH_STARTED', () => { clearTimeout(faceSpeakT); speaking = false; paint(); });
+    c.addListener(E.CONNECTION_CLOSED || 'CONNECTION_CLOSED', () => {
+      if (anamClient !== c) return;
+      if (state !== 'live' && !heard) { fallback('closed before starting'); return; }
+      anamClient = null; stop('ended');
+    });
+    // the face can also hang without closing (even inside streamToVideoElement): if Lia hasn't
+    // appeared in 12 s, use the voice. Armed before the await so a stuck SDK still falls back.
+    faceT = setTimeout(() => {
+      if (state !== 'connecting') return;
+      // the SDK event can be missed even when the picture is already there: check the element before giving up
+      if (video && video.videoWidth > 0 && video.readyState >= 2) { live(); return; }
+      fallback('no picture in 12 s');
+    }, 12000);
+    try { await c.streamToVideoElement('lia-face'); }
+    catch (e) { console.warn('Lia (face) stream', e); if (anamClient === c) { endFace(); engine = null; } return state === 'off'; }
+    if (video && video.videoWidth > 0 && state === 'connecting') live();
+    return true;
+  }
 
   async function start() {
     if (state !== 'off') return;
     notice = ''; msg.textContent = ''; book.classList.remove('on'); tm.textContent = '';
+    MAX_S = VOICE_MAX_S; engine = null;
     setState('connecting');
     try { const ms = await navigator.mediaDevices.getUserMedia({ audio: true }); ms.getTracks().forEach(tr => tr.stop()); }
     catch (_) { setState('off'); note(navigator.mediaDevices ? 'denied' : 'fail'); return; }
+    let faceOk = false;
+    try { faceOk = await startFace(); } catch (e) { console.warn('Lia (face)', e); endFace(); faceOk = false; }
+    if (faceOk || state === 'off') return;
+    engine = null; MAX_S = VOICE_MAX_S;
+    startVoice();
+  }
+
+  async function startVoice() {
+    engine = 'voice';
+    // voice only: keep Lia's idle loop as the moving portrait instead of falling back to the still photo
+    if (idleVid && !idleFailed) { card.classList.add('idle-on'); idleVid.play().catch(() => {}); }
     let C;
     try { C = await loadSdk(); } catch (_) { setState('off'); note('fail'); showBooking(); return; }
     if (state === 'off') return;
     const opts = {
       agentId: AGENT_ID,
       overrides: { agent: { firstMessage: t().greet, language: L() } },
-      clientTools: {
-        save_contact: async a => {
-          let ok = false;
-          try { ok = window.MVLead ? await window.MVLead(Object.assign({ via: 'voice' }, a || {})) : false; } catch (_) {}
-          if (!ok) showBooking();
-          return JSON.stringify(ok ? { saved: true } : { saved: false, note: 'The contact was NOT saved. Do not say it was saved. Apologize briefly and ask the visitor to email marcos@miamiversum.com or book the free discovery call with the link on screen.' });
-        },
-        show_booking_link: () => { showBooking(); return JSON.stringify({ shown: true }); }
-      },
+      clientTools: tools(),
       onConnect: () => { if (state === 'off') return; setState('live'); startedAt = Date.now(); clearInterval(timer); timer = setInterval(tick, 500); tick(); },
       onDisconnect: () => { if (state !== 'off') stop('ended'); },
       onModeChange: m => { speaking = !!(m && m.mode === 'speaking'); paint(); },
@@ -154,6 +340,7 @@
     cancelAnimationFrame(raf); animate();
   }
   function stop(why) {
+    endFace(); engine = null;
     const c = conv; conv = null;
     clearInterval(timer); cancelAnimationFrame(raf); ring.style.setProperty('--v', 0);
     speaking = false; setState('off');
@@ -163,7 +350,7 @@
 
   mic.addEventListener('click', () => { state === 'off' ? start() : stop('ended'); });
   $('.lv-go')?.addEventListener('click', () => { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); start(); });
-  addEventListener('pagehide', () => { if (conv) stop(); });
+  addEventListener('pagehide', () => { if (conv || anamClient) stop(); });
 
   // reveal on scroll
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 }) : null;
