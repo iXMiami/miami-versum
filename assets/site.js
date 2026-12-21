@@ -18,15 +18,15 @@ en: {
   p2:'Build', p2t:'Fast iterations with frequent previews. You see brand, site and content take shape every few days.',
   p3:'Launch', p3t:'We go live, connect your forms, ads and analytics, then test and scale what works.',
   fd_tag:'Founder', fd_h:'Directed<br>by Marcos', fd_p:'20+ years in creative, design and branding, with work for major brands. Every Miami Versum project is directed with that eye, from the first sketch to launch day.', fd_role:'Founder, Miami Versum & Miami iX',
-  lia_role:'Creative Intelligence Executive', lia_h:'Talk to<br>Lia<em style="color:#111">.</em>', lia_p:'Tell Lia what you are building, by voice or chat, in English, Português or Español. She books your free discovery call with Marcos and the team.', c_h:'What are you<br>building?',
+  lia_role:'Creative Intelligence Executive', lia_h:'Talk to<br>Lia<em style="color:#111">.</em>', lia_p:'Tell Lia what you are building, by voice or chat, in English, Português or Español. She books your free discovery call with Marcos and the team.', lia_title:'Talk to Lia · Miami Versum — Creative Intelligence, live by voice', c_h:'What are you<br>building?',
   c_p:"Talk to Lia by voice, chat with her, or send us a message.", book:'Book a free discovery call',
   f_h:'Send a message', ph_name:'Full name', ph_email:'Your e-mail', ph_msg:'What are you building?', send:'Send message',
   err:'Add your name and a valid e-mail.', thanks:"Thank you, {n}. We'll be in touch soon.", offline:'The form works once the site is live.',
-  f_menu:'Menu', f_news:'Versum newsletter', ph_news:'Your e-mail', news_ok:"You're in.", f_follow:'Follow', f_contact:'Contact', f_tag:'Brands, websites and social media. Built in Miami.',
+  f_menu:'Menu', f_news:'Versum newsletter', ph_news:'Your e-mail', news_ok:"You're in.", sub_btn:'Subscribe', f_ai:'Websites with AI built in', f_follow:'Follow', f_contact:'Contact', f_tag:'Brands, websites and social media. Built in Miami.',
   privacy:'Privacy Policy', terms:'Terms & Conditions', top:'Back to top ↑', visit:'Visit site ↗', close:'Close',
   w0:'Luxury automotive', w0t:'An exotic car takes center stage. A step-by-step financing form lets interested buyers move straight from browsing to an inquiry.',
   w1:'Real estate & financial services', w1t:'An editorial layout brings property, insurance and investment advice together around one person, Tamires.',
-  w2:'Digital structures · AI avatar', w2t:'Mia introduces the business on camera and gives visitors a face to associate with Miami iX.',
+  w2:'AI avatar', w2t:'Mia introduces the business on camera and gives visitors a face to associate with Miami iX.',
   w3:'Personal brand · Grooming', w3t:'A portrait and a direct booking invitation put the stylist and his work first.',
   w4:'Private holding company', w4t:'A restrained monochrome identity introduces a private holding company in multiple languages.',
   w5:'Solar energy', w5t:'A trilingual landing page helps Orlando homeowners request a solar estimate.',
@@ -48,15 +48,15 @@ pt: {
   p2:'Construir', p2t:'Iterações rápidas com prévias frequentes. Você vê marca, site e conteúdo tomando forma a cada poucos dias.',
   p3:'Lançar', p3t:'Colocamos no ar, conectamos formulários, anúncios e analytics, e escalamos o que funciona.',
   fd_tag:'Fundador', fd_h:'Dirigido<br>por Marcos', fd_p:'Mais de 20 anos em criação, design e branding, com trabalhos para grandes marcas. Cada projeto da Miami Versum é dirigido com esse olhar, do primeiro rascunho ao dia do lançamento.', fd_role:'Fundador da Miami Versum e da Miami iX',
-  lia_role:'Executiva de Inteligência Criativa', lia_h:'Fale com<br>a Lia<em style="color:#111">.</em>', lia_p:'Conte para a Lia o que você está construindo, por voz ou chat, em inglês, português ou espanhol. Ela agenda a sua call de descoberta grátis com o Marcos e o time.', c_h:'O que você está<br>construindo?',
+  lia_role:'Executiva de Inteligência Criativa', lia_h:'Fale com<br>a Lia<em style="color:#111">.</em>', lia_p:'Conte para a Lia o que você está construindo, por voz ou chat, em inglês, português ou espanhol. Ela agenda a sua call de descoberta grátis com o Marcos e o time.', lia_title:'Falar com a Lia · Miami Versum — Inteligência Criativa, ao vivo por voz', c_h:'O que você está<br>construindo?',
   c_p:'Fale com a Lia por voz, converse no chat ou mande uma mensagem.', book:'Agende sua call de descoberta grátis',
   f_h:'Mande uma mensagem', ph_name:'Nome completo', ph_email:'Seu e-mail', ph_msg:'O que você está construindo?', send:'Enviar mensagem',
   err:'Informe seu nome e um e-mail válido.', thanks:'Obrigado, {n}. Entraremos em contato em breve.', offline:'O formulário funciona quando o site estiver no ar.',
-  f_menu:'Menu', f_news:'Newsletter Versum', ph_news:'Seu e-mail', news_ok:'Pronto, você está dentro.', f_follow:'Siga', f_contact:'Contato', f_tag:'Marcas, sites e redes sociais. Feito em Miami.',
+  f_menu:'Menu', f_news:'Newsletter Versum', ph_news:'Seu e-mail', news_ok:'Pronto, você está dentro.', sub_btn:'Assinar', f_ai:'Sites com IA integrada', f_follow:'Siga', f_contact:'Contato', f_tag:'Marcas, sites e redes sociais. Feito em Miami.',
   privacy:'Política de Privacidade', terms:'Termos e Condições', top:'Voltar ao topo ↑', visit:'Ver site ↗', close:'Fechar',
   w0:'Automóveis de luxo', w0t:'Um carro exótico no centro da cena. Um formulário de financiamento passo a passo leva o comprador direto da vitrine ao contato.',
   w1:'Imóveis e serviços financeiros', w1t:'Um layout editorial reúne imóveis, seguros e investimentos em volta de uma pessoa, a Tamires.',
-  w2:'Estruturas digitais · Avatar de IA', w2t:'A Mia apresenta o negócio em vídeo e dá aos visitantes um rosto para associar à Miami iX.',
+  w2:'Avatar de IA', w2t:'A Mia apresenta o negócio em vídeo e dá aos visitantes um rosto para associar à Miami iX.',
   w3:'Marca pessoal · Barbearia', w3t:'Um retrato e um convite direto para agendar colocam o barbeiro e o trabalho dele em primeiro lugar.',
   w4:'Holding privada', w4t:'Uma identidade monocromática e contida apresenta uma holding privada em vários idiomas.',
   w5:'Energia solar', w5t:'Uma landing page trilíngue ajuda donos de casa em Orlando a pedir um orçamento de energia solar.',
@@ -78,15 +78,15 @@ es: {
   p2:'Construir', p2t:'Iteraciones rápidas con avances frecuentes. Ves tu marca, sitio y contenido tomar forma cada pocos días.',
   p3:'Lanzar', p3t:'Publicamos, conectamos formularios, anuncios y analítica, y escalamos lo que funciona.',
   fd_tag:'Fundador', fd_h:'Dirigido<br>por Marcos', fd_p:'Más de 20 años en creatividad, diseño y branding, con trabajos para grandes marcas. Cada proyecto de Miami Versum se dirige con esa mirada, del primer boceto al día del lanzamiento.', fd_role:'Fundador de Miami Versum y Miami iX',
-  lia_role:'Ejecutiva de Inteligencia Creativa', lia_h:'Habla<br>con Lia<em style="color:#111">.</em>', lia_p:'Cuéntale a Lia qué estás construyendo, por voz o chat, en inglés, portugués o español. Ella agenda tu llamada de descubrimiento gratis con Marcos y el equipo.', c_h:'¿Qué estás<br>construyendo?',
+  lia_role:'Ejecutiva de Inteligencia Creativa', lia_h:'Habla<br>con Lia<em style="color:#111">.</em>', lia_p:'Cuéntale a Lia qué estás construyendo, por voz o chat, en inglés, portugués o español. Ella agenda tu llamada de descubrimiento gratis con Marcos y el equipo.', lia_title:'Hablar con Lia · Miami Versum — Inteligencia Creativa, en vivo por voz', c_h:'¿Qué estás<br>construyendo?',
   c_p:'Habla con Lia por voz, chatea con ella o envíanos un mensaje.', book:'Agenda tu llamada de descubrimiento gratis',
   f_h:'Envíanos un mensaje', ph_name:'Nombre completo', ph_email:'Tu correo', ph_msg:'¿Qué estás construyendo?', send:'Enviar mensaje',
   err:'Escribe tu nombre y un correo válido.', thanks:'Gracias, {n}. Te contactaremos pronto.', offline:'El formulario funciona cuando el sitio esté publicado.',
-  f_menu:'Menú', f_news:'Newsletter Versum', ph_news:'Tu correo', news_ok:'Listo, ya estás dentro.', f_follow:'Síguenos', f_contact:'Contacto', f_tag:'Marcas, sitios y redes sociales. Hecho en Miami.',
+  f_menu:'Menú', f_news:'Newsletter Versum', ph_news:'Tu correo', news_ok:'Listo, ya estás dentro.', sub_btn:'Suscribirse', f_ai:'Sitios web con IA integrada', f_follow:'Síguenos', f_contact:'Contacto', f_tag:'Marcas, sitios y redes sociales. Hecho en Miami.',
   privacy:'Política de Privacidad', terms:'Términos y Condiciones', top:'Volver arriba ↑', visit:'Ver sitio ↗', close:'Cerrar',
   w0:'Autos de lujo', w0t:'Un auto exótico al centro de la escena. Un formulario de financiamiento paso a paso lleva al comprador de mirar a consultar.',
   w1:'Bienes raíces y servicios financieros', w1t:'Un diseño editorial reúne propiedades, seguros e inversiones alrededor de una persona, Tamires.',
-  w2:'Estructuras digitales · Avatar de IA', w2t:'Mia presenta el negocio en video y da a los visitantes un rostro para asociar con Miami iX.',
+  w2:'Avatar de IA', w2t:'Mia presenta el negocio en video y da a los visitantes un rostro para asociar con Miami iX.',
   w3:'Marca personal · Barbería', w3t:'Un retrato y una invitación directa a reservar ponen al estilista y su trabajo primero.',
   w4:'Holding privado', w4t:'Una identidad monocromática y sobria presenta un holding privado en varios idiomas.',
   w5:'Energía solar', w5t:'Una landing page trilingüe ayuda a propietarios de Orlando a pedir un presupuesto solar.',
@@ -122,11 +122,14 @@ function apply(l, save) {
   if (window.__heroShow) window.__heroShow();
   if (document.body.dataset.page === 'home' && T[lang].meta_title) { document.title = tr('meta_title'); const md = $('meta[name=description]'); if (md) md.content = tr('meta_desc'); }
   if (document.body.dataset.page === 'about' && T[lang].ab_title) { document.title = tr('ab_title'); const md = $('meta[name=description]'); if (md) md.content = tr('ab_desc'); }
+  if (document.body.classList.contains('lia-page') && T[lang].lia_title) document.title = tr('lia_title');
   if (save) { try { localStorage.setItem('mv-lang', lang); } catch (_) {} }
   document.dispatchEvent(new CustomEvent('mv-lang', { detail: lang }));
 }
 function initial() {
   const f = document.documentElement.dataset.langPage; if (f && T[f]) return f; /* /pt/ and /es/ pages */
+  /* the URL commands on the home: / = EN, /pt/ = PT, /es/ = ES. The saved preference never overrides it. */
+  if (location.pathname.replace(/index\.html$/, '') === '/') return 'en';
   const q = new URLSearchParams(location.search).get('lang'); if (q && T[q]) return q;
   try { const s = localStorage.getItem('mv-lang'); if (s && T[s]) return s; } catch (_) {}
   const n = (navigator.language || 'en').slice(0, 2); return T[n] ? n : 'en';
@@ -135,7 +138,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.langs [da
 
 /* work grid, hero and film (home page only) */
 const grid = $('.grid'), modal = $('dialog'), home = $('#home.hero');
-const ORDER = [2, 0, 1, 3, 4, 5, 6]; /* Miami iX first, then the rest (YOENSO now has its own Business & Industry section) */
+const ORDER = [2, 0, 1, 3, 4, 5, 6]; /* selected work: Miami iX first, then DANIGOL, then the rest (YOENSO has its own Business & Industry section) */
 if (grid) ORDER.forEach(j => {
   const w = W[j];
   const el = document.createElement('button'); el.className = 'tile'; el.dataset.j = w.j;

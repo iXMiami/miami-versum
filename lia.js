@@ -25,7 +25,7 @@
       p: 'Lia is the Creative Intelligence Executive of Miami Versum. Tell her what you are building and she will show you how your brand can look as good as you really are, then book your free discovery call with Marcos and the team.',
       m1: 'Role', v1: 'Creative Intelligence Executive', m2: 'Languages', v2: 'English · Português · Español', m3: 'Conversation', v3: 'Live, by voice',
       go: 'Talk to Lia', alt: 'Prefer to type?', altA: 'Open the chat',
-      ready: 'Tap to talk', connecting: 'Connecting to Lia…', listening: 'Lia is listening', speaking: 'Lia is speaking',
+      ready: 'Tap to talk', hear: 'Tap to hear Lia', connecting: 'Connecting to Lia…', listening: 'Lia is listening', speaking: 'Lia is speaking',
       sReady: 'Ready', sConn: 'Connecting', sLive: 'Live',
       notice: 'You are talking with Lia, the AI of Miami Versum. Voice conversations are transcribed so our team can follow up.',
       ended: 'Conversation ended. Thank you for talking with Lia.',
@@ -40,7 +40,7 @@
       p: 'A Lia é a Executiva de Inteligência Criativa da Miami Versum. Conte o que você está construindo e ela mostra como a sua marca pode parecer tão boa quanto você realmente é, e já agenda a sua call de descoberta grátis com o Marcos e o time.',
       m1: 'Função', v1: 'Executiva de Inteligência Criativa', m2: 'Idiomas', v2: 'English · Português · Español', m3: 'Conversa', v3: 'Ao vivo, por voz',
       go: 'Falar com a Lia', alt: 'Prefere digitar?', altA: 'Abrir o chat',
-      ready: 'Toque para falar', connecting: 'Conectando com a Lia…', listening: 'A Lia está ouvindo', speaking: 'A Lia está falando',
+      ready: 'Toque para falar', hear: 'Toque para ouvir a Lia', connecting: 'Conectando com a Lia…', listening: 'A Lia está ouvindo', speaking: 'A Lia está falando',
       sReady: 'Pronta', sConn: 'Conectando', sLive: 'Ao vivo',
       notice: 'Você está falando com a Lia, a IA da Miami Versum. As conversas por voz são transcritas para o nosso time dar retorno.',
       ended: 'Conversa encerrada. Obrigada por falar com a Lia.',
@@ -55,7 +55,7 @@
       p: 'Lia es la Ejecutiva de Inteligencia Creativa de Miami Versum. Cuéntale qué estás construyendo y te mostrará cómo tu marca puede verse tan bien como realmente eres, y agenda tu llamada de descubrimiento gratis con Marcos y el equipo.',
       m1: 'Rol', v1: 'Ejecutiva de Inteligencia Creativa', m2: 'Idiomas', v2: 'English · Português · Español', m3: 'Conversación', v3: 'En vivo, por voz',
       go: 'Hablar con Lia', alt: '¿Prefieres escribir?', altA: 'Abrir el chat',
-      ready: 'Toca para hablar', connecting: 'Conectando con Lia…', listening: 'Lia te está escuchando', speaking: 'Lia está hablando',
+      ready: 'Toca para hablar', hear: 'Toca para escuchar a Lia', connecting: 'Conectando con Lia…', listening: 'Lia te está escuchando', speaking: 'Lia está hablando',
       sReady: 'Lista', sConn: 'Conectando', sLive: 'En vivo',
       notice: 'Estás hablando con Lia, la IA de Miami Versum. Las conversaciones de voz se transcriben para que nuestro equipo te dé seguimiento.',
       ended: 'Conversación terminada. Gracias por hablar con Lia.',
@@ -72,7 +72,7 @@
   book.href = BOOKING; sec.querySelectorAll('[data-lia-book]').forEach(a => { a.href = BOOKING; });
 
   let state = 'off', speaking = false, conv = null, startedAt = 0, timer = null, raf = 0, sdkP = null, notice = '';
-  let engine = null, anamP = null, anamClient = null, video = null, faceSpeakT = 0, faceT = 0, heard = false;
+  let engine = null, anamP = null, anamClient = null, video = null, faceSpeakT = 0, faceT = 0, heard = false, blocked = false, tapped = false, soundT = null;
   const faceBox = $('.lv-face');
 
   // live face look: the round photo opens into a portrait frame while Lia's face is on
@@ -135,11 +135,34 @@
     sec.querySelectorAll('[data-lk]').forEach(el => { const v = x[el.dataset.lk]; if (v != null) el.innerHTML = v; });
     card.dataset.s = state;
     stEl.textContent = state === 'live' ? x.sLive : state === 'connecting' ? x.sConn : x.sReady;
-    say.textContent = state === 'off' ? x.ready : state === 'connecting' ? x.connecting : (speaking ? x.speaking : x.listening);
+    say.textContent = state === 'off' ? x.ready : state === 'connecting' ? x.connecting : blocked ? x.hear : (speaking ? x.speaking : x.listening);
     mic.setAttribute('aria-label', state === 'off' ? x.mic : x.endMic); mic.title = mic.getAttribute('aria-label');
     if (notice) msg.textContent = x[notice] || '';
   }
   new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+  // "Ask Lia" under Foundation, Signature or Authority: Lia opens the conversation on that structure
+  const STRUCTURES = {
+    Foundation: 'an authorial website built from scratch with integrated, responsive text and voice AI, never a static website',
+    Signature: 'everything in Foundation, plus a dedicated brand avatar that represents the business, presents the company and produces ongoing commercials and videos, vertical and horizontal',
+    Authority: 'everything in Signature, plus complete, ongoing GEO (Generative Engine Optimization), so the business is structured to be found and considered by ChatGPT, Grok and other AI assistants'
+  };
+  const ASK = {
+    en: s => "Hi! I'm Lia, from Miami Versum. I see you're looking at " + s + '. Who am I talking to?',
+    pt: s => 'Oi! Eu sou a Lia, da Miami Versum. Vi que você está olhando a estrutura ' + s + '. Com quem eu falo?',
+    es: s => '¡Hola! Soy Lia, de Miami Versum. Veo que estás mirando la estructura ' + s + '. ¿Con quién hablo?'
+  };
+  let structure = '';
+  const greet = () => structure ? ASK[L()](structure) : t().greet;
+  const structureContext = () => !structure ? '' : ' The visitor tapped "Ask Lia" under the ' + structure + ' structure, so start from there. The three Miami Versum structures, each one including the one before it: ' +
+    Object.keys(STRUCTURES).map(k => k + ' is ' + STRUCTURES[k]).join('; ') +
+    '. Act as a consultant: explain what each step adds for this visitor\'s moment and goal, and guide interested visitors to a quick 15-minute conversation with Marcos Vorn.';
+  // capture: runs before the "Talk to Lia" handler in v3.js starts the conversation
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-lia-talk]'); if (!b) return;
+    structure = STRUCTURES[b.dataset.liaStructure] ? b.dataset.liaStructure : '';
+    if (structure && conv) { try { conv.sendContextualUpdate(structureContext().trim()); } catch (_) {} }
+  }, true);
 
   function setState(s) { state = s; paint(); }
   function note(k) { notice = k; paint(); }
@@ -175,7 +198,7 @@
     let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
     const local = now.toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit' });
     const lang = { en: 'English', pt: 'Portuguese', es: 'Spanish' }[L()];
-    return 'Website context (from the site, not the visitor): page ' + location.href + '. Site language selected: ' + lang + ' (the visitor\'s spoken words still decide the language). Miami time: ' + miami + '. Visitor time zone: ' + (tz || 'unknown') + ', local time ' + local + '.';
+    return 'Website context (from the site, not the visitor): page ' + location.href + '. Site language selected: ' + lang + ' (the visitor\'s spoken words still decide the language). Miami time: ' + miami + '. Visitor time zone: ' + (tz || 'unknown') + ', local time ' + local + '.' + structureContext();
   }
   function showBooking() { book.classList.add('on'); }
   function tools() {
@@ -199,8 +222,34 @@
   function goLive() {
     if (state === 'off') return;
     setState('live'); startedAt = Date.now(); clearInterval(timer); timer = setInterval(tick, 500); tick();
-    cancelAnimationFrame(raf); animate();
+    cancelAnimationFrame(raf); animate(); watchSound();
   }
+
+  // ---- Sound. The browser (Safari above all) can hold Lia's sound when it starts seconds after the tap.
+  // The face's player is made and unlocked inside the tap itself; once live, every player is checked, and if
+  // the browser still refuses, the card says "Tap to hear Lia" and the next tap plays it (it does not hang up).
+  function primeFace() {
+    if (!ANAM_ON || !window.RTCPeerConnection || video) return;
+    video = document.createElement('video'); video.id = 'lia-face'; video.autoplay = true; video.playsInline = true; video.setAttribute('playsinline', '');
+    faceBox.appendChild(video);
+    try { const p = video.play(); if (p) p.catch(() => {}); } catch (_) {}
+  }
+  const players = () => [video, ...document.querySelectorAll('audio')].filter(m => m && m.srcObject && m.paused);
+  function playAll() {
+    return Promise.all(players().map(m => { try { return Promise.resolve(m.play()).then(() => true, e => !(e && e.name === 'NotAllowedError')); } catch (_) { return true; } }))
+      .then(r => { const b = state === 'live' && r.includes(false); if (b !== blocked) { blocked = b; paint(); } });
+  }
+  function watchSound() {
+    clearInterval(soundT); tapped = false; let n = 0;
+    playAll();
+    soundT = setInterval(() => { if (state !== 'live' || ++n > 20) { clearInterval(soundT); return; } if (!blocked) playAll(); }, 700);
+  }
+  document.addEventListener('click', e => {
+    if (!blocked) return;
+    if (mic.contains(e.target)) { if (tapped) return; e.stopPropagation(); e.preventDefault(); } // a second tap on the mic still hangs up
+    tapped = true;
+    playAll();
+  }, true);
 
   // ---- Lia's live face (Anam). Anam runs the same ElevenLabs agent (voice, prompt, tools) on its side. ----
   function loadAnam() {
@@ -241,14 +290,13 @@
     try {
       [A, j] = await Promise.all([
         loadAnam(),
-        fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ page: location.href, vid: visitorId(), lang: L(), first: t().greet, ctx: context(), orient: faceOrient() }).toString() })
+        fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ page: location.href, vid: visitorId(), lang: L(), first: greet(), ctx: context(), orient: faceOrient() }).toString() })
           .then(async r => { const b = await r.json().catch(() => ({})); if (!r.ok || !b.sessionToken) throw new Error('anam session ' + r.status); return b; })
       ]);
     } catch (e) { console.warn('Lia (face)', e); faceOff(); return state === 'off'; }
     if (state === 'off') { faceOff(); return true; }
     MAX_S = j.maxSeconds || 180;
-    video = document.createElement('video'); video.id = 'lia-face'; video.autoplay = true; video.playsInline = true; video.setAttribute('playsinline', '');
-    faceBox.appendChild(video);
+    if (!video) primeFace();
     const c = A.createClient(j.sessionToken); anamClient = c;
     const E = A.AnamEvent || {};
     const H = tools();
@@ -299,8 +347,9 @@
     notice = ''; msg.textContent = ''; book.classList.remove('on'); tm.textContent = '';
     MAX_S = VOICE_MAX_S; engine = null;
     setState('connecting');
+    primeFace(); // still inside the tap
     try { const ms = await navigator.mediaDevices.getUserMedia({ audio: true }); ms.getTracks().forEach(tr => tr.stop()); }
-    catch (_) { setState('off'); note(navigator.mediaDevices ? 'denied' : 'fail'); return; }
+    catch (_) { faceOff(); setState('off'); note(navigator.mediaDevices ? 'denied' : 'fail'); return; }
     let faceOk = false;
     try { faceOk = await startFace(); } catch (e) { console.warn('Lia (face)', e); endFace(); faceOk = false; }
     if (faceOk || state === 'off') return;
@@ -317,7 +366,7 @@
     if (state === 'off') return;
     const opts = {
       agentId: AGENT_ID,
-      overrides: { agent: { firstMessage: t().greet, language: L() } },
+      overrides: { agent: { firstMessage: greet(), language: L() } },
       clientTools: tools(),
       onConnect: () => { if (state === 'off') return; setState('live'); startedAt = Date.now(); clearInterval(timer); timer = setInterval(tick, 500); tick(); },
       onDisconnect: () => { if (state !== 'off') stop('ended'); },
@@ -337,13 +386,13 @@
     if (state === 'connecting') { setState('live'); startedAt = Date.now(); clearInterval(timer); timer = setInterval(tick, 500); tick(); }
     try { conv.sendContextualUpdate(context()); } catch (_) {}
     note('notice');
-    cancelAnimationFrame(raf); animate();
+    cancelAnimationFrame(raf); animate(); watchSound();
   }
   function stop(why) {
     endFace(); engine = null;
     const c = conv; conv = null;
-    clearInterval(timer); cancelAnimationFrame(raf); ring.style.setProperty('--v', 0);
-    speaking = false; setState('off');
+    clearInterval(timer); clearInterval(soundT); blocked = false; cancelAnimationFrame(raf); ring.style.setProperty('--v', 0);
+    speaking = false; structure = ''; setState('off');
     if (c) { try { c.endSession(); } catch (_) {} }
     if (why) { note(why); showBooking(); }
   }

@@ -29,3 +29,8 @@ Registro do que foi decidido. Adicione no topo, com data.
 - Fonte dos títulos: Bricolage Grotesque (Google Fonts), porque a fonte embutida na prévia estava corrompida.
 - Revisões aprovadas: contraste no bloco vermelho, área de toque de 44 px, "Contato" no menu do celular, rodapé do cartão da Lia no celular, H1 na /lia.
 - miamiversum.com só muda com o ok do Marcos depois da prévia.
+
+## 2026-12-21: seção "Three Structures. One Standard."
+- `#structures` na home (EN/PT/ES), entre GEO e Capabilities. Usa os componentes existentes (`.v3-head`, `.proc`, `.v3-big`, `.cta.dark`), sem tokens novos. Foundation, Signature e Authority ficam em inglês nos três idiomas. Textos `ts_*` em `assets/copy-v4.js`.
+- Os botões usam `data-lia-talk` + `data-lia-structure`: a Lia abre a conversa já citando a estrutura (`lia.js`).
+- `pt/` e `es/` foram editados direto: `scripts/build-locales.mjs` está atrás do site no ar e sobrescreveria os metadados sociais dessas páginas.

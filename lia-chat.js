@@ -66,10 +66,10 @@
 
   const fab = document.createElement('button');
   fab.type = 'button'; fab.className = 'lc-fab';
-  fab.innerHTML = '<img src="work/lia.jpg" alt=""><i class="dot"></i><span class="t"></span>';
+  fab.innerHTML = '<img src="/work/lia.jpg" alt=""><i class="dot"></i><span class="t"></span>';
   const p = document.createElement('div');
   p.className = 'lc-p'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'false');
-  p.innerHTML = '<div class="lc-h"><img src="work/lia.jpg" alt=""><div class="n"><b></b><small></small></div><button type="button" class="mic">' + ic.mic + '</button><button type="button" class="cl">' + ic.x + '</button></div>' +
+  p.innerHTML = '<div class="lc-h"><img src="/work/lia.jpg" alt=""><div class="n"><b></b><small></small></div><button type="button" class="mic">' + ic.mic + '</button><button type="button" class="cl">' + ic.x + '</button></div>' +
     '<div class="lc-m" aria-live="polite"><p class="lc-n"></p></div>' +
     '<form class="lc-f"><textarea rows="1"></textarea><button type="submit">' + ic.send + '</button></form>';
   document.body.append(fab, p);
@@ -188,6 +188,12 @@
   });
   // "open the chat" links anywhere on the page
   document.addEventListener('click', e => { const a = e.target.closest('[data-lia-chat]'); if (a) { e.preventDefault(); open(); } });
+  // GEO check: opens the chat and sends the visitor's first message to Lia
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-lia-ask]'); if (!b) return;
+    e.preventDefault(); open();
+    const q = b.dataset.liaAsk; if (q) send(q);
+  });
 
   async function send(text) {
     text = text.trim(); if (!text) return;

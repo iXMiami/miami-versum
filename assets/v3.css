@@ -14,11 +14,19 @@ h2{text-wrap:balance}
 .cta.ghost.on-light{color:var(--ink);border-color:#1b040133}
 
 /* 01 hero */
-#home .v3-hero h1{font-size:min(5.9vw,11.5svh,96px);line-height:.9;margin:3.2vh 0 3vh}
+body[data-page="home"] #home{padding-bottom:clamp(16px,2vw,30px)}
+#home .v3-hero h1{font-size:min(4.7vw,9.6svh,80px);line-height:.9;margin:3.2vh 0 3vh}
 #home .v3-hero p{max-width:44ch;font-size:clamp(16px,1.22vw,21px);text-wrap:pretty}
-.h-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.h-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:30px}
 .h-acts .cta.ghost{color:#fff;border:1px solid #ffffff8c;background:#0000002e;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .h-acts .cta.ghost:hover{background:var(--o);border-color:var(--o)}
+/* v8 (2026-12-17): hero actions - Talk to Lia (primary), Start a project (outline), Explore our work (text link) */
+.h-acts .cta.primary{background:var(--o);color:#fff}
+.h-acts .cta.primary:hover{background:#111;color:#fff}
+.h-acts .cta.outline{background:transparent;color:#fff;border:1px solid #ffffff8c}
+.h-acts .cta.outline:hover{background:var(--o);border-color:var(--o);color:#fff}
+.h-acts .h-link{flex-basis:100%;width:max-content;max-width:100%;color:#fff;font-family:inherit;font-size:15px;font-weight:550;line-height:1.2;text-decoration:underline;text-underline-offset:4px;padding:6px 0;transition:color .35s}
+.h-acts .h-link:hover{color:var(--o)}
 
 /* 02 work */
 #work .v3-head{margin-bottom:3.4vw}
@@ -164,6 +172,9 @@ h2{text-wrap:balance}
   #home .v3-hero h1{font-size:min(10.3vw,7.7svh);margin:16px 0}
   #home .v3-hero p{font-size:15.5px}
   .h-acts{margin-top:20px;gap:8px}.h-acts .cta{padding:11px 15px}
+  #home .v3-hero .h-acts{flex-direction:column;align-items:stretch;gap:10px;margin-bottom:34px}
+  #home .v3-hero .h-acts .cta{width:100%;justify-content:space-between;min-height:48px}
+  #home .v3-hero .h-acts .h-link{flex-basis:auto;width:auto;display:flex;align-items:center;justify-content:center;min-height:44px}
   .ie-cols{grid-template-columns:1fr;gap:18px}
   .tl{grid-template-columns:1fr 1fr;row-gap:6px}
   .dm-win{aspect-ratio:3/3.6}
@@ -274,6 +285,8 @@ html:not(.cap-js) .cap-p{border-top:1px solid #ffffff2e;padding-top:28px;margin-
 
 /* business & industry: one featured, real project */
 #industry.v3-ind{background:#171514;color:#fff;background-image:radial-gradient(1200px 600px at 80% 0%,#ff33161c,transparent 60%),linear-gradient(#ffffff07 1px,transparent 1px),linear-gradient(90deg,#ffffff07 1px,transparent 1px);background-size:auto,88px 88px,88px 88px}
+#industry .v3-head{align-items:flex-start}
+@media(min-width:901px){#industry .v3-side{margin-top:37px}}
 #industry .v3-side p{color:#cfc8c7}#industry .v3-side .v3-big{color:#fff}
 .ind-projects{display:grid;gap:clamp(60px,7vw,120px)}
 .ind-feat{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(260px,1fr);gap:clamp(28px,4vw,72px);align-items:center}
@@ -427,15 +440,65 @@ main h3,.ie-close p,.cp-close p,.pr-close,.st-q,.ms-links a,.cap-list button{let
 .v3-decl p{max-width:44ch;margin:0;font-size:var(--t-lead);font-weight:500;line-height:1.35;letter-spacing:-.015em;color:#4a3a36}
 .v3-decl strong{display:block;margin-bottom:.35em;color:var(--ink);font-weight:800;text-transform:uppercase;letter-spacing:-.035em;font-size:var(--t-card);line-height:1}
 .cap-fn{margin:10px 0 18px;font:500 12px/1.45 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--o,#ff3316)}
-/* v8 (2026-12-17): multilingual section tidy-up: smaller title, conversation first, one text size, closing line like Capabilities */
-.v3-ml .ml-copy h2{font-size:clamp(38px,4vw,76px)!important}
-.v3-ml .ml-grid{align-items:center}
-.ml-demo .ml-pick{order:0;border-bottom:0;border-top:1px solid #e6e1e0;padding:14px 0 0;margin:6px 0 0}
-.mc p b{font-size:inherit;line-height:inherit;font-weight:700}
-.v3-ml .ml-foot.cp-close{display:flex;grid-template-columns:none;align-items:center;justify-content:space-between;gap:24px 40px;flex-wrap:wrap;border-top:1px solid #1b04011a;margin-top:clamp(48px,6vw,96px);padding-top:clamp(34px,4vw,60px)}
-.v3-ml .ml-foot.cp-close p{color:var(--ink);max-width:none;margin:0}
-.v3-ml .ml-foot.cp-close p{text-wrap:balance}
-@media(max-width:730px){.v3-ml .ml-copy h2{margin-bottom:22px}.ml-demo .ml-pick{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:10px 12px}.ml-demo .ml-opts{margin-right:0}}
-/* v9 (2026-12-17): hero subtitle in the site's lead style (same Inter, same size/weight/spacing as .v3-big), so it reads with the headline */
-#home .v3-hero p{font-size:var(--t-lead)!important;font-weight:600;letter-spacing:-.015em;line-height:1.4;max-width:40ch;text-wrap:pretty}
-@media(max-width:730px){#home .v3-hero p{font-size:17px!important;max-width:none}}
+
+/* languages demo: bold lead-in keeps the card text size */
+.mc p b{font-size:inherit;line-height:inherit;font-weight:600}
+
+/* Brand hero: one statement, a pause, an invitation. */
+body[data-page="home"] #home{grid-template-rows:auto 1fr}
+body[data-page="home"] #home{grid-template-columns:minmax(0,1fr)}
+#home .v3-hero{align-self:center;margin:0;padding:0 0 4vh;max-width:760px}
+#home .v3-hero h1{font-size:clamp(42px,5.1vw,76px);line-height:1!important;margin:0;letter-spacing:-.05em!important}
+#home .hero-statement{display:block;max-width:17ch;text-wrap:balance}
+#home .hero-question{display:block;margin-top:.55em;white-space:nowrap}
+#home .v3-hero .h-acts{margin-top:32px}
+#home .v3-hero .cta{min-height:48px}
+@media(prefers-reduced-motion:no-preference){
+  #home .hero-statement{animation:hero-enter 1s .12s both}
+  #home .hero-question{animation:hero-enter .9s .65s both}
+  #home .v3-hero .h-acts{animation:hero-enter .8s .95s both}
+}
+@keyframes hero-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(min-width:731px){
+  body[data-page="home"] #home .veil{background:linear-gradient(90deg,#06131ed9 0%,#071726a6 34%,transparent 75%),linear-gradient(#0005,transparent 30%,#0003)}
+}
+@media(min-width:901px) and (max-width:1200px){
+  body[data-page="home"] nav .group.links{display:none}
+  body[data-page="home"] .mbtn{display:inline-flex}
+}
+@media(max-width:730px){
+  body[data-page="home"] #home{min-height:568px}
+  #home .v3-hero{align-self:end;padding:0 0 42px}
+  #home .v3-hero h1{font-size:clamp(32px,9.6vw,58px)}
+  #home .v3-hero .h-acts{margin-top:24px}
+  body[data-page="home"] #home .veil{background:linear-gradient(#0007,transparent 20%,#09101288 37%,#091012 66%)}
+}
+@media(max-width:360px){
+  body[data-page="home"] #home nav{gap:8px}
+  body[data-page="home"] #home .mbtn{gap:6px;padding-left:4px}
+  body[data-page="home"] #home .logo{font-size:24px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  body[data-page="home"] #home{height:auto;min-height:100svh;padding-bottom:24px}
+  body[data-page="home"] #home nav{padding:14px 0}
+  #home .v3-hero{align-self:center;padding:12px 0 8px;max-width:65%}
+  #home .v3-hero h1{font-size:clamp(27px,4.6vw,42px)}
+  #home .hero-question{margin-top:.35em}
+  #home .v3-hero .h-acts{margin-top:18px}
+  body[data-page="home"] #home .scene{height:100%;top:0;object-position:70% center;mask-image:none;-webkit-mask-image:none}
+  body[data-page="home"] #home .veil{background:linear-gradient(90deg,#06131ee6,#071726a6 44%,#0001)}
+}
+
+/* Three structures (2026-12-21): the process columns (.proc) on white, with the button at the foot of each column */
+#structures{color:var(--ink)}
+html:not([lang="en"]) #structures h2{line-height:1!important} /* room for the accents in Portuguese and Spanish */
+#structures .proc{border-top:1px solid #e6e1e0;grid-template-rows:auto auto auto 1fr auto;row-gap:0}
+#structures .proc>div{display:grid;grid-row:span 5;grid-template-rows:subgrid;justify-items:start}
+#structures .proc p{color:#4a3a36;font-size:16px;max-width:38ch}
+#structures .proc .v3-big{color:var(--ink);margin-bottom:12px}
+#structures .proc .cta{margin-top:30px;min-height:48px}
+@media(max-width:730px){
+  #structures .proc{grid-template-rows:none;row-gap:40px;padding-top:22px}
+  #structures .proc>div{display:block}
+  #structures .proc .cta{width:100%;justify-content:space-between}
+}
