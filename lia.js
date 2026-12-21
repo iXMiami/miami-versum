@@ -152,15 +152,17 @@
     pt: s => 'Oi! Eu sou a Lia, da Miami Versum. Vi que você está olhando a estrutura ' + s + '. Com quem eu falo?',
     es: s => '¡Hola! Soy Lia, de Miami Versum. Veo que estás mirando la estructura ' + s + '. ¿Con quién hablo?'
   };
-  let structure = '';
+  let structure = '', picked = ''; // structure: this voice conversation; picked: last one tapped on the page (for the text chat)
   const greet = () => structure ? ASK[L()](structure) : t().greet;
-  const structureContext = () => !structure ? '' : ' The visitor tapped "Ask Lia" under the ' + structure + ' structure, so start from there. The three Miami Versum structures, each one including the one before it: ' +
+  const structureContext = (s = structure) => !s ? '' : ' The visitor tapped "Ask Lia" under the ' + s + ' structure, so start from there. The three Miami Versum structures, each one including the one before it: ' +
     Object.keys(STRUCTURES).map(k => k + ' is ' + STRUCTURES[k]).join('; ') +
     '. Act as a consultant: explain what each step adds for this visitor\'s moment and goal, and guide interested visitors to a quick 15-minute conversation with Marcos Vorn.';
+  // {{site_context}} in Lia's prompt: the voice-only call and the text chat send it too ('' when no structure was tapped)
+  window.MVLiaSiteContext = () => structureContext(picked).trim();
   // capture: runs before the "Talk to Lia" handler in v3.js starts the conversation
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-lia-talk]'); if (!b) return;
-    structure = STRUCTURES[b.dataset.liaStructure] ? b.dataset.liaStructure : '';
+    structure = picked = STRUCTURES[b.dataset.liaStructure] ? b.dataset.liaStructure : '';
     if (structure && conv) { try { conv.sendContextualUpdate(structureContext().trim()); } catch (_) {} }
   }, true);
 
@@ -367,6 +369,7 @@
     const opts = {
       agentId: AGENT_ID,
       overrides: { agent: { firstMessage: greet(), language: L() } },
+      dynamicVariables: { site_context: structureContext().trim() },
       clientTools: tools(),
       onConnect: () => { if (state === 'off') return; setState('live'); startedAt = Date.now(); clearInterval(timer); timer = setInterval(tick, 500); tick(); },
       onDisconnect: () => { if (state !== 'off') stop('ended'); },

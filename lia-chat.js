@@ -132,6 +132,7 @@
         agentId: AGENT_ID,
         textOnly: true,
         overrides: { conversation: { textOnly: true }, agent: { firstMessage: t().hello, language: L() } },
+        dynamicVariables: { site_context: window.MVLiaSiteContext ? window.MVLiaSiteContext() : '' },
         clientTools: {
           save_contact: async a => {
             let ok = false;

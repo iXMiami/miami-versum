@@ -508,3 +508,5 @@ html:not([lang="en"]) #structures h2{line-height:1!important} /* room for the ac
   #structures .proc>div:nth-child(2):before{top:-20px}
   #structures .proc .cta{width:100%;justify-content:space-between}
 }
+/* phones: room under the Authority button so the floating chat button does not touch it */
+@media(max-width:480px){#structures{padding-bottom:84px!important}}
