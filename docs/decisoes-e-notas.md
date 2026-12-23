@@ -42,3 +42,4 @@ Registro do que foi decidido. Adicione no topo, com data.
 - O link de agendar no cartão da Lia só aparece quando ela oferece a call ou quando a voz falha.
 - Seção de contato (formulário e link de agendar) saiu da home em EN/PT/ES. Todos os botões de contato levam para a Lia: `#meet` na home, `/lia` nas outras páginas, `#lia` dentro da `/lia`. Links antigos `/#contact` caem em `#meet`.
 - `/lia`: cargo em IBM Plex Mono e frase em Inter 800, na mesma grade de 560px do cartão.
+- Imagens de compartilhamento: `/watch` usa `og-watch-20261223.jpg`, `/lia` usa `og-lia-20261223.jpg`, as demais usam a da home (`og-hero-20261217-*`). A antiga "Built in Miami" não existe mais (`og-image.jpg` agora é cópia da home). Ao trocar uma imagem, use nome de arquivo novo: os apps guardam a antiga pelo endereço.
