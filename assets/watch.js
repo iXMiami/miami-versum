@@ -2,24 +2,27 @@
    and a small "Talk to Lia" in the corner.
    A tap on [data-watch] opens it on the spot and plays WITH sound. It has to happen inside that tap: Safari and
    Chrome block sound on a page that has just loaded. The address changes to /watch, so it behaves like a page
-   (the browser's back works too). watch.html is the same screen for whoever opens /watch directly. */
+   (the browser's back works too). watch.html is the same screen for whoever opens /watch directly: there the browser
+   may refuse sound until the first tap, so the video starts by itself without sound and the first tap anywhere
+   restarts it with sound. */
 (function () {
   // one video per language: today the English one serves all; swap the pt/es entries when they are ready
   const EN = { hd: 'work/lia/see-who-gets-found.mp4', sd: 'work/lia/see-who-gets-found-720.mp4', poster: 'work/lia/see-who-gets-found.webp' };
   const VIDEOS = { en: EN, pt: EN, es: EN };
-  const TX = { en: ['Back', 'Play video', 'Talk to Lia'], pt: ['Voltar', 'Reproduzir vídeo', 'Falar com a Lia'], es: ['Volver', 'Reproducir video', 'Hablar con Lia'] };
+  const TX = { en: ['Back', 'Play video', 'Talk to Lia', 'Tap for sound'], pt: ['Voltar', 'Reproduzir vídeo', 'Falar com a Lia', 'Toque para ouvir'], es: ['Volver', 'Reproducir video', 'Hablar con Lia', 'Toca para escuchar'] };
 
   const root = new URL('../', document.currentScript.src);
   const at = p => new URL(p, root).href;
   const standalone = document.body.classList.contains('watch-page');
   const lang = () => { const l = (document.documentElement.lang || 'en').slice(0, 2); return TX[l] ? l : 'en'; };
-  let box = null, vid = null, opener = null, scroll = 0, toLia = false;
+  let box = null, vid = null, opener = null, scroll = 0, toLia = false, silent = false;
 
   function build() {
     const t = TX[lang()], v = VIDEOS[lang()];
     box = document.createElement('div'); box.className = 'mvw'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Lia · Miami Versum');
     box.innerHTML = '<video playsinline preload="auto"></video><button type="button" class="mvw-back"><span aria-hidden="true">←</span> ' + t[0] + '</button>' +
       '<button type="button" class="mvw-play" aria-label="' + t[1] + '" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>' +
+      '<button type="button" class="mvw-sound" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>' + t[3] + '</button>' +
       '<a class="mvw-lia" href="' + at('lia') + '#lia">' + t[2] + '</a>';
     vid = box.querySelector('video');
     vid.poster = at(v.poster);
@@ -34,13 +37,23 @@
       if (standalone) return; // opened by its own link: goes to /lia
       e.preventDefault(); toLia = true; history.back(); // opened over a page: close and land on Lia's card there
     });
+    box.addEventListener('click', e => {
+      if (!silent || e.target.closest('.mvw-back,.mvw-lia')) return;
+      e.stopPropagation(); vid.currentTime = 0; play(); // first tap: from the start, with sound
+    }, true);
     document.body.appendChild(box);
     document.documentElement.classList.add('mvw-on');
   }
+  function sound(on) { silent = !on; vid.muted = !on; vid.loop = !on; box.querySelector('.mvw-sound').hidden = on; }
   function play() {
-    vid.muted = false; vid.volume = 1;
-    const p = vid.play();
-    if (p) p.catch(() => { if (box) box.querySelector('.mvw-play').hidden = false; });
+    const v = vid;
+    sound(true); v.volume = 1;
+    const p = v.play();
+    if (p) p.catch(e => {
+      if (v !== vid || e.name !== 'NotAllowedError') return;
+      sound(false); // sound refused before a tap: run without it
+      v.play().catch(() => { if (v !== vid) return; box.querySelector('.mvw-sound').hidden = true; box.querySelector('.mvw-play').hidden = false; });
+    });
   }
   function open(from) {
     if (box) return;
