@@ -40,3 +40,5 @@ Registro do que foi decidido. Adicione no topo, com data.
 - Botão "See who gets found" (`data-watch`) na `/lia` e na home, no lugar do botão de agendar. Abre `assets/watch.js`: tela cheia com som no próprio toque, endereço `/watch`, botão Back. `watch.html` atende quem abre `/watch` direto.
 - O vídeo em inglês vale para os três idiomas até Marcos produzir os outros (trocar em `VIDEOS`, em `assets/watch.js`).
 - O link de agendar no cartão da Lia só aparece quando ela oferece a call ou quando a voz falha.
+- Seção de contato (formulário e link de agendar) saiu da home em EN/PT/ES. Todos os botões de contato levam para a Lia: `#meet` na home, `/lia` nas outras páginas, `#lia` dentro da `/lia`. Links antigos `/#contact` caem em `#meet`.
+- `/lia`: cargo em IBM Plex Mono e frase em Inter 800, na mesma grade de 560px do cartão.

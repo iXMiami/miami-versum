@@ -325,5 +325,7 @@ apply(initial(), false);
     history.pushState(null, '', hash);
   });
   addEventListener('hashchange', () => go(location.hash, false));
+  // the contact section is gone (2026-12-23): old /#contact links land on Lia
+  if (location.hash === '#contact' && !document.getElementById('contact') && document.getElementById('meet')) history.replaceState(null, '', '#meet');
   if (location.hash) setTimeout(() => go(location.hash, false), 80);
 })();
