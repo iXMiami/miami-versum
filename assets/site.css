@@ -242,3 +242,17 @@ html.measuring body:not(.lia-page) main > section{position:static !important}
 .lia-page #lia{width:100%}
 /* 2026-12-16: headings and text in Inter (as the Instagram posts); Bricolage only on the logo */
 .logo{font-family:"Bricolage Grotesque","Arial Black",sans-serif!important;font-optical-sizing:none;font-variation-settings:"opsz" 24}
+
+/* Lia's video (assets/watch.js): full screen, white like the video's own background */
+.mvw{position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;align-items:center;justify-content:center}
+.mvw video{width:100%;height:100%;object-fit:contain;display:block;cursor:pointer;background:#fff}
+.mvw-back{position:absolute;top:max(18px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#111;color:#fff;font:600 15px/1 "Inter",Arial,sans-serif;cursor:pointer}
+.mvw-back:hover{background:var(--o)}
+.mvw-back:focus-visible,.mvw-play:focus-visible{outline:2px solid var(--o);outline-offset:3px}
+.mvw-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:88px;height:88px;border:0;border-radius:50%;background:var(--o);color:#fff;cursor:pointer;display:grid;place-items:center}
+.mvw-play[hidden]{display:none}.mvw-play svg{width:40px;height:40px}
+html.mvw-on{overflow:hidden}
+/* the booking link shows on Lia's card only when she offers the call (or voice fails) */
+.lv-book{display:none!important}
+#lia .lv-book.on{display:inline-flex!important}
+.lv-watch{margin-top:6px}

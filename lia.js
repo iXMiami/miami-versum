@@ -397,10 +397,11 @@
     clearInterval(timer); clearInterval(soundT); blocked = false; cancelAnimationFrame(raf); ring.style.setProperty('--v', 0);
     speaking = false; structure = ''; setState('off');
     if (c) { try { c.endSession(); } catch (_) {} }
-    if (why) { note(why); showBooking(); }
+    if (why) note(why); // the booking link stays on screen only if Lia already offered it
   }
 
   mic.addEventListener('click', () => { state === 'off' ? start() : stop('ended'); });
+  document.addEventListener('mv-watch', () => { if (state !== 'off') stop(); }); // her video opened (assets/watch.js)
   $('.lv-go')?.addEventListener('click', () => { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); start(); });
   addEventListener('pagehide', () => { if (conv || anamClient) stop(); });
 

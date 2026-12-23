@@ -34,3 +34,9 @@ Registro do que foi decidido. Adicione no topo, com data.
 - `#structures` na home (EN/PT/ES), entre GEO e Capabilities. Usa os componentes existentes (`.v3-head`, `.proc`, `.v3-big`, `.cta.dark`), sem tokens novos. Foundation, Signature e Authority ficam em inglês nos três idiomas. Textos `ts_*` em `assets/copy-v4.js`.
 - Os botões usam `data-lia-talk` + `data-lia-structure`: a Lia abre a conversa já citando a estrutura (`lia.js`).
 - `pt/` e `es/` foram editados direto: `scripts/build-locales.mjs` está atrás do site no ar e sobrescreveria os metadados sociais dessas páginas.
+
+## 2026-12-23: página da Lia e vídeo "See who gets found"
+- `/lia`: só o nome "Lia" e o que ela faz; saiu o bloco com foto, nome e cargo.
+- Botão "See who gets found" (`data-watch`) na `/lia` e na home, no lugar do botão de agendar. Abre `assets/watch.js`: tela cheia com som no próprio toque, endereço `/watch`, botão Back. `watch.html` atende quem abre `/watch` direto.
+- O vídeo em inglês vale para os três idiomas até Marcos produzir os outros (trocar em `VIDEOS`, em `assets/watch.js`).
+- O link de agendar no cartão da Lia só aparece quando ela oferece a call ou quando a voz falha.
