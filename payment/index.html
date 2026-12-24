@@ -151,7 +151,7 @@ const clr=()=>$('#msg').classList.remove('on');
 const token=(location.hash.match(/^#([0-9a-f-]{36})$/i)||[])[1];
 if(token){proposal();return;}
 if(!(parseFloat(Q.get('amount'))>=1)){
- /* no amount in the link: show the link generator (same flow as Miami iX /payment/new) */
+ /* no amount in the link: show the link generator */
  $('#box').classList.add('incomplete');$('.trust').style.display='none';$('.who').style.display='none';
  $('.pay-h1').dataset.p='gH1';$('.pay-grid .lead').dataset.p='gLead';$('.ptop span').dataset.p='gBox';
  const rt=()=>{document.title=t('gTitle')+' · Miami Versum';};render();rt();
