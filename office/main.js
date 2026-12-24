@@ -2,6 +2,7 @@
 import { createBackend } from './backend.js';
 import { app } from './state.js';
 import { $, $$, esc, toast, busy } from './util.js';
+import { t, setLang, langSwitch } from './i18n.js';
 import { today, create, editor, calendar, published, numbers } from './content.js';
 import { desk, payment, briefs, connections } from './sections.js';
 
@@ -23,44 +24,45 @@ const ICON = {
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${ICON[n]}</svg>`;
 
 const ROUTES = {
-  hoje: { label: 'Hoje', icon: 'today', view: today, group: '' },
-  criar: { label: 'Criar post', icon: 'plus', view: create, group: 'Conteúdo' },
-  calendario: { label: 'Calendário', icon: 'cal', view: calendar, group: 'Conteúdo' },
-  publicados: { label: 'Postados', icon: 'posted', view: published, group: 'Conteúdo' },
-  numeros: { label: 'Números', icon: 'chart', view: numbers, group: 'Conteúdo' },
-  desk: { label: 'Desk', icon: 'desk', view: desk, group: 'Clientes', owner: true, full: true },
-  briefs: { label: 'Briefs', icon: 'brief', view: briefs, group: 'Clientes', owner: true },
-  pagamento: { label: 'Pagamento', icon: 'pay', view: payment, group: 'Clientes', full: true },
-  conexoes: { label: 'Conexões', icon: 'plug', view: connections, group: 'Ajustes', owner: true },
+  hoje: { label: t('Hoje'), icon: 'today', view: today, group: '' },
+  criar: { label: t('Criar post'), icon: 'plus', view: create, group: t('Conteúdo') },
+  calendario: { label: t('Calendário'), icon: 'cal', view: calendar, group: t('Conteúdo') },
+  publicados: { label: t('Postados'), icon: 'posted', view: published, group: t('Conteúdo') },
+  numeros: { label: t('Números'), icon: 'chart', view: numbers, group: t('Conteúdo') },
+  desk: { label: 'Desk', icon: 'desk', view: desk, group: t('Clientes'), owner: true, full: true },
+  briefs: { label: 'Briefs', icon: 'brief', view: briefs, group: t('Clientes'), owner: true },
+  pagamento: { label: t('Pagamento'), icon: 'pay', view: payment, group: t('Clientes'), full: true },
+  conexoes: { label: t('Conexões'), icon: 'plug', view: connections, group: t('Ajustes'), owner: true },
   post: { view: editor, parent: 'calendario' },
 };
 const LOGO = '<span class="logo"><small>Miami</small>versum</span>';
 const root = $('#root');
 
 // ------------------------------------------------------------------ login
-function gate(html) { root.innerHTML = `<main class="gate"><div class="gate-card">${LOGO}${html}</div></main>`; }
+function gate(html) { root.innerHTML = `<main class="gate"><div class="gate-card"><div class="gate-top">${LOGO}${langSwitch()}</div>${html}</div></main>`; }
 function login(email = '') {
-  gate(`<h1>Back-office</h1><p>Digite seu email da equipe. Mandamos um código de acesso, sem senha.</p>
-    <form><label class="field">Email<input id="em" type="email" autocomplete="email" autocapitalize="off" required value="${esc(email)}"></label>
-    <button class="btn wide">Enviar código</button></form>`);
+  gate(`<h1>Back-office</h1><p>${t('Acesso restrito. Só entra quem tem o email liberado, com um código enviado para esse email.')}</p>
+    <form><label class="field">Email<input id="em" type="email" autocomplete="email" autocapitalize="off" required value="${esc(email)}" aria-describedby="no"></label><p class="no" id="no" role="alert"></p>
+    <button class="btn wide">${t('Enviar código')}</button></form>`);
   $('#em').focus();
   $('form').onsubmit = (e) => {
     e.preventDefault();
     const v = $('#em').value.trim().toLowerCase();
-    busy($('form .btn'), 'Enviando…', async () => {
-      if (!(await be.hasAccess(v))) throw new Error('Este email não tem acesso ao back-office.');
+    $('#no').textContent = '';
+    busy($('form .btn'), t('Enviando…'), async () => {
+      if (!(await be.hasAccess(v))) { $('#no').textContent = t('Este email não tem acesso. Nenhum código foi enviado.'); return; }
       await be.sendCode(v);
       code(v);
     });
   };
 }
 function code(email) {
-  gate(`<h1>Digite o código</h1><p>Mandamos um código para ${esc(email)}.</p>
-    <form><label class="field">Código<input id="cd" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
-    <button class="btn wide">Entrar</button></form><button class="link" id="other">Usar outro email</button>`);
+  gate(`<h1>${t('Digite o código')}</h1><p>${t('Mandamos um código para {0}.', esc(email))}</p>
+    <form><label class="field">${t('Código')}<input id="cd" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
+    <button class="btn wide">${t('Entrar')}</button></form><button class="link" id="other">${t('Usar outro email')}</button>`);
   $('#cd').focus();
   $('#other').onclick = () => login(email);
-  $('form').onsubmit = (e) => { e.preventDefault(); busy($('form .btn'), 'Entrando…', async () => { await be.verify(email, $('#cd').value.trim()); await start(); }); };
+  $('form').onsubmit = (e) => { e.preventDefault(); busy($('form .btn'), t('Entrando…'), async () => { await be.verify(email, $('#cd').value.trim()); await start(); }); };
 }
 
 // ------------------------------------------------------------------ casca
@@ -69,14 +71,14 @@ function shell() {
   const groups = [...new Set(items.map(([, r]) => r.group))];
   const link = ([k, r]) => `<a href="#/${k}" data-k="${k}">${icon(r.icon)}<span>${r.label}</span></a>`;
   root.innerHTML = `
-    <a class="skip" href="#view">Ir para o conteúdo</a>
-    <nav class="side" id="side" aria-label="Menu do back-office">
-      <a href="#/hoje" class="home" aria-label="Início">${LOGO}</a>
+    <a class="skip" href="#view">${t('Ir para o conteúdo')}</a>
+    <nav class="side" id="side" aria-label="${t('Menu do back-office')}">
+      <a href="#/hoje" class="home" aria-label="${t('Início')}">${LOGO}</a>
       ${groups.map((g) => `<div class="grp">${g ? `<p>${g}</p>` : ''}${items.filter(([, r]) => r.group === g).map(link).join('')}</div>`).join('')}
-      <div class="foot"><span title="${esc(app.email)}">${esc(app.email)}</span><button class="link" id="out">Sair</button></div>
+      <div class="foot"><span title="${esc(app.email)}">${esc(app.email)}</span><button class="link" id="out">${t('Sair')}</button></div>${langSwitch()}
     </nav>
     <main id="view" tabindex="-1"></main>
-    <nav class="tabs" aria-label="Atalhos">${['hoje', 'calendario', 'criar', 'publicados'].map((k) => link([k, ROUTES[k]])).join('')}<button id="more" aria-expanded="false">${icon('menu')}<span>Menu</span></button></nav>`;
+    <nav class="tabs" aria-label="${t('Atalhos')}">${['hoje', 'calendario', 'criar', 'publicados'].map((k) => link([k, ROUTES[k]])).join('')}<button id="more" aria-expanded="false">${icon('menu')}<span>Menu</span></button></nav>`;
   $('#out').onclick = async () => { await be.signOut(); login(); };
   const more = (on) => { $('#side').classList.toggle('open', on); $('#more').setAttribute('aria-expanded', on); };
   $('#more').onclick = () => more(!$('#side').classList.contains('open'));
@@ -99,7 +101,7 @@ async function route() {
   const old = $('#view');
   const el = document.createElement('main');
   el.id = 'view'; el.tabIndex = -1; el.className = r.full ? 'full' : '';
-  el.innerHTML = '<p class="boot">Carregando…</p>';
+  el.innerHTML = `<p class="boot">${t('Carregando…')}</p>`;
   old.replaceWith(el); window.scrollTo(0, 0);
   try {
     if (!r.full) [app.posts, app.settings] = await Promise.all([be.posts(), be.settings()]);
@@ -107,7 +109,7 @@ async function route() {
     leave = (await r.view(el, arg, new URLSearchParams(query))) || null;
   } catch (e) {
     console.warn(e);
-    el.innerHTML = `<div class="empty"><h2>Não consegui abrir esta tela</h2><p>${esc(e.message)}</p><button class="btn" id="again">Tentar de novo</button></div>`;
+    el.innerHTML = `<div class="empty"><h2>${t('Não consegui abrir esta tela')}</h2><p>${esc(e.message)}</p><button class="btn" id="again">${t('Tentar de novo')}</button></div>`;
     $('#again', el).onclick = route;
   }
 }
@@ -118,7 +120,7 @@ async function start() {
   app.role = await be.role();
   app.email = session.user.email;
   if (!app.role) {
-    gate(`<h1>Sem acesso</h1><p>${esc(app.email)} não faz parte da equipe do back-office. Peça acesso ao Marcos.</p><button class="btn wide" id="out">Entrar com outro email</button>`);
+    gate(`<h1>${t('Sem acesso')}</h1><p>${t('{0} não tem acesso ao back-office.', esc(app.email))}</p><button class="btn wide" id="out">${t('Entrar com outro email')}</button>`);
     $('#out').onclick = async () => { await be.signOut(); login(); };
     return;
   }
@@ -126,8 +128,14 @@ async function start() {
   route();
 }
 window.addEventListener('hashchange', route);
+// Troca de idioma: salva o post aberto antes de recarregar.
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-setlang]');
+  if (!b || b.getAttribute('aria-pressed') === 'true') return;
+  try { await leave?.(); setLang(b.dataset.setlang); } catch (x) { toast(x.message); }
+});
 be.onSignOut(() => { app.role = null; login(); });
 start().catch((e) => {
-  gate(`<h1>Sem conexão</h1><p>${esc(e.message)}</p><button class="btn wide" id="again">Tentar de novo</button>`);
+  gate(`<h1>${t('Sem conexão')}</h1><p>${esc(e.message)}</p><button class="btn wide" id="again">${t('Tentar de novo')}</button>`);
   $('#again').onclick = () => location.reload();
 });

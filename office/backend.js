@@ -1,9 +1,11 @@
 // Miami Versum · back-office · conversa com o banco (Supabase) e com a função do servidor.
 // A chave abaixo é a PUBLISHABLE (pública): quem protege os dados são as regras do banco.
 // É o mesmo login do /desk: entrou em um, está dentro do outro.
+import { t } from './i18n.js';
+
 const URL_ = 'https://yalsbvpprodoyitkikff.supabase.co';
 const KEY = 'sb_publishable_xZ3m9c07A7NToo4AhmY0Vg_wIuCxlm3';
-const NET_ERR = 'Sem conexão com o servidor. Tente de novo.';
+const NET_ERR = t('Sem conexão com o servidor. Tente de novo.');
 
 export function createBackend(url = URL_, key = KEY) {
   const sb = window.supabase.createClient(url, key, {
@@ -12,7 +14,7 @@ export function createBackend(url = URL_, key = KEY) {
   });
   const get = async (q) => {
     const { data, error } = await q;
-    if (error) { console.warn(error); throw new Error(/^office: /.test(error.message) ? error.message.slice(8) : NET_ERR); }
+    if (error) { console.warn(error); throw new Error(/^office: /.test(error.message) ? t(error.message.slice(8)) : NET_ERR); }
     return data;
   };
   const urls = new Map();
@@ -22,11 +24,11 @@ export function createBackend(url = URL_, key = KEY) {
     hasAccess: (email) => get(sb.rpc('office_has_access', { p_email: email })),
     async sendCode(email) {
       const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
-      if (error) throw new Error(error.status === 429 ? 'Espere um minuto antes de pedir outro código.' : NET_ERR);
+      if (error) throw new Error(error.status === 429 ? t('Espere um minuto antes de pedir outro código.') : NET_ERR);
     },
     async verify(email, token) {
       const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
-      if (error) throw new Error('Código errado ou vencido.');
+      if (error) throw new Error(t('Código errado ou vencido.'));
     },
     signOut: () => sb.auth.signOut(),
     role: () => get(sb.rpc('office_role')),
@@ -37,7 +39,7 @@ export function createBackend(url = URL_, key = KEY) {
     createPosts: (list) => get(sb.from('office_posts').insert(list).select()),
     async updatePost(id, patch) {
       const rows = await get(sb.from('office_posts').update(patch).eq('id', id).select());
-      if (!rows.length) throw new Error('Este post não existe mais.');
+      if (!rows.length) throw new Error(t('Este post não existe mais.'));
       return rows[0];
     },
     deletePost: (id) => get(sb.from('office_posts').delete().eq('id', id)),
@@ -53,7 +55,7 @@ export function createBackend(url = URL_, key = KEY) {
 
     async upload(path, blob) {
       const { error } = await sb.storage.from('office').upload(path, blob, { contentType: blob.type });
-      if (error) { console.warn(error); throw new Error('Não consegui subir a imagem. Tente de novo.'); }
+      if (error) { console.warn(error); throw new Error(t('Não consegui subir a imagem. Tente de novo.')); }
       return path;
     },
     async fileUrl(path) {
@@ -75,7 +77,7 @@ export function createBackend(url = URL_, key = KEY) {
         });
       } catch { throw new Error(NET_ERR); }
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || NET_ERR);
+      if (!r.ok) throw new Error(j.error ? t(j.error) : NET_ERR);
       return j;
     },
   };

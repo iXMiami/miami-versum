@@ -4,7 +4,8 @@ Registro do que foi decidido. Adicione no topo, com data.
 
 ## 24/12/2026
 - Back-office único em /office (um login, um menu), pedido pelo Marcos. Piloto com Instagram e Facebook; TikTok e X depois. Desk, briefs e pagamento abrem dentro dele.
-- Dono vê tudo; a equipe vê só conteúdo e pagamento.
+- Só o email de dono da Miami Versum entra (o email da Miami iX não entra). Equipe só se o Marcos colocar em Conexões, com confirmação; vê só conteúdo e pagamento.
+- Inglês e português em todas as telas (office/i18n.js; o texto em português é a chave).
 - Chaves da Meta e do Claude são coladas na tela Conexões e ficam no cofre do banco. Nunca no repositório nem no navegador.
 - Publicação pela API oficial da Meta. Testado só com Meta e Claude simulados; falta o teste com as contas de verdade.
 - O banco e a função ficam no repositório privado do portal (iXMiami/miami-ix-production, branch claude/versum-office). Aqui fica só o site, porque este repositório é público.

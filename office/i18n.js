@@ -1,0 +1,90 @@
+// Miami Versum · back-office · inglês e português
+// O texto em português é a chave. Trocar de idioma recarrega a página. {0} e {1} são os valores que entram na frase.
+const EN = {
+  // menu e login
+  'Hoje': 'Today', 'Conteúdo': 'Content', 'Criar post': 'Create post', 'Calendário': 'Calendar', 'Postados': 'Published', 'Números': 'Insights',
+  'Clientes': 'Clients', 'Pagamento': 'Payment', 'Ajustes': 'Settings', 'Conexões': 'Connections',
+  'Carregando…': 'Loading…', 'Ir para o conteúdo': 'Skip to content', 'Menu do back-office': 'Back-office menu', 'Início': 'Home', 'Atalhos': 'Shortcuts', 'Sair': 'Sign out', 'Idioma': 'Language',
+  'Acesso restrito. Só entra quem tem o email liberado, com um código enviado para esse email.': 'Restricted access. Only approved emails can sign in, with a code sent to that email.',
+  'Enviar código': 'Send code', 'Enviando…': 'Sending…', 'Este email não tem acesso. Nenhum código foi enviado.': 'This email does not have access. No code was sent.',
+  'Digite o código': 'Enter the code', 'Mandamos um código para {0}.': 'We sent a code to {0}.', 'Código': 'Code', 'Entrar': 'Sign in', 'Entrando…': 'Signing in…', 'Usar outro email': 'Use another email',
+  'Sem acesso': 'No access', '{0} não tem acesso ao back-office.': '{0} does not have access to the back-office.', 'Entrar com outro email': 'Sign in with another email',
+  'Não consegui abrir esta tela': 'This screen did not open', 'Tentar de novo': 'Try again', 'Sem conexão': 'No connection',
+  // avisos gerais
+  'Sem conexão com o servidor. Tente de novo.': 'Could not reach the server. Try again.', 'Espere um minuto antes de pedir outro código.': 'Wait a minute before asking for another code.',
+  'Código errado ou vencido.': 'Wrong or expired code.', 'Este post não existe mais.': 'This post no longer exists.', 'Não consegui subir a imagem. Tente de novo.': 'The image did not upload. Try again.',
+  'Algo deu errado. Tente de novo.': 'Something went wrong. Try again.', 'sem dado': 'no data', 'Não consegui abrir a foto do slide.': 'The slide photo did not open.', 'Não consegui gerar a imagem.': 'The image could not be created.',
+  'Rascunho': 'Draft', 'Agendado': 'Scheduled', 'Publicando': 'Publishing', 'Postado': 'Published', 'Não saiu': 'Not published', 'Ideia': 'Idea',
+  'Inglês': 'English', 'Português': 'Portuguese', 'Espanhol': 'Spanish', ' e ': ' and ', 'Cancelar': 'Cancel',
+  // hoje
+  'Post sem nome': 'Untitled post', 'Conectar {0}': 'Connect {0}', 'Peça ao Marcos para conectar {0}.': 'Ask Marcos to connect {0}.', 'o Claude': 'Claude', 'as redes': 'the accounts',
+  'Um post não saiu': 'One post was not published', '{0} posts não saíram': '{0} posts were not published', 'Ver o motivo': 'See why', 'Falta conectar': 'Still to connect',
+  'Sem a chave da Anthropic, os textos são escritos à mão.': 'Without the Anthropic key, you write the text by hand.', 'Instagram e Facebook': 'Instagram and Facebook',
+  'Até conectar, você baixa as imagens e posta pelo celular.': 'Until they are connected, download the images and post from your phone.',
+  'Esta semana': 'This week', 'postado': 'published', 'postados': 'published', 'agendado': 'scheduled', 'agendados': 'scheduled', 'em preparo': 'in progress',
+  'Próximos a sair': 'Coming up', 'Nada agendado.': 'Nothing scheduled.', 'Em preparo': 'In progress', 'Para {0}': 'For {0}', 'Para {0}.': 'For {0}.', 'Sem data': 'No date',
+  'Nenhum rascunho. {0} ou crie um post.': 'No drafts. {0} or create a post.', 'Planeje a semana': 'Plan the week',
+  // criar
+  'Sobre o que é o post?': 'What is the post about?', 'Ex.: por que uma empresa perde cliente quando ninguém responde o site à noite': 'E.g. why a business loses customers when nobody answers its website at night',
+  'Formato': 'Format', 'Carrossel': 'Carousel', 'Imagem única': 'Single image', 'Idioma do post': 'Post language', 'O Claude ainda não está conectado.': 'Claude is not connected yet.',
+  'Escrever com o Claude': 'Write with Claude', 'Começar em branco': 'Start blank', 'Escrevendo, leva até um minuto…': 'Writing, up to a minute…', 'Escreva sobre o que é o post.': 'Write what the post is about.',
+  'Diga o assunto. O Claude escreve os slides e a legenda, e você ajusta.': 'Give the subject. Claude writes the slides and the caption, and you adjust.',
+  // editor
+  'Post não encontrado': 'Post not found', 'Ver calendário': 'See calendar', 'Salvo': 'Saved', 'Não salvou': 'Not saved', 'Salvando…': 'Saving…',
+  'Tem slide sem título. Escreva ou apague o slide.': 'A slide has no headline. Write one or delete the slide.', 'Escolha pelo menos uma rede.': 'Choose at least one network.',
+  'A legenda passou do limite do Instagram, que é 2.200 letras.': 'The caption is over Instagram’s limit of 2,200 characters.', 'Ideia para {0}.': 'Idea for {0}.', 'Ideia guardada.': 'Saved idea.',
+  'Nome do post': 'Post name', 'Já está no ar no {0}. Ao tentar de novo, só vai para a rede que faltou.': 'Already live on {0}. Trying again only sends it to the missing network.',
+  'Sai {0}, às {1}, no {2}.': 'Goes out {0} at {1}, on {2}.', 'Voltar para rascunho e editar': 'Back to draft and edit', 'Slide anterior': 'Previous slide', 'Próximo slide': 'Next slide', 'Adicionar slide': 'Add slide',
+  'Visual': 'Look', 'Branco': 'White', 'Preto': 'Black', 'Vermelho': 'Red', 'Legenda': 'Caption', 'Pedir mudança ao Claude': 'Ask Claude for a change', 'O que mudar': 'What to change',
+  'Ex.: deixe o primeiro slide mais direto': 'E.g. make the first slide more direct', 'Mudar': 'Change', 'Publicar': 'Publish', 'Dia': 'Day', 'Hora': 'Time', 'Agendar': 'Schedule', 'Publicar agora': 'Publish now', 'Dia no calendário': 'Calendar day',
+  'Baixe as imagens, poste pelo celular e marque aqui como postado.': 'Download the images, post from your phone and mark it here as published.', 'Baixar imagens': 'Download images', 'Copiar legenda': 'Copy caption', 'Marcar como postado': 'Mark as published', 'Apagar post': 'Delete post',
+  'Slide {0} de {1}': 'Slide {0} of {1}', 'Etiqueta': 'Label', 'Título': 'Headline', 'Texto': 'Text', 'Descrição para quem não enxerga': 'Description for blind readers', 'Trocar foto': 'Change photo', 'Pôr foto de fundo': 'Add background photo', 'Tirar foto': 'Remove photo',
+  'Mover para trás': 'Move back', 'Mover para a frente': 'Move forward', 'Apagar slide': 'Delete slide', 'Foto de fundo': 'Background photo', 'Usar esta foto': 'Use this photo', 'Subir uma foto': 'Upload a photo', 'A foto passou de 8 MB. Use uma menor.': 'The photo is over 8 MB. Use a smaller one.',
+  'Mudando, leva até um minuto…': 'Changing, up to a minute…', 'Escreva o que mudar.': 'Write what to change.', 'Preparando as imagens…': 'Preparing the images…', 'Escolha o dia e a hora.': 'Choose the day and time.', 'Este horário já passou.': 'That time has already passed.', 'Agendado.': 'Scheduled.',
+  'Publicar agora?': 'Publish now?', 'O post vai para o ar no {0} assim que você confirmar.': 'The post goes live on {0} as soon as you confirm.', 'Publicando, não feche…': 'Publishing, keep this open…', 'Post no ar.': 'Post is live.', 'Gerando…': 'Creating…',
+  'Legenda copiada.': 'Caption copied.', 'Não consegui copiar. Selecione o texto da legenda.': 'Could not copy. Select the caption text.', 'Link do post, se tiver': 'Post link, if you have it', 'Marcar': 'Mark', 'O link precisa começar com https://': 'The link must start with https://',
+  'Apagar este post?': 'Delete this post?', 'Não dá para desfazer.': 'This cannot be undone.', 'Apagar': 'Delete',
+  // calendário
+  'Carrossel, {0} slides': 'Carousel, {0} slides', '{0} a {1}': '{0} to {1}', 'Semana anterior': 'Previous week', 'Próxima semana': 'Next week', 'Planejar com o Claude': 'Plan with Claude', 'Criar post para {0}': 'Create post for {0}',
+  'Esta semana já passou. Avance para a próxima.': 'This week is over. Go to the next one.', 'Planejar a semana': 'Plan the week', 'Dias com post': 'Days with a post', 'Tem algum foco esta semana?': 'Any focus this week?', 'Opcional. Ex.: mostrar o que é GEO para donos de clínica': 'Optional. E.g. explain GEO to clinic owners',
+  'Idioma dos posts': 'Post language', 'Montar a semana': 'Build the week', 'Pensando, leva até um minuto…': 'Thinking, up to a minute…', 'Sugestão para a semana': 'Suggested week', 'imagem única': 'single image', 'carrossel': 'carousel', 'Guardar no calendário': 'Save to calendar', 'Descartar': 'Discard', 'Escolha pelo menos uma ideia.': 'Choose at least one idea.',
+  // postados e números
+  'Buscando na Meta…': 'Fetching from Meta…', 'Números atualizados.': 'Numbers updated.', 'Números de {0}, {1}.': 'Numbers from {0}, {1}.', 'O que já foi para o ar.': 'What is already live.', 'Atualizar': 'Refresh', 'Ver post': 'See post', 'Sem capa': 'No cover', 'Publicando agora': 'Publishing now', ', postado à mão': ', posted by hand',
+  'Visualizações': 'Views', 'Interações': 'Interactions', 'Nada postado ainda': 'Nothing published yet', 'Quando um post sair, ele aparece aqui com os números.': 'Once a post goes out, it shows here with its numbers.',
+  'Desempenho dos posts.': 'How the posts are doing.', 'Todas': 'All', '30 dias': '30 days', '90 dias': '90 days', 'Curtidas, comentários, salvos e compartilhamentos': 'Likes, comments, saves and shares', 'Posts no período': 'Posts in the period', 'Seguidores': 'Followers', '{0} no período': '{0} in the period', 'Posts mais vistos': 'Most viewed posts',
+  '{0}. {1} de alcance, {2} interações.': '{0}. {1} reach, {2} interactions.', 'Todos os números': 'All numbers', 'Data': 'Date', 'Alcance': 'Reach', 'Curtidas': 'Likes', 'Coment.': 'Comments', 'Salvos': 'Saves', 'Compart.': 'Shares', 'Ainda sem números': 'No numbers yet',
+  'Eles chegam uma vez por dia, ou agora se você tocar em Atualizar.': 'They arrive once a day, or now if you tap Refresh.', 'Os números vêm direto do Instagram e do Facebook.': 'The numbers come straight from Instagram and Facebook.',
+  // desk, briefs, pagamento
+  'Desk dos clientes': 'Client Desk', 'Criar link de pagamento': 'Create payment link', 'Pedidos que chegaram pelo miamiversum.com/brief.': 'Requests that came in through miamiversum.com/brief.', 'Copiar link do brief': 'Copy brief link', 'Contato': 'Contact', 'Responder no Desk': 'Reply in the Desk',
+  'Nenhum brief ainda': 'No briefs yet', 'Mande o link do brief para o cliente. A resposta aparece aqui e no Desk.': 'Send the brief link to the client. The answer shows here and in the Desk.', 'Link copiado.': 'Link copied.', 'O link é miamiversum.com/brief': 'The link is miamiversum.com/brief',
+  // conexões
+  'As chaves ficam guardadas no cofre do banco. Depois de salvas, ninguém consegue ler por aqui.': 'Keys are kept in the database vault. Once saved, nobody can read them here.', 'Conectado. Chave com final {0}': 'Connected. Key ending in {0}', 'Este mês: {0} em {1}.': 'This month: {0} across {1}.', '1 pedido': '1 request', '{0} pedidos': '{0} requests', 'Desconectar': 'Disconnect',
+  'Entre em {0} e coloque crédito em Billing.': 'Go to {0} and add credit under Billing.', 'Em API keys, crie uma chave chamada “Miami Versum back-office”.': 'Under API keys, create a key named “Miami Versum back-office”.', 'Cole a chave aqui.': 'Paste the key here.', 'Chave da Anthropic': 'Anthropic key', 'Conectar': 'Connect',
+  'Conectado. Página {0}': 'Connected. Page {0}', ' e Instagram @{0}': ' and Instagram @{0}', 'Esta Página não tem um Instagram profissional ligado a ela. Ligue no Meta Business Suite e conecte de novo.': 'This Page has no professional Instagram linked to it. Link one in Meta Business Suite and connect again.',
+  'Faltam permissões no token: {0}. Gere outro token com elas marcadas.': 'The token is missing permissions: {0}. Create another token with them checked.', 'A Meta não deixou conferir a validade deste token. Faça um post de teste para ter certeza.': 'Meta did not let us check when this token expires. Publish a test post to be sure.', 'Este token vence em {0}. Gere um que não vence para não parar.': 'This token expires on {0}. Create one that does not expire so posting never stops.',
+  'Deixe o @miamiversum como conta profissional e ligada à Página do Facebook da Miami Versum.': 'Make @miamiversum a professional account linked to the Miami Versum Facebook Page.', 'Em {0}, crie um app do tipo Empresa e publique o app.': 'At {0}, create a Business app and publish it.',
+  'No Gerenciador de Negócios, em Usuários do sistema, crie um usuário, dê acesso à Página, ao Instagram e ao app, e gere um token que não vence.': 'In Business Manager, under System users, create a user, give it access to the Page, Instagram and the app, and create a token that does not expire.', 'Cole o token aqui.': 'Paste the token here.', 'Token da Meta': 'Meta token',
+  'Equipe': 'Team', 'Hoje só você entra. Quem você colocar aqui cria, agenda e publica posts. Desk, briefs e conexões continuam só com você.': 'Only you can sign in today. Anyone you add here can create, schedule and publish posts. Desk, briefs and connections stay with you.',
+  'Quem está aqui cria, agenda e publica posts. Desk, briefs e conexões continuam só com você.': 'People here can create, schedule and publish posts. Desk, briefs and connections stay with you.', 'Tirar acesso': 'Remove access', 'Nome': 'Name', 'Dar acesso': 'Give access', 'Conferindo…': 'Checking…', 'Claude conectado.': 'Claude connected.', 'Redes conectadas.': 'Accounts connected.',
+  'Qual é a Página da Miami Versum?': 'Which one is the Miami Versum Page?', 'Sem Instagram ligado': 'No Instagram linked', 'Desconectar?': 'Disconnect?', 'Os posts agendados param de sair até você conectar de novo.': 'Scheduled posts stop going out until you connect again.', 'O Claude para de escrever até você conectar de novo.': 'Claude stops writing until you connect again.',
+  'Dar acesso a {0}?': 'Give access to {0}?', 'Essa pessoa vai poder entrar no back-office, criar e publicar posts.': 'This person will be able to sign in, create and publish posts.', 'Acesso liberado. A pessoa entra com o email dela.': 'Access given. They sign in with their own email.',
+  // mensagens que vêm do servidor
+  'O Instagram e o Facebook ainda não estão conectados.': 'Instagram and Facebook are not connected yet.', 'Falta conectar a chave da Anthropic em Conexões.': 'Connect the Anthropic key under Connections first.', 'O Claude não conseguiu escrever este post. Mude um pouco o pedido e tente de novo.': 'Claude could not write this post. Change the request a little and try again.',
+  'Erro inesperado ao publicar.': 'Unexpected error while publishing.', 'Erro ao preparar as imagens.': 'Error while preparing the images.', 'A publicação parou no meio. Confira na rede se o post saiu antes de tentar de novo.': 'Publishing stopped halfway. Check the network to see if the post went out before trying again.',
+  'Este token não enxerga nenhuma Página do Facebook. Na Meta, dê acesso à Página da Miami Versum para o usuário do sistema e gere o token de novo.': 'This token sees no Facebook Page. In Meta, give the system user access to the Miami Versum Page and create the token again.',
+  'A Anthropic não aceitou esta chave. Copie de novo em platform.claude.com, em API keys.': 'Anthropic did not accept this key. Copy it again at platform.claude.com, under API keys.', 'Este post é grande demais.': 'This post is too large.', 'Escolha pelo menos um dia.': 'Choose at least one day.', 'O Claude não conseguiu montar a semana. Tente de novo.': 'Claude could not plan the week. Try again.',
+  'Post não encontrado.': 'Post not found.', 'Este post não está pronto para publicar.': 'This post is not ready to publish.', 'Só o dono da conta pode mexer nas conexões.': 'Only the owner can change connections.', 'Entre de novo no back-office.': 'Sign in to the back-office again.', 'Algo deu errado no servidor. Tente de novo.': 'Something went wrong on the server. Try again.',
+  'A chave da Anthropic não foi aceita. Confira em Conexões.': 'The Anthropic key was not accepted. Check it under Connections.', 'O Claude está com muitos pedidos agora. Tente de novo em um minuto.': 'Claude is busy right now. Try again in a minute.', 'Acabou o crédito da conta da Anthropic. Coloque crédito em platform.claude.com e tente de novo.': 'The Anthropic account is out of credit. Add credit at platform.claude.com and try again.', 'O Claude não respondeu agora. Tente de novo.': 'Claude did not answer. Try again.',
+  'A Meta não respondeu a tempo.': 'Meta did not answer in time.', 'A conexão com a Meta venceu ou foi removida. Conecte de novo em Conexões.': 'The Meta connection expired or was removed. Connect again under Connections.', 'O Instagram demorou demais para processar as imagens. Nada foi publicado.': 'Instagram took too long to process the images. Nothing was published.', 'A Página conectada não tem um Instagram profissional ligado a ela.': 'The connected Page has no professional Instagram linked to it.',
+  'este post não pode mais ser editado': 'This post can no longer be edited.', 'novo post começa como rascunho': 'A new post starts as a draft.', 'mudança de status não permitida': 'That status change is not allowed.',
+};
+
+const KEY = 'mv-office-lang';
+const saved = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+export const lang = ['en', 'pt'].includes(saved()) ? saved() : /^pt/i.test(navigator.language) ? 'pt' : 'en';
+export const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
+document.documentElement.lang = locale;
+
+export const t = (text, ...values) => ((lang === 'en' && EN[text]) || text).replace(/\{(\d)\}/g, (_, i) => values[i]);
+export const setLang = (l) => { try { localStorage.setItem(KEY, l); } catch { /* sem armazenamento, fica no idioma do navegador */ } location.reload(); };
+export const langSwitch = () => `<div class="lang" role="group" aria-label="${t('Idioma')}">${[['en', 'EN', 'English'], ['pt', 'PT', 'Português']].map(([k, l, full]) => `<button type="button" data-setlang="${k}" aria-label="${full}" aria-pressed="${k === lang}">${l}</button>`).join('')}</div>`;

@@ -1,4 +1,5 @@
 // Miami Versum · back-office · desenha os slides na identidade da marca (1080×1350, o 4:5 do Instagram)
+import { t } from './i18n.js';
 export const W = 1080, H = 1350;
 const M = 84;
 const RED = '#ff3316';
@@ -21,7 +22,7 @@ export function loadImage(url) {
   if (!cache.has(url)) {
     cache.set(url, new Promise((ok, no) => {
       const i = new Image(); i.crossOrigin = 'anonymous';
-      i.onload = () => ok(i); i.onerror = () => { cache.delete(url); no(new Error('Não consegui abrir a foto do slide.')); };
+      i.onload = () => ok(i); i.onerror = () => { cache.delete(url); no(new Error(t('Não consegui abrir a foto do slide.'))); };
       i.src = url;
     }));
   }
@@ -110,4 +111,4 @@ export function drawSlide(canvas, slide, i, n, theme, img) {
     tracked(ctx, slide.kicker.toLocaleUpperCase(), M + 32, ky, 4);
   }
 }
-export const toJpeg = (canvas) => new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error('Não consegui gerar a imagem.'))), 'image/jpeg', 0.92));
+export const toJpeg = (canvas) => new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error(t('Não consegui gerar a imagem.')))), 'image/jpeg', 0.92));

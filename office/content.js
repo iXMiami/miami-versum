@@ -1,20 +1,21 @@
 // Miami Versum · back-office · conteúdo: hoje, criar, editar, calendário, postados e números
 import { app, go, reload } from './state.js';
 import { $, $$, esc, safeUrl, pad, dayKey, fromDay, addDays, monday, fmtTime, fmtDate, fmtWeekday, fmtFull, fmtNum, toast, busy, dialog, NET, STATUS, LANGS } from './util.js';
+import { t, lang as ui } from './i18n.js';
 import { drawSlide, loadFonts, loadImage, toJpeg, BRAND_PHOTOS } from './slides.js';
 
 const NETS = Object.keys(NET);
 const blank = () => ({ kicker: '', headline: '', body: '', alt: '', image: null });
 const written = (p) => p.slides.some((s) => s.headline);
 const when = (p) => (p.status === 'published' ? dayKey(p.published_at) : p.scheduled_at && p.status !== 'draft' ? dayKey(p.scheduled_at) : p.planned_on);
-const name = (p) => p.title || p.slides[0]?.headline || 'Post sem nome';
+const name = (p) => p.title || p.slides[0]?.headline || t('Post sem nome');
 const live = () => !!app.settings.meta;
 const ai = () => !!app.settings.anthropic;
-const chip = (p) => `<span class="chip ${p.status}">${p.status === 'draft' && !written(p) ? 'Ideia' : STATUS[p.status]}</span>`;
-const nets = (p) => p.networks.map((n) => NET[n]).join(' e ');
+const chip = (p) => `<span class="chip ${p.status}">${p.status === 'draft' && !written(p) ? t('Ideia') : STATUS[p.status]}</span>`;
+const nets = (p) => p.networks.map((n) => NET[n]).join(t(' e '));
 const href = (p) => (p.status === 'published' ? '#/publicados' : `#/post/${p.id}`);
 const imageUrl = (image) => (!image ? null : image.startsWith('/work/') ? image : app.be.fileUrl(image));
-const connectHint = (what) => (app.role === 'owner' ? `<a href="#/conexoes">Conectar ${what}</a>` : `Peça ao Marcos para conectar ${what}.`);
+const connectHint = (what) => (app.role === 'owner' ? `<a href="#/conexoes">${t('Conectar {0}', what)}</a>` : t('Peça ao Marcos para conectar {0}.', what));
 const langSelect = (id, v) => `<select id="${id}">${Object.entries(LANGS).map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
 
 // ------------------------------------------------------------------ hoje
@@ -28,16 +29,16 @@ export function today(el) {
   const count = (s) => inWeek.filter((p) => p.status === s).length;
   const row = (p, side) => `<a class="row" href="${href(p)}"><b>${esc(name(p))}</b><span>${side}</span>${chip(p)}</a>`;
   el.innerHTML = `
-    <header class="head"><div><h1>Hoje</h1><p>${esc(fmtFull(now))}</p></div><a class="btn" href="#/criar">Criar post</a></header>
-    ${failed.length ? `<section class="alert"><h2>${failed.length === 1 ? 'Um post não saiu' : `${failed.length} posts não saíram`}</h2>${failed.map((p) => row(p, 'Ver o motivo')).join('')}</section>` : ''}
-    ${!live() || !ai() ? `<section class="setup"><h2>Falta conectar</h2>
-      ${ai() ? '' : `<p><b>Claude.</b> Sem a chave da Anthropic, os textos são escritos à mão. ${connectHint('o Claude')}</p>`}
-      ${live() ? '' : `<p><b>Instagram e Facebook.</b> Até conectar, você baixa as imagens e posta pelo celular. ${connectHint('as redes')}</p>`}</section>` : ''}
-    <section><h2>Esta semana</h2>
+    <header class="head"><div><h1>${t('Hoje')}</h1><p>${esc(fmtFull(now))}</p></div><a class="btn" href="#/criar">${t('Criar post')}</a></header>
+    ${failed.length ? `<section class="alert"><h2>${failed.length === 1 ? t('Um post não saiu') : t('{0} posts não saíram', failed.length)}</h2>${failed.map((p) => row(p, t('Ver o motivo'))).join('')}</section>` : ''}
+    ${!live() || !ai() ? `<section class="setup"><h2>${t('Falta conectar')}</h2>
+      ${ai() ? '' : `<p><b>Claude.</b> ${t('Sem a chave da Anthropic, os textos são escritos à mão.')} ${connectHint(t('o Claude'))}</p>`}
+      ${live() ? '' : `<p><b>${t('Instagram e Facebook')}.</b> ${t('Até conectar, você baixa as imagens e posta pelo celular.')} ${connectHint(t('as redes'))}</p>`}</section>` : ''}
+    <section><h2>${t('Esta semana')}</h2>
       <div class="strip">${week.map((d) => `<a href="#/calendario" class="${d === key ? 'now' : ''}"><small>${fmtWeekday(fromDay(d))}</small><b>${fromDay(d).getDate()}</b><i>${inWeek.filter((p) => when(p) === d).map((p) => `<u class="${p.status}"></u>`).join('')}</i><span class="sr">${inWeek.filter((p) => when(p) === d).length} posts</span></a>`).join('')}</div>
-      <p class="sum"><b>${count('published')}</b> ${count('published') === 1 ? 'postado' : 'postados'}, <b>${count('scheduled')}</b> ${count('scheduled') === 1 ? 'agendado' : 'agendados'} e <b>${count('draft')}</b> em preparo.</p></section>
-    <section><h2>Próximos a sair</h2>${next.length ? next.slice(0, 6).map((p) => row(p, `${fmtWeekday(p.scheduled_at)}, ${fmtDate(p.scheduled_at)}, ${fmtTime(p.scheduled_at)}`)).join('') : '<p class="none">Nada agendado.</p>'}</section>
-    <section><h2>Em preparo</h2>${drafts.length ? drafts.slice(0, 8).map((p) => row(p, p.planned_on ? `Para ${fmtDate(fromDay(p.planned_on))}` : 'Sem data')).join('') : '<p class="none">Nenhum rascunho. <a href="#/calendario">Planeje a semana</a> ou crie um post.</p>'}</section>`;
+      <p class="sum"><b>${count('published')}</b> ${count('published') === 1 ? t('postado') : t('postados')}, <b>${count('scheduled')}</b> ${count('scheduled') === 1 ? t('agendado') : t('agendados')}${t(' e ')}<b>${count('draft')}</b> ${t('em preparo')}.</p></section>
+    <section><h2>${t('Próximos a sair')}</h2>${next.length ? next.slice(0, 6).map((p) => row(p, `${fmtWeekday(p.scheduled_at)}, ${fmtDate(p.scheduled_at)}, ${fmtTime(p.scheduled_at)}`)).join('') : `<p class="none">${t('Nada agendado.')}</p>`}</section>
+    <section><h2>${t('Em preparo')}</h2>${drafts.length ? drafts.slice(0, 8).map((p) => row(p, p.planned_on ? t('Para {0}', fmtDate(fromDay(p.planned_on))) : t('Sem data'))).join('') : `<p class="none">${t('Nenhum rascunho. {0} ou crie um post.', `<a href="#/calendario">${t('Planeje a semana')}</a>`)}</p>`}</section>`;
 }
 
 // ------------------------------------------------------------------ criar
@@ -45,16 +46,16 @@ function writeForm(el, { brief = '', lang = 'en', count = 6, title, lead, onWrit
   el.innerHTML = `
     <header class="head"><div><h1>${title}</h1><p>${lead}</p></div></header>
     <form class="write">
-      <label class="field">Sobre o que é o post?<textarea id="brief" rows="5" maxlength="4000" placeholder="Ex.: por que uma empresa perde cliente quando ninguém responde o site à noite">${esc(brief)}</textarea></label>
+      <label class="field">${t('Sobre o que é o post?')}<textarea id="brief" rows="5" maxlength="4000" placeholder="${t('Ex.: por que uma empresa perde cliente quando ninguém responde o site à noite')}">${esc(brief)}</textarea></label>
       <div class="cols">
-        <fieldset class="field"><legend>Formato</legend><div class="seg">
-          <label><input type="radio" name="fmt" value="many"${count > 1 ? ' checked' : ''}><span>Carrossel</span></label>
-          <label><input type="radio" name="fmt" value="one"${count > 1 ? '' : ' checked'}><span>Imagem única</span></label></div></fieldset>
+        <fieldset class="field"><legend>${t('Formato')}</legend><div class="seg">
+          <label><input type="radio" name="fmt" value="many"${count > 1 ? ' checked' : ''}><span>${t('Carrossel')}</span></label>
+          <label><input type="radio" name="fmt" value="one"${count > 1 ? '' : ' checked'}><span>${t('Imagem única')}</span></label></div></fieldset>
         <label class="field" id="nw">Slides<input id="n" type="number" min="2" max="10" value="${count > 1 ? count : 6}"></label>
-        <label class="field">Idioma do post${langSelect('lang', lang)}</label>
+        <label class="field">${t('Idioma do post')}${langSelect('lang', lang)}</label>
       </div>
-      ${ai() ? '' : `<p class="hint">O Claude ainda não está conectado. ${connectHint('o Claude')}</p>`}
-      <div class="acts">${ai() ? '<button class="btn" id="go">Escrever com o Claude</button>' : ''}<button type="button" class="btn ghost" id="blank">Começar em branco</button></div>
+      ${ai() ? '' : `<p class="hint">${t('O Claude ainda não está conectado.')} ${connectHint(t('o Claude'))}</p>`}
+      <div class="acts">${ai() ? `<button class="btn" id="go">${t('Escrever com o Claude')}</button>` : ''}<button type="button" class="btn ghost" id="blank">${t('Começar em branco')}</button></div>
     </form>`;
   const many = () => $('[name=fmt]:checked', el).value === 'many';
   const sync = () => { $('#nw', el).hidden = !many(); };
@@ -62,10 +63,10 @@ function writeForm(el, { brief = '', lang = 'en', count = 6, title, lead, onWrit
   const read = () => ({ brief: $('#brief', el).value.trim(), lang: $('#lang', el).value, count: many() ? Math.min(10, Math.max(2, +$('#n', el).value || 6)) : 1 });
   $('form', el).onsubmit = (e) => {
     e.preventDefault();
-    if (ai()) busy($('#go', el), 'Escrevendo, leva até um minuto…', async () => {
+    if (ai()) busy($('#go', el), t('Escrevendo, leva até um minuto…'), async () => {
       const v = read();
-      if (!v.brief) throw new Error('Escreva sobre o que é o post.');
-      const { draft } = await app.be.call('write', v);
+      if (!v.brief) throw new Error(t('Escreva sobre o que é o post.'));
+      const { draft } = await app.be.call('write', { ...v, ui });
       await onWrite(v, draft);
     });
   };
@@ -75,7 +76,7 @@ export function create(el, _, q) {
   const planned_on = /^\d{4}-\d\d-\d\d$/.test(q.get('dia') || '') ? q.get('dia') : null;
   const open = async (v, extra) => { const p = await app.be.createPost({ brief: v.brief, lang: v.lang, planned_on, ...extra }); go(`#/post/${p.id}`); };
   writeForm(el, {
-    title: 'Criar post', lead: planned_on ? `Para ${esc(fmtFull(fromDay(planned_on)))}.` : 'Diga o assunto. O Claude escreve os slides e a legenda, e você ajusta.',
+    title: t('Criar post'), lead: planned_on ? t('Para {0}.', esc(fmtFull(fromDay(planned_on)))) : t('Diga o assunto. O Claude escreve os slides e a legenda, e você ajusta.'),
     onWrite: (v, d) => open(v, { ...d, slides: d.slides.map((s) => ({ ...blank(), ...s })) }),
     onBlank: (v) => open(v, { slides: Array.from({ length: v.count }, blank), title: v.brief.slice(0, 60) }),
   });
@@ -84,7 +85,7 @@ export function create(el, _, q) {
 // ------------------------------------------------------------------ editor
 export async function editor(el, id) {
   let p = app.posts.find((x) => x.id === id);
-  if (!p) { el.innerHTML = '<div class="empty"><h2>Post não encontrado</h2><a class="btn" href="#/calendario">Ver calendário</a></div>'; return; }
+  if (!p) { el.innerHTML = `<div class="empty"><h2>${t('Post não encontrado')}</h2><a class="btn" href="#/calendario">${t('Ver calendário')}</a></div>`; return; }
   if (p.status === 'published' || p.status === 'publishing') { go('#/publicados'); return; }
   if (!p.slides.length) p.slides = [blank()];
   let blankOk = false;
@@ -98,15 +99,15 @@ export async function editor(el, id) {
     saving = saving.catch(() => {}).then(async () => {
       if (!dirty) return;
       dirty = false;
-      try { await app.be.updatePost(id, fields()); state('Salvo'); } catch (e) { dirty = true; state('Não salvou'); throw e; }
+      try { await app.be.updatePost(id, fields()); state(t('Salvo')); } catch (e) { dirty = true; state(t('Não salvou')); throw e; }
     });
     return saving;
   };
   const state = (s) => { const x = $('#saved', el); if (x) x.textContent = s; };
-  const touch = () => { dirty = true; state('Salvando…'); clearTimeout(timer); timer = setTimeout(() => flush().catch((e) => toast(e.message)), 900); };
+  const touch = () => { dirty = true; state(t('Salvando…')); clearTimeout(timer); timer = setTimeout(() => flush().catch((e) => toast(e.message)), 900); };
 
   let cur = 0, drawTurn = 0;
-  const imgOf = async (s) => { const u = await imageUrl(s.image); if (s.image && !u) throw new Error('Não consegui abrir a foto do slide.'); return u ? loadImage(u) : null; };
+  const imgOf = async (s) => { const u = await imageUrl(s.image); if (s.image && !u) throw new Error(t('Não consegui abrir a foto do slide.')); return u ? loadImage(u) : null; };
   async function draw(all) {
     const t = ++drawTurn;
     await loadFonts();
@@ -127,68 +128,68 @@ export async function editor(el, id) {
     return out;
   }
   const check = () => {
-    if (p.slides.some((s) => !s.headline.trim())) throw new Error('Tem slide sem título. Escreva ou apague o slide.');
-    if (!p.networks.length) throw new Error('Escolha pelo menos uma rede.');
-    if (`${p.caption}\n\n${p.hashtags.map((h) => `#${h}`).join(' ')}`.length > 2200) throw new Error('A legenda passou do limite do Instagram, que é 2.200 letras.');
+    if (p.slides.some((s) => !s.headline.trim())) throw new Error(t('Tem slide sem título. Escreva ou apague o slide.'));
+    if (!p.networks.length) throw new Error(t('Escolha pelo menos uma rede.'));
+    if (`${p.caption}\n\n${p.hashtags.map((h) => `#${h}`).join(' ')}`.length > 2200) throw new Error(t('A legenda passou do limite do Instagram, que é 2.200 letras.'));
   };
 
   function view() {
     if (wasIdea()) {
       writeForm(el, {
         brief: p.brief, lang: p.lang, count: p.slides.length, title: esc(name(p)),
-        lead: p.planned_on ? `Ideia para ${esc(fmtFull(fromDay(p.planned_on)))}.` : 'Ideia guardada.',
+        lead: p.planned_on ? t('Ideia para {0}.', esc(fmtFull(fromDay(p.planned_on)))) : t('Ideia guardada.'),
         onWrite: async (v, d) => { Object.assign(p, v, d, { slides: d.slides.map((s) => ({ ...blank(), ...s })) }); delete p.count; dirty = true; await flush(); view(); },
         onBlank: async (v) => { Object.assign(p, { brief: v.brief, lang: v.lang, slides: Array.from({ length: v.count }, blank) }); blankOk = true; dirty = true; await flush(); view(); },
       });
       return;
     }
     const locked = p.status === 'scheduled';
-    const errs = p.status === 'failed' ? [p.results.error, ...NETS.map((n) => p.results[n]?.error && `${NET[n]}: ${p.results[n].error}`)].filter(Boolean) : [];
+    const errs = p.status === 'failed' ? [p.results.error && t(p.results.error), ...NETS.map((n) => p.results[n]?.error && `${NET[n]}: ${t(p.results[n].error)}`)].filter(Boolean) : [];
     const done = NETS.filter((n) => p.results[n]?.id);
     el.innerHTML = `
-      <header class="head"><div><h1><input id="title" class="title" value="${esc(p.title)}" placeholder="Nome do post" aria-label="Nome do post" maxlength="120" ${locked ? 'disabled' : ''}></h1><p>${chip(p)} <span id="saved" role="status"></span></p></div></header>
-      ${errs.length ? `<section class="alert"><h2>Não saiu</h2>${errs.map((e) => `<p>${esc(e)}</p>`).join('')}${done.length ? `<p>Já está no ar no ${done.map((n) => NET[n]).join(' e ')}. Ao tentar de novo, só vai para a rede que faltou.</p>` : ''}</section>` : ''}
-      ${locked ? `<section class="setup"><h2>Agendado</h2><p>Sai ${esc(fmtFull(p.scheduled_at))}, às ${fmtTime(p.scheduled_at)}, no ${nets(p)}.</p><button class="btn ghost" id="unlock">Voltar para rascunho e editar</button></section>` : ''}
+      <header class="head"><div><h1><input id="title" class="title" value="${esc(p.title)}" placeholder="${t('Nome do post')}" aria-label="${t('Nome do post')}" maxlength="120" ${locked ? 'disabled' : ''}></h1><p>${chip(p)} <span id="saved" role="status"></span></p></div></header>
+      ${errs.length ? `<section class="alert"><h2>${t('Não saiu')}</h2>${errs.map((e) => `<p>${esc(e)}</p>`).join('')}${done.length ? `<p>${t('Já está no ar no {0}. Ao tentar de novo, só vai para a rede que faltou.', done.map((n) => NET[n]).join(t(' e ')))}</p>` : ''}</section>` : ''}
+      ${locked ? `<section class="setup"><h2>${t('Agendado')}</h2><p>${t('Sai {0}, às {1}, no {2}.', esc(fmtFull(p.scheduled_at)), fmtTime(p.scheduled_at), nets(p))}</p><button class="btn ghost" id="unlock">${t('Voltar para rascunho e editar')}</button></section>` : ''}
       <div class="edit">
         <section class="stage">
-          <div class="frame"><button id="prev" aria-label="Slide anterior">←</button><canvas id="big" width="1080" height="1350" role="img"></canvas><button id="next" aria-label="Próximo slide">→</button></div>
-          <div class="thumbs">${p.slides.map((s, i) => `<button data-i="${i}" aria-label="Slide ${i + 1}"><canvas width="1080" height="1350"></canvas></button>`).join('')}${!locked && p.slides.length < 10 ? '<button id="add" class="add" aria-label="Adicionar slide">+</button>' : ''}</div>
+          <div class="frame"><button id="prev" aria-label="${t('Slide anterior')}">←</button><canvas id="big" width="1080" height="1350" role="img"></canvas><button id="next" aria-label="${t('Próximo slide')}">→</button></div>
+          <div class="thumbs">${p.slides.map((s, i) => `<button data-i="${i}" aria-label="Slide ${i + 1}"><canvas width="1080" height="1350"></canvas></button>`).join('')}${!locked && p.slides.length < 10 ? `<button id="add" class="add" aria-label="${t('Adicionar slide')}">+</button>` : ''}</div>
         </section>
         <fieldset class="panel" ${locked ? 'disabled' : ''}>
           <section id="slide"></section>
-          <section><h2>Visual</h2>
-            <div class="seg">${[['white', 'Branco'], ['black', 'Preto'], ['red', 'Vermelho']].map(([k, l]) => `<label><input type="radio" name="theme" value="${k}"${p.theme === k ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div></section>
-          <section><h2>Legenda</h2>
-            <textarea id="caption" rows="7" aria-label="Legenda" maxlength="2200">${esc(p.caption)}</textarea>
+          <section><h2>${t('Visual')}</h2>
+            <div class="seg">${[['white', t('Branco')], ['black', t('Preto')], ['red', t('Vermelho')]].map(([k, l]) => `<label><input type="radio" name="theme" value="${k}"${p.theme === k ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div></section>
+          <section><h2>${t('Legenda')}</h2>
+            <textarea id="caption" rows="7" aria-label="${t('Legenda')}" maxlength="2200">${esc(p.caption)}</textarea>
             <label class="field">Hashtags<input id="tags" value="${esc(p.hashtags.map((h) => `#${h}`).join(' '))}"></label></section>
-          ${ai() ? `<section><h2>Pedir mudança ao Claude</h2><textarea id="ask" rows="2" aria-label="O que mudar" placeholder="Ex.: deixe o primeiro slide mais direto"></textarea><button type="button" class="btn ghost" id="refine">Mudar</button></section>` : ''}
+          ${ai() ? `<section><h2>${t('Pedir mudança ao Claude')}</h2><textarea id="ask" rows="2" aria-label="${t('O que mudar')}" placeholder="${t('Ex.: deixe o primeiro slide mais direto')}"></textarea><button type="button" class="btn ghost" id="refine">${t('Mudar')}</button></section>` : ''}
         </fieldset>
       </div>
-      <section class="ship"><h2>Publicar</h2>
+      <section class="ship"><h2>${t('Publicar')}</h2>
         <div class="checks">${NETS.map((n) => `<label><input type="checkbox" value="${n}"${p.networks.includes(n) ? ' checked' : ''} ${locked || done.includes(n) ? 'disabled' : ''}> ${NET[n]}</label>`).join('')}</div>
         ${live()
-    ? `${locked ? '' : `<div class="cols"><label class="field">Dia<input type="date" id="d" value="${p.planned_on >= dayKey(new Date()) ? p.planned_on : dayKey(addDays(new Date(), 1))}"></label><label class="field">Hora<input type="time" id="h" value="${p.scheduled_at ? `${pad(new Date(p.scheduled_at).getHours())}:${pad(new Date(p.scheduled_at).getMinutes())}` : '10:00'}"></label></div>`}
-           <div class="acts">${locked ? '' : '<button class="btn" id="sched">Agendar</button>'}<button class="btn ghost" id="now">Publicar agora</button></div>`
-    : `<label class="field narrow">Dia no calendário<input type="date" id="plan" value="${p.planned_on || ''}"></label><p class="hint">Baixe as imagens, poste pelo celular e marque aqui como postado. ${connectHint('as redes')}</p>`}
-        <div class="acts small"><button class="link" id="dl">Baixar imagens</button><button class="link" id="copy">Copiar legenda</button><button class="link" id="mark">Marcar como postado</button><button class="link danger" id="del">Apagar post</button></div>
+    ? `${locked ? '' : `<div class="cols"><label class="field">${t('Dia')}<input type="date" id="d" value="${p.planned_on >= dayKey(new Date()) ? p.planned_on : dayKey(addDays(new Date(), 1))}"></label><label class="field">${t('Hora')}<input type="time" id="h" value="${p.scheduled_at ? `${pad(new Date(p.scheduled_at).getHours())}:${pad(new Date(p.scheduled_at).getMinutes())}` : '10:00'}"></label></div>`}
+           <div class="acts">${locked ? '' : `<button class="btn" id="sched">${t('Agendar')}</button>`}<button class="btn ghost" id="now">${t('Publicar agora')}</button></div>`
+    : `<label class="field narrow">${t('Dia no calendário')}<input type="date" id="plan" value="${p.planned_on || ''}"></label><p class="hint">${t('Baixe as imagens, poste pelo celular e marque aqui como postado.')} ${connectHint(t('as redes'))}</p>`}
+        <div class="acts small"><button class="link" id="dl">${t('Baixar imagens')}</button><button class="link" id="copy">${t('Copiar legenda')}</button><button class="link" id="mark">${t('Marcar como postado')}</button><button class="link danger" id="del">${t('Apagar post')}</button></div>
       </section>`;
-    wire(locked); slideForm(); draw(true); state(locked ? '' : 'Salvo');
+    wire(locked); slideForm(); draw(true); state(locked ? '' : t('Salvo'));
   }
 
   function slideForm() {
     const s = p.slides[cur], n = p.slides.length;
     $$('.thumbs [data-i]', el).forEach((b, i) => b.setAttribute('aria-current', i === cur));
     $('#prev', el).disabled = cur === 0; $('#next', el).disabled = cur === n - 1;
-    $('#big', el).setAttribute('aria-label', `Slide ${cur + 1} de ${n}: ${s.headline}`);
+    $('#big', el).setAttribute('aria-label', `${t('Slide {0} de {1}', cur + 1, n)}: ${s.headline}`);
     const box = $('#slide', el);
-    box.innerHTML = `<h2>Slide ${cur + 1} de ${n}</h2>
-      <label class="field">Etiqueta<input data-f="kicker" maxlength="40" value="${esc(s.kicker)}"></label>
-      <label class="field">Título<textarea data-f="headline" rows="2" maxlength="140">${esc(s.headline)}</textarea></label>
-      <label class="field">Texto<textarea data-f="body" rows="3" maxlength="320">${esc(s.body)}</textarea></label>
-      <label class="field">Descrição para quem não enxerga<input data-f="alt" maxlength="400" value="${esc(s.alt)}"></label>
-      <div class="acts small"><button type="button" class="link" id="photo">${s.image ? 'Trocar foto' : 'Pôr foto de fundo'}</button>${s.image ? '<button type="button" class="link" id="nophoto">Tirar foto</button>' : ''}
-        ${cur > 0 ? '<button type="button" class="link" id="left">Mover para trás</button>' : ''}${cur < n - 1 ? '<button type="button" class="link" id="right">Mover para a frente</button>' : ''}
-        ${n > 1 ? '<button type="button" class="link danger" id="rm">Apagar slide</button>' : ''}</div>`;
+    box.innerHTML = `<h2>${t('Slide {0} de {1}', cur + 1, n)}</h2>
+      <label class="field">${t('Etiqueta')}<input data-f="kicker" maxlength="40" value="${esc(s.kicker)}"></label>
+      <label class="field">${t('Título')}<textarea data-f="headline" rows="2" maxlength="140">${esc(s.headline)}</textarea></label>
+      <label class="field">${t('Texto')}<textarea data-f="body" rows="3" maxlength="320">${esc(s.body)}</textarea></label>
+      <label class="field">${t('Descrição para quem não enxerga')}<input data-f="alt" maxlength="400" value="${esc(s.alt)}"></label>
+      <div class="acts small"><button type="button" class="link" id="photo">${s.image ? t('Trocar foto') : t('Pôr foto de fundo')}</button>${s.image ? `<button type="button" class="link" id="nophoto">${t('Tirar foto')}</button>` : ''}
+        ${cur > 0 ? `<button type="button" class="link" id="left">${t('Mover para trás')}</button>` : ''}${cur < n - 1 ? `<button type="button" class="link" id="right">${t('Mover para a frente')}</button>` : ''}
+        ${n > 1 ? `<button type="button" class="link danger" id="rm">${t('Apagar slide')}</button>` : ''}</div>`;
     $$('[data-f]', box).forEach((x) => { x.oninput = () => { s[x.dataset.f] = x.value; touch(); draw(); }; });
     const on = (q, fn) => { const b = $(q, box); if (b) b.onclick = fn; };
     const swap = (a, b) => { [p.slides[a], p.slides[b]] = [p.slides[b], p.slides[a]]; cur = b; touch(); view(); };
@@ -198,12 +199,12 @@ export async function editor(el, id) {
     on('#rm', () => { p.slides.splice(cur, 1); cur = Math.min(cur, p.slides.length - 1); touch(); view(); });
   }
   function pickPhoto(done) {
-    const d = dialog(`<h2>Foto de fundo</h2><div class="photos">${BRAND_PHOTOS.map((u) => `<button data-u="${u}" aria-label="Usar esta foto"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>
-      <label class="btn ghost file">Subir uma foto<input type="file" accept="image/jpeg,image/png,image/webp"></label><button class="link" data-close>Cancelar</button>`);
+    const d = dialog(`<h2>${t('Foto de fundo')}</h2><div class="photos">${BRAND_PHOTOS.map((u) => `<button data-u="${u}" aria-label="${t('Usar esta foto')}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>
+      <label class="btn ghost file">${t('Subir uma foto')}<input type="file" accept="image/jpeg,image/png,image/webp"></label><button class="link" data-close>${t('Cancelar')}</button>`);
     $$('[data-u]', d).forEach((b) => { b.onclick = () => { done(b.dataset.u); d.close(); }; });
     $('input', d).onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
-      if (f.size > 8 * 1024 * 1024) { toast('A foto passou de 8 MB. Use uma menor.'); return; }
+      if (f.size > 8 * 1024 * 1024) { toast(t('A foto passou de 8 MB. Use uma menor.')); return; }
       try { done(await app.be.upload(`${id}/fotos/${crypto.randomUUID()}.${f.type.split('/')[1]}`, f)); d.close(); } catch (x) { toast(x.message); }
     };
   }
@@ -220,10 +221,10 @@ export async function editor(el, id) {
     $$('[name=theme]', el).forEach((r) => { r.onchange = () => { p.theme = r.value; touch(); draw(true); }; });
     $$('.checks input', el).forEach((c) => { c.onchange = () => { p.networks = $$('.checks input:checked', el).map((x) => x.value); touch(); }; });
     const plan = $('#plan', el); if (plan) plan.onchange = () => { p.planned_on = plan.value || null; touch(); };
-    on('#refine', (e) => busy(e.currentTarget, 'Mudando, leva até um minuto…', async () => {
+    on('#refine', (e) => busy(e.currentTarget, t('Mudando, leva até um minuto…'), async () => {
       const instruction = $('#ask', el).value.trim();
-      if (!instruction) throw new Error('Escreva o que mudar.');
-      const { draft } = await app.be.call('refine', { instruction, lang: p.lang, post: { title: p.title, slides: p.slides.map(({ image, ...s }) => s), caption: p.caption, hashtags: p.hashtags } });
+      if (!instruction) throw new Error(t('Escreva o que mudar.'));
+      const { draft } = await app.be.call('refine', { instruction, lang: p.lang, ui, post: { title: p.title, slides: p.slides.map(({ image, ...s }) => s), caption: p.caption, hashtags: p.hashtags } });
       Object.assign(p, draft, { slides: draft.slides.map((s, i) => ({ ...s, image: p.slides[i]?.image || null })) });
       cur = Math.min(cur, p.slides.length - 1); touch(); if (el.isConnected) view();
     }));
@@ -236,39 +237,39 @@ export async function editor(el, id) {
       const media = await Promise.all(blobs.map(async (b, i) => ({ path: await app.be.upload(`${id}/${run}-${pad(i + 1)}.jpg`, b), alt: p.slides[i].alt || p.slides[i].headline })));
       p = await app.be.updatePost(id, { status: 'scheduled', scheduled_at: at.toISOString(), media, planned_on: dayKey(at) });
     };
-    on('#sched', (e) => busy(e.currentTarget, 'Preparando as imagens…', async () => {
+    on('#sched', (e) => busy(e.currentTarget, t('Preparando as imagens…'), async () => {
       const [h, m] = ($('#h', el).value || '').split(':').map(Number);
-      if (!$('#d', el).value || Number.isNaN(h)) throw new Error('Escolha o dia e a hora.');
+      if (!$('#d', el).value || Number.isNaN(h)) throw new Error(t('Escolha o dia e a hora.'));
       const at = fromDay($('#d', el).value); at.setHours(h, m);
-      if (at < Date.now()) throw new Error('Este horário já passou.');
-      await schedule(at); toast('Agendado.'); go('#/calendario');
+      if (at < Date.now()) throw new Error(t('Este horário já passou.'));
+      await schedule(at); toast(t('Agendado.')); go('#/calendario');
     }));
     on('#now', () => {
       try { check(); } catch (e) { toast(e.message); return; }
-      const d = dialog(`<h2>Publicar agora?</h2><p>O post vai para o ar no ${esc(nets(p))} assim que você confirmar.</p><div class="acts"><button class="btn" id="yes">Publicar</button><button class="btn ghost" data-close>Cancelar</button></div>`);
-      $('#yes', d).onclick = (e) => busy(e.currentTarget, 'Publicando, não feche…', async () => {
+      const d = dialog(`<h2>${t('Publicar agora?')}</h2><p>${t('O post vai para o ar no {0} assim que você confirmar.', esc(nets(p)))}</p><div class="acts"><button class="btn" id="yes">${t('Publicar')}</button><button class="btn ghost" data-close>${t('Cancelar')}</button></div>`);
+      $('#yes', d).onclick = (e) => busy(e.currentTarget, t('Publicando, não feche…'), async () => {
         try {
           if (locked) p = await app.be.updatePost(id, { status: 'scheduled', scheduled_at: new Date().toISOString() }); else await schedule(new Date());
           const r = await app.be.call('publish', { id });
           d.close();
-          if (r.ok) { toast('Post no ar.'); go('#/publicados'); return; }
+          if (r.ok) { toast(t('Post no ar.')); go('#/publicados'); return; }
         } catch (x) { d.close(); toast(x.message); }
         await reload(); const fresh = app.posts.find((x) => x.id === id);
         if (fresh && fresh.status !== 'published' && fresh.status !== 'publishing') { p = fresh; view(); } else go('#/publicados');
       });
     });
-    on('#dl', (e) => busy(e.currentTarget, 'Gerando…', async () => {
-      if (p.slides.some((s) => !s.headline.trim())) throw new Error('Tem slide sem título. Escreva ou apague o slide.');
+    on('#dl', (e) => busy(e.currentTarget, t('Gerando…'), async () => {
+      if (p.slides.some((s) => !s.headline.trim())) throw new Error(t('Tem slide sem título. Escreva ou apague o slide.'));
       const files = (await renderAll()).map((b, i) => new File([b], `miami-versum-${pad(i + 1)}.jpg`, { type: 'image/jpeg' }));
       if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files })) { try { await navigator.share({ files }); } catch (x) { if (x.name !== 'AbortError') throw x; } return; }
       for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4); await new Promise((r) => setTimeout(r, 250)); }
     }));
-    on('#copy', async () => { try { await navigator.clipboard.writeText([p.caption, p.hashtags.map((h) => `#${h}`).join(' ')].filter(Boolean).join('\n\n')); toast('Legenda copiada.'); } catch { toast('Não consegui copiar. Selecione o texto da legenda.'); } });
+    on('#copy', async () => { try { await navigator.clipboard.writeText([p.caption, p.hashtags.map((h) => `#${h}`).join(' ')].filter(Boolean).join('\n\n')); toast(t('Legenda copiada.')); } catch { toast(t('Não consegui copiar. Selecione o texto da legenda.')); } });
     on('#mark', () => {
-      const d = dialog(`<h2>Marcar como postado</h2><form><label class="field">Link do post, se tiver<input id="lk" type="url" placeholder="https://www.instagram.com/p/…"></label><div class="acts"><button class="btn">Marcar</button><button type="button" class="btn ghost" data-close>Cancelar</button></div></form>`);
+      const d = dialog(`<h2>${t('Marcar como postado')}</h2><form><label class="field">${t('Link do post, se tiver')}<input id="lk" type="url" placeholder="https://www.instagram.com/p/…"></label><div class="acts"><button class="btn">${t('Marcar')}</button><button type="button" class="btn ghost" data-close>${t('Cancelar')}</button></div></form>`);
       $('form', d).onsubmit = (e) => { e.preventDefault(); busy($('.btn', d), null, async () => {
         const link = $('#lk', d).value.trim();
-        if (link && !safeUrl(link)) throw new Error('O link precisa começar com https://');
+        if (link && !safeUrl(link)) throw new Error(t('O link precisa começar com https://'));
         await flush();
         // Guarda a capa para aparecer em Postados.
         if (p.slides.every((s) => s.headline.trim()) && p.status !== 'scheduled') { const [b] = await renderAll(); await app.be.updatePost(id, { media: [{ path: await app.be.upload(`${id}/${Date.now().toString(36)}-01.jpg`, b), alt: p.slides[0].alt }] }); }
@@ -276,7 +277,7 @@ export async function editor(el, id) {
       }); };
     });
     on('#del', () => {
-      const d = dialog(`<h2>Apagar este post?</h2><p>Não dá para desfazer.</p><div class="acts"><button class="btn" id="yes">Apagar</button><button class="btn ghost" data-close>Cancelar</button></div>`);
+      const d = dialog(`<h2>${t('Apagar este post?')}</h2><p>${t('Não dá para desfazer.')}</p><div class="acts"><button class="btn" id="yes">${t('Apagar')}</button><button class="btn ghost" data-close>${t('Cancelar')}</button></div>`);
       $('#yes', d).onclick = (e) => busy(e.currentTarget, null, async () => { clearTimeout(timer); dirty = false; await app.be.deletePost(id); d.close(); go('#/calendario'); });
     });
   }
@@ -289,31 +290,31 @@ export function calendar(el, _, q) {
   const start = /^\d{4}-\d\d-\d\d$/.test(q.get('semana') || '') ? monday(fromDay(q.get('semana'))) : monday(new Date());
   const days = [...Array(7)].map((_, i) => dayKey(addDays(start, i))), key = dayKey(new Date());
   const loose = app.posts.filter((p) => !when(p) && p.status !== 'published');
-  const card = (p) => `<a class="card ${p.status}" href="${href(p)}">${chip(p)}<b>${esc(name(p))}</b><small>${p.status === 'published' ? fmtTime(p.published_at) : p.status === 'scheduled' ? fmtTime(p.scheduled_at) : `${p.slides.length > 1 ? `Carrossel, ${p.slides.length} slides` : 'Imagem única'}`}</small></a>`;
+  const card = (p) => `<a class="card ${p.status}" href="${href(p)}">${chip(p)}<b>${esc(name(p))}</b><small>${p.status === 'published' ? fmtTime(p.published_at) : p.status === 'scheduled' ? fmtTime(p.scheduled_at) : `${p.slides.length > 1 ? t('Carrossel, {0} slides', p.slides.length) : t('Imagem única')}`}</small></a>`;
   el.innerHTML = `
-    <header class="head"><div><h1>Calendário</h1><p>${fmtDate(fromDay(days[0]))} a ${fmtDate(fromDay(days[6]))}</p></div>
-      <div class="acts"><a class="btn ghost sq" href="#/calendario?semana=${dayKey(addDays(start, -7))}" aria-label="Semana anterior">←</a><a class="btn ghost" href="#/calendario">Hoje</a><a class="btn ghost sq" href="#/calendario?semana=${dayKey(addDays(start, 7))}" aria-label="Próxima semana">→</a>${ai() ? '<button class="btn" id="plan">Planejar com o Claude</button>' : ''}</div></header>
+    <header class="head"><div><h1>${t('Calendário')}</h1><p>${t('{0} a {1}', fmtDate(fromDay(days[0])), fmtDate(fromDay(days[6])))}</p></div>
+      <div class="acts"><a class="btn ghost sq" href="#/calendario?semana=${dayKey(addDays(start, -7))}" aria-label="${t('Semana anterior')}">←</a><a class="btn ghost" href="#/calendario">${t('Hoje')}</a><a class="btn ghost sq" href="#/calendario?semana=${dayKey(addDays(start, 7))}" aria-label="${t('Próxima semana')}">→</a>${ai() ? `<button class="btn" id="plan">${t('Planejar com o Claude')}</button>` : ''}</div></header>
     <div class="week">${days.map((d) => `<section class="${d === key ? 'now' : ''}"><h2><small>${fmtWeekday(fromDay(d))}</small> ${fromDay(d).getDate()}</h2>
       ${app.posts.filter((p) => when(p) === d).sort((a, b) => String(a.scheduled_at || a.published_at || '').localeCompare(String(b.scheduled_at || b.published_at || ''))).map(card).join('')}
-      ${d >= key ? `<a class="plus" href="#/criar?dia=${d}" aria-label="Criar post para ${esc(fmtFull(fromDay(d)))}">+</a>` : ''}</section>`).join('')}</div>
-    ${loose.length ? `<section><h2>Sem data</h2>${loose.map((p) => `<a class="row" href="${href(p)}"><b>${esc(name(p))}</b>${chip(p)}</a>`).join('')}</section>` : ''}`;
+      ${d >= key ? `<a class="plus" href="#/criar?dia=${d}" aria-label="${t('Criar post para {0}', esc(fmtFull(fromDay(d))))}">+</a>` : ''}</section>`).join('')}</div>
+    ${loose.length ? `<section><h2>${t('Sem data')}</h2>${loose.map((p) => `<a class="row" href="${href(p)}"><b>${esc(name(p))}</b>${chip(p)}</a>`).join('')}</section>` : ''}`;
   if (!ai()) return;
   $('#plan', el).onclick = () => {
     const free = days.filter((d) => d >= key);
-    if (!free.length) { toast('Esta semana já passou. Avance para a próxima.'); return; }
-    const d = dialog(`<h2>Planejar a semana</h2><form>
-      <fieldset class="field"><legend>Dias com post</legend><div class="checks">${free.map((k) => `<label><input type="checkbox" value="${k}"${app.posts.some((p) => when(p) === k) ? '' : ' checked'}> ${fmtWeekday(fromDay(k))} ${fromDay(k).getDate()}</label>`).join('')}</div></fieldset>
-      <label class="field">Tem algum foco esta semana?<textarea id="fc" rows="3" placeholder="Opcional. Ex.: mostrar o que é GEO para donos de clínica"></textarea></label>
-      <label class="field">Idioma dos posts${langSelect('lg', 'en')}</label>
-      <div class="acts"><button class="btn">Montar a semana</button><button type="button" class="btn ghost" data-close>Cancelar</button></div></form>`);
-    $('form', d).onsubmit = (e) => { e.preventDefault(); busy($('form .btn', d), 'Pensando, leva até um minuto…', async () => {
+    if (!free.length) { toast(t('Esta semana já passou. Avance para a próxima.')); return; }
+    const d = dialog(`<h2>${t('Planejar a semana')}</h2><form>
+      <fieldset class="field"><legend>${t('Dias com post')}</legend><div class="checks">${free.map((k) => `<label><input type="checkbox" value="${k}"${app.posts.some((p) => when(p) === k) ? '' : ' checked'}> ${fmtWeekday(fromDay(k))} ${fromDay(k).getDate()}</label>`).join('')}</div></fieldset>
+      <label class="field">${t('Tem algum foco esta semana?')}<textarea id="fc" rows="3" placeholder="${t('Opcional. Ex.: mostrar o que é GEO para donos de clínica')}"></textarea></label>
+      <label class="field">${t('Idioma dos posts')}${langSelect('lg', 'en')}</label>
+      <div class="acts"><button class="btn">${t('Montar a semana')}</button><button type="button" class="btn ghost" data-close>${t('Cancelar')}</button></div></form>`);
+    $('form', d).onsubmit = (e) => { e.preventDefault(); busy($('form .btn', d), t('Pensando, leva até um minuto…'), async () => {
       const lang = $('#lg', d).value;
-      const { items } = await app.be.call('plan', { days: $$('.checks input:checked', d).map((x) => x.value), focus: $('#fc', d).value, lang });
-      d.innerHTML = `<h2>Sugestão para a semana</h2><form>${items.map((x, i) => `<label class="idea"><input type="checkbox" value="${i}" checked><span><small>${fmtWeekday(fromDay(x.day))} ${fromDay(x.day).getDate()}, ${x.format === 'single' ? 'imagem única' : 'carrossel'}</small><b>${esc(x.title)}</b>${esc(x.brief)}<em>${esc(x.why)}</em></span></label>`).join('')}
-        <div class="acts"><button class="btn">Guardar no calendário</button><button type="button" class="btn ghost" data-close>Descartar</button></div></form>`;
+      const { items } = await app.be.call('plan', { days: $$('.checks input:checked', d).map((x) => x.value), focus: $('#fc', d).value, lang, ui });
+      d.innerHTML = `<h2>${t('Sugestão para a semana')}</h2><form>${items.map((x, i) => `<label class="idea"><input type="checkbox" value="${i}" checked><span><small>${fmtWeekday(fromDay(x.day))} ${fromDay(x.day).getDate()}, ${x.format === 'single' ? t('imagem única') : t('carrossel')}</small><b>${esc(x.title)}</b>${esc(x.brief)}<em>${esc(x.why)}</em></span></label>`).join('')}
+        <div class="acts"><button class="btn">${t('Guardar no calendário')}</button><button type="button" class="btn ghost" data-close>${t('Descartar')}</button></div></form>`;
       $('form', d).onsubmit = (e2) => { e2.preventDefault(); busy($('form .btn', d), null, async () => {
         const keep = $$('input:checked', d).map((c) => items[+c.value]);
-        if (!keep.length) throw new Error('Escolha pelo menos uma ideia.');
+        if (!keep.length) throw new Error(t('Escolha pelo menos uma ideia.'));
         await app.be.createPosts(keep.map((x) => ({ title: x.title, brief: x.brief, lang, planned_on: x.day, slides: Array.from({ length: x.format === 'single' ? 1 : 6 }, blank) })));
         d.close(); go(`#/calendario?semana=${days[0]}`); if (location.hash.endsWith(days[0])) await reload();
       }); };
@@ -326,9 +327,9 @@ const interactions = (m) => { const v = [m.likes, m.comments, m.saves, m.shares]
 const add = (list, f) => { const v = list.map(f).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
 const syncButton = (el, again) => {
   const b = $('#sync', el); if (!b) return;
-  b.onclick = () => busy(b, 'Buscando na Meta…', async () => { await app.be.call('sync'); toast('Números atualizados.'); again(); });
+  b.onclick = () => busy(b, t('Buscando na Meta…'), async () => { await app.be.call('sync'); toast(t('Números atualizados.')); again(); });
 };
-const syncNote = () => (app.settings.last_sync ? `Números de ${fmtDate(app.settings.last_sync.at)}, ${fmtTime(app.settings.last_sync.at)}.` : '');
+const syncNote = () => (app.settings.last_sync ? t('Números de {0}, {1}.', fmtDate(app.settings.last_sync.at), fmtTime(app.settings.last_sync.at)) : '');
 
 export async function published(el) {
   const list = app.posts.filter((p) => p.status === 'published' || p.status === 'publishing').sort((a, b) => String(b.published_at || '9').localeCompare(String(a.published_at || '9')));
@@ -336,17 +337,17 @@ export async function published(el) {
   const cover = async (p) => safeUrl(p.results.instagram?.thumb) || (p.media[0] ? app.be.fileUrl(p.media[0].path) : null);
   const covers = await Promise.all(list.map(cover));
   el.innerHTML = `
-    <header class="head"><div><h1>Postados</h1><p>${syncNote() || 'O que já foi para o ar.'}</p></div>${live() ? '<button class="btn ghost" id="sync">Atualizar</button>' : ''}</header>
+    <header class="head"><div><h1>${t('Postados')}</h1><p>${syncNote() || t('O que já foi para o ar.')}</p></div>${live() ? `<button class="btn ghost" id="sync">${t('Atualizar')}</button>` : ''}</header>
     ${list.length ? `<div class="grid">${list.map((p, i) => {
     const m = metrics.filter((x) => x.post_id === p.id);
-    const links = [...NETS.map((n) => [NET[n], p.results[n]?.permalink]), ['Ver post', p.results.manual?.permalink]].filter(([, u]) => safeUrl(u));
-    return `<article>${covers[i] ? `<img src="${esc(covers[i])}" alt="${esc(p.media[0]?.alt || '')}" loading="lazy">` : '<div class="noimg">Sem capa</div>'}
-        <h2>${esc(name(p))}</h2><p>${p.status === 'publishing' ? 'Publicando agora' : `${fmtDate(p.published_at)}, ${fmtTime(p.published_at)}`}${p.results.manual ? ', postado à mão' : ''}</p>
-        ${m.length ? `<dl><div><dt>Visualizações</dt><dd>${fmtNum(add(m, (x) => x.views))}</dd></div><div><dt>Interações</dt><dd>${fmtNum(add(m, interactions))}</dd></div></dl>` : ''}
+    const links = [...NETS.map((n) => [NET[n], p.results[n]?.permalink]), [t('Ver post'), p.results.manual?.permalink]].filter(([, u]) => safeUrl(u));
+    return `<article>${covers[i] ? `<img src="${esc(covers[i])}" alt="${esc(p.media[0]?.alt || '')}" loading="lazy">` : `<div class="noimg">${t('Sem capa')}</div>`}
+        <h2>${esc(name(p))}</h2><p>${p.status === 'publishing' ? t('Publicando agora') : `${fmtDate(p.published_at)}, ${fmtTime(p.published_at)}`}${p.results.manual ? t(', postado à mão') : ''}</p>
+        ${m.length ? `<dl><div><dt>${t('Visualizações')}</dt><dd>${fmtNum(add(m, (x) => x.views))}</dd></div><div><dt>${t('Interações')}</dt><dd>${fmtNum(add(m, interactions))}</dd></div></dl>` : ''}
         ${links.length ? `<p class="links">${links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}</p>` : ''}</article>`;
-  }).join('')}</div>` : '<div class="empty"><h2>Nada postado ainda</h2><p>Quando um post sair, ele aparece aqui com os números.</p><a class="btn" href="#/criar">Criar post</a></div>'}`;
+  }).join('')}</div>` : `<div class="empty"><h2>${t('Nada postado ainda')}</h2><p>${t('Quando um post sair, ele aparece aqui com os números.')}</p><a class="btn" href="#/criar">${t('Criar post')}</a></div>`}`;
   // Capas do Instagram vêm da Meta e o endereço vence: sem ela, mostra o aviso.
-  $$('.grid img', el).forEach((i) => { i.onerror = () => { const x = document.createElement('div'); x.className = 'noimg'; x.textContent = 'Sem capa'; i.replaceWith(x); }; });
+  $$('.grid img', el).forEach((i) => { i.onerror = () => { const x = document.createElement('div'); x.className = 'noimg'; x.textContent = t('Sem capa'); i.replaceWith(x); }; });
   syncButton(el, () => go('#/publicados'));
 }
 
@@ -367,13 +368,13 @@ export async function numbers(el, _, q) {
   const max = Math.max(1, ...top.map((x) => x.v));
   const opt = (label, r, d, cur) => `<a href="#/numeros?rede=${r}&dias=${d}"${cur ? ' aria-current="true"' : ''}>${label}</a>`;
   el.innerHTML = `
-    <header class="head"><div><h1>Números</h1><p>${syncNote() || 'Desempenho dos posts.'}</p></div>${live() ? '<button class="btn ghost" id="sync">Atualizar</button>' : ''}</header>
-    <div class="filters"><div class="seg links">${opt('Todas', 'todas', range, net === 'todas')}${NETS.map((n) => opt(NET[n], n, range, net === n)).join('')}</div><div class="seg links">${opt('30 dias', net, 30, range === 30)}${opt('90 dias', net, 90, range === 90)}</div></div>
+    <header class="head"><div><h1>${t('Números')}</h1><p>${syncNote() || t('Desempenho dos posts.')}</p></div>${live() ? `<button class="btn ghost" id="sync">${t('Atualizar')}</button>` : ''}</header>
+    <div class="filters"><div class="seg links">${opt(t('Todas'), 'todas', range, net === 'todas')}${NETS.map((n) => opt(NET[n], n, range, net === n)).join('')}</div><div class="seg links">${opt(t('30 dias'), net, 30, range === 30)}${opt(t('90 dias'), net, 90, range === 90)}</div></div>
     ${all.length || total != null ? `
-    <div class="tiles">${tile('Visualizações', add(all, (m) => m.views))}${tile('Interações', add(all, interactions), 'Curtidas, comentários, salvos e compartilhamentos')}${tile('Posts no período', posts.length)}${tile('Seguidores', total, delta != null ? `${delta >= 0 ? '+' : '−'}${fmtNum(Math.abs(delta))} no período` : '')}</div>
-    ${top.length ? `<section><h2>Posts mais vistos</h2><div class="bars">${top.map((x) => `<div class="bar" tabindex="0"><span>${esc(name(x.p))}</span><div><i style="width:${Math.max(0.5, x.v / max * 100)}%"></i><b>${fmtNum(x.v)}</b></div><p class="tip">${fmtDate(x.p.published_at)}. ${fmtNum(add(x.m, (m) => m.reach))} de alcance, ${fmtNum(add(x.m, interactions))} interações.</p></div>`).join('')}</div></section>
-    <section><h2>Todos os números</h2><div class="scroll"><table><thead><tr><th>Post</th><th>Data</th><th>Views</th><th>Alcance</th><th>Curtidas</th><th>Coment.</th><th>Salvos</th><th>Compart.</th></tr></thead><tbody>
+    <div class="tiles">${tile(t('Visualizações'), add(all, (m) => m.views))}${tile(t('Interações'), add(all, interactions), t('Curtidas, comentários, salvos e compartilhamentos'))}${tile(t('Posts no período'), posts.length)}${tile(t('Seguidores'), total, delta != null ? t('{0} no período', `${delta >= 0 ? '+' : '−'}${fmtNum(Math.abs(delta))}`) : '')}</div>
+    ${top.length ? `<section><h2>${t('Posts mais vistos')}</h2><div class="bars">${top.map((x) => `<div class="bar" tabindex="0"><span>${esc(name(x.p))}</span><div><i style="width:${Math.max(0.5, x.v / max * 100)}%"></i><b>${fmtNum(x.v)}</b></div><p class="tip">${t('{0}. {1} de alcance, {2} interações.', fmtDate(x.p.published_at), fmtNum(add(x.m, (m) => m.reach)), fmtNum(add(x.m, interactions)))}</p></div>`).join('')}</div></section>
+    <section><h2>${t('Todos os números')}</h2><div class="scroll"><table><thead><tr><th>Post</th><th>${t('Data')}</th><th>Views</th><th>${t('Alcance')}</th><th>${t('Curtidas')}</th><th>${t('Coment.')}</th><th>${t('Salvos')}</th><th>${t('Compart.')}</th></tr></thead><tbody>
       ${posts.map((x) => `<tr><td>${esc(name(x.p))}</td><td>${fmtDate(x.p.published_at)}</td>${['views', 'reach', 'likes', 'comments', 'saves', 'shares'].map((k) => { const v = add(x.m, (m) => m[k]); return `<td>${v == null ? '·' : fmtNum(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></section>` : ''}`
-    : `<div class="empty"><h2>Ainda sem números</h2><p>${live() ? 'Eles chegam uma vez por dia, ou agora se você tocar em Atualizar.' : `Os números vêm direto do Instagram e do Facebook. ${connectHint('as redes')}`}</p></div>`}`;
+    : `<div class="empty"><h2>${t('Ainda sem números')}</h2><p>${live() ? t('Eles chegam uma vez por dia, ou agora se você tocar em Atualizar.') : `${t('Os números vêm direto do Instagram e do Facebook.')} ${connectHint(t('as redes'))}`}</p></div>`}`;
   syncButton(el, () => go(location.hash));
 }
