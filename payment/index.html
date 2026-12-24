@@ -136,6 +136,10 @@ let oid='';
 function render(){$$('[data-p]').forEach(e=>e.innerHTML=t(e.dataset.p));if(oid)$('#oid').textContent=t('order')+': '+oid;}
 document.addEventListener('click',e=>{if(e.target.closest('.langs [data-lang]'))setTimeout(render,0);});
 render();
+/* o site.js trata esta página como a da Lia e troca o título da aba; aqui ele volta a ser o do pagamento */
+let page='badge';
+const name=()=>{document.title=t(page).split('<br>')[0]+' · Miami Versum';};
+document.addEventListener('mv-lang',()=>setTimeout(name,0));name();
 
 const Q=new URLSearchParams(location.search),amt=$('#amount'),ref=$('#ref'),cn=$('#cname');
 let fixed=0; // valor que veio do banco, no link de proposta
@@ -154,7 +158,7 @@ if(!(parseFloat(Q.get('amount'))>=1)){
  /* no amount in the link: show the link generator */
  $('#box').classList.add('incomplete');$('.trust').style.display='none';$('.who').style.display='none';
  $('.pay-h1').dataset.p='gH1';$('.pay-grid .lead').dataset.p='gLead';$('.ptop span').dataset.p='gBox';
- const rt=()=>{document.title=t('gTitle')+' · Miami Versum';};render();rt();
+ const rt=()=>{page='gTitle';name();};render();rt();
  document.addEventListener('click',e=>{if(e.target.closest('.langs [data-lang]'))setTimeout(()=>{rt();$('#gl').value=L();},0);});
  $('#gl').value=L();
  const gv=()=>{const v=parseFloat(String($('#ga').value).replace(/[^0-9.]/g,''));return isFinite(v)&&v>=1?Math.round(v*100)/100:0};
