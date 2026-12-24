@@ -6,7 +6,7 @@ A governança carregada na sessão do operador prevalece sobre este arquivo em p
 
 ## Onde está cada coisa
 - `index.html` e `lia.html`: as páginas. Estilo em `assets/site.css`, textos EN/PT/ES e comportamento em `assets/site.js`, imagens em `work/v2/`. A Lia usa `lia.js` e `lia-chat.js`.
-- `lia.js`, `lia-chat.js`: assistente Lia.
+- `lia.js`, `lia-chat.js`: a Lia, Creative Intelligence Executive.
 - `work/`: imagens do portfólio (carregadas por `work/${nome}.jpg` no JS).
 - `privacy.html`, `terms.html`: páginas legais.
 - `docs/identidade-visual.md`: cores e fontes. Use sempre essas.

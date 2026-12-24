@@ -27,7 +27,7 @@ en: {
   ml_p: 'Language should never stand between your business and your next customer. Our intelligent websites help people communicate in the language they feel most comfortable speaking.',
   ml_pick: 'Try a language combination', ml_cust_l: 'Customer speaks', ml_own_l: 'You read',
   ml_label: 'Illustrative example',
-  ml_cust: 'Customer', ml_ai: 'AI assistant', ml_you: 'You',
+  ml_cust: 'Customer', ml_ai: 'Creative Intelligence', ml_you: 'You',
   ml_names: { en: 'English', pt: 'Portuguese', es: 'Spanish' },
 
   s1t: 'The face, voice and character your customers recognize before they read a word.',
@@ -51,7 +51,7 @@ en: {
   a1: 'Yes. Every website we design answers through its own intelligence, designed around your business, your services and your brand’s personality. It is part of the project from day one, not an add-on.',
   q2: 'Can my website speak multiple languages?',
   a2: 'Yes. Your website, through its own intelligence, can welcome customers in the languages you choose, such as English, Portuguese and Spanish. We define the languages together at the start of the project.',
-  q3: 'What happens when the assistant doesn’t know an answer?',
+  q3: 'What happens when the site’s intelligence doesn’t know an answer?',
   a3: 'It says so instead of guessing. We design it around your business so it stays within what your business has confirmed and points people to your team when a question needs a human answer.',
   q4: 'Can I keep my existing brand identity?',
   a4: 'Of course. We can bring your current identity into your new intelligent presence, or refine it if you feel it is time for a fresh look.',
@@ -112,7 +112,7 @@ pt: {
   ml_p: 'O idioma nunca deveria ficar entre a sua empresa e o seu próximo cliente. Nossos sites inteligentes ajudam as pessoas a se comunicar no idioma em que se sentem mais à vontade.',
   ml_pick: 'Teste uma combinação de idiomas', ml_cust_l: 'O cliente fala', ml_own_l: 'Você lê',
   ml_label: 'Exemplo ilustrativo',
-  ml_cust: 'Cliente', ml_ai: 'Assistente de IA', ml_you: 'Você',
+  ml_cust: 'Cliente', ml_ai: 'Creative Intelligence', ml_you: 'Você',
   ml_names: { en: 'inglês', pt: 'português', es: 'espanhol' },
 
   s1t: 'O rosto, a voz e o caráter que os seus clientes reconhecem antes de ler uma palavra.',
@@ -136,7 +136,7 @@ pt: {
   a1: 'Sim. Todo site que desenhamos responde com a própria inteligência, desenhada em torno da sua empresa, dos seus serviços e da personalidade da sua marca. Ele faz parte do projeto desde o primeiro dia, não é um extra.',
   q2: 'Meu site pode falar vários idiomas?',
   a2: 'Sim. O seu site, por meio da própria inteligência, pode receber clientes nos idiomas que você escolher, como inglês, português e espanhol. Definimos os idiomas juntos no início do projeto.',
-  q3: 'O que acontece quando o assistente não sabe uma resposta?',
+  q3: 'O que acontece quando a inteligência do site não sabe uma resposta?',
   a3: 'Ele diz que não sabe, em vez de inventar. Desenhamos a inteligência em torno do seu negócio para ela ficar dentro do que a sua empresa confirmou e indicar a sua equipe quando a pergunta precisa de uma resposta humana.',
   q4: 'Posso manter a identidade da minha marca?',
   a4: 'Claro. Podemos levar a sua identidade atual para a sua nova presença inteligente, ou refiná-la se você sentir que é hora de renovar.',
@@ -197,7 +197,7 @@ es: {
   ml_p: 'El idioma nunca debería interponerse entre tu negocio y tu próximo cliente. Nuestros sitios inteligentes ayudan a las personas a comunicarse en el idioma en el que se sienten más cómodas.',
   ml_pick: 'Prueba una combinación de idiomas', ml_cust_l: 'El cliente habla', ml_own_l: 'Tú lees',
   ml_label: 'Ejemplo ilustrativo',
-  ml_cust: 'Cliente', ml_ai: 'Asistente de IA', ml_you: 'Tú',
+  ml_cust: 'Cliente', ml_ai: 'Creative Intelligence', ml_you: 'Tú',
   ml_names: { en: 'inglés', pt: 'portugués', es: 'español' },
 
   s1t: 'El rostro, la voz y el carácter que tus clientes reconocen antes de leer una palabra.',
@@ -221,7 +221,7 @@ es: {
   a1: 'Sí. Cada sitio que diseñamos responde con su propia inteligencia, diseñada alrededor de tu negocio, tus servicios y la personalidad de tu marca. Forma parte del proyecto desde el primer día, no es un extra.',
   q2: '¿Mi sitio puede hablar varios idiomas?',
   a2: 'Sí. Tu sitio, a través de su propia inteligencia, puede recibir a tus clientes en los idiomas que elijas, como inglés, portugués y español. Definimos los idiomas juntos al inicio del proyecto.',
-  q3: '¿Qué pasa cuando el asistente no sabe una respuesta?',
+  q3: '¿Qué pasa cuando la inteligencia del sitio no sabe una respuesta?',
   a3: 'Lo dice en lugar de adivinar. Lo diseñamos alrededor de tu negocio para que se mantenga dentro de lo que tu empresa ha confirmado y remita a tu equipo cuando una pregunta necesita una respuesta humana.',
   q4: '¿Puedo mantener la identidad de mi marca?',
   a4: 'Por supuesto. Podemos llevar tu identidad actual a tu nueva presencia inteligente, o refinarla si sientes que es momento de renovarla.',
@@ -259,7 +259,7 @@ es: {
   f_sig2: 'Diseñado en Miami. Listo para el mundo.'
 }
 };
-/* demo texts for the multilingual flow (customer, assistant reply, owner summary), by language */
+/* demo texts for the multilingual flow (customer, Lia reply, owner summary), by language */
 window.MV4_ML = {
   c: {
     en: "Hi, I'd like an estimate for a kitchen renovation in Miami. Do you work on residential projects?",

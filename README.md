@@ -11,7 +11,7 @@ Estúdio criativo construído em Miami: marca, sites, redes sociais, conteúdo e
 |---|---|
 | `index.html` | Página principal (portfólio, serviços, contato) |
 | `privacy.html`, `terms.html` | Política de privacidade e termos (rascunho, revisar com advogado) |
-| `lia.js`, `lia-chat.js` | A Lia, assistente do site |
+| `lia.js`, `lia-chat.js` | A Lia, Creative Intelligence Executive da Miami Versum |
 | `work/` | Imagens do portfólio (Tamires, Societa, Dani, Solar, Tiago, Yoenso, Miami iX, Lia, fundador) |
 | `AGENTS.md` | Guia rápido para ferramentas de IA (Claude, Grok Build, Cursor) |
 | `docs/` | Identidade visual, decisões e notas |
