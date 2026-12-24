@@ -14,7 +14,7 @@ const lasting = (input, init = {}) => fetch(input, (leaving || document.visibili
 
 export function createBackend(url = URL_, key = KEY) {
   const sb = window.supabase.createClient(url, key, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' },
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
     global: { headers: { 'x-portal-brand': 'versum' }, fetch: lasting },
   });
   const get = async (q) => {
@@ -67,6 +67,10 @@ export function createBackend(url = URL_, key = KEY) {
     saveProposal: (id, patch) => get(sb.from('office_proposals').update(patch).eq('id', id).select().single()),
     radar: () => get(sb.from('office_radar').select('*').order('hits', { ascending: false }).order('last_at', { ascending: false }).order('id')),
     saveRadar: (id, patch) => get(sb.from('office_radar').update(patch).eq('id', id).select().single()),
+    audits: () => get(sb.from('office_audits').select('id,company,url,status,created_at').order('created_at', { ascending: false }).limit(200)),
+    audit: (id) => get(sb.from('office_audits').select('*').eq('id', id).maybeSingle()),
+    saveAudit: (id, patch) => get(sb.from('office_audits').update(patch).eq('id', id).select().single()),
+    deleteAudit: (id) => get(sb.from('office_audits').delete().eq('id', id)),
     unstick: (id) => get(sb.rpc('office_unstick', { p_id: id })),
     settings: () => get(sb.rpc('office_status')),
     vault: async () => (await get(sb.from('office_vault').select('data').maybeSingle()))?.data || {},

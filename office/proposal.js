@@ -39,7 +39,7 @@ export async function proposal(el, briefId) {
       ${p ? `<div class="write unfold">
         ${p.data.gaps && draft() ? `<div class="setup"><h2>${t('Confirme antes de enviar')}</h2><p>${t('Só você vê estes pontos.')}</p><ul>${p.data.gaps.split('\n').map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
         ${draft() ? '' : `<div class="setup"><h2>${t('Link do cliente')}</h2><input id="url" readonly aria-label="${t('Link do cliente')}" value="${esc(link(p))}">
-          <p>${[[t('Liberada em {0}', when(p.sent_at))], p.viewed_at ? [t('Visualizada em {0}', when(p.viewed_at))] : [t('Ainda não foi aberta pelo cliente')], p.paid_at ? [t('Marcada como paga em {0}', when(p.paid_at))] : []].flat().join('<br>')}</p>
+          <p>${[[t('Liberada em {0}', when(p.sent_at))], p.viewed_at ? [t('Visualizada em {0}', when(p.viewed_at))] : [t('Ainda não foi aberta pelo cliente')], p.paid_at ? [p.pay_receipt ? t('Paga pelo PayPal em {0}. Recibo {1}.', when(p.paid_at), esc(p.pay_receipt)) : t('Marcada como paga em {0}', when(p.paid_at))] : []].flat().join('<br>')}</p>
           <div class="acts"><button class="btn" id="copy">${t('Copiar link')}</button>${p.status === 'paid' ? `<button class="btn ghost" id="unpaid">${t('Desfazer paga')}</button>` : `<button class="btn ghost" id="paid">${t('Marcar como paga')}</button><button class="btn ghost" id="back">${t('Voltar para rascunho')}</button>`}</div></div>`}
         ${FIELDS.map(([k, l, h, rows]) => `<section><label class="field" for="p-${k}">${t(l)}</label>${h ? `<p class="hint" id="ph-${k}">${t(h)}</p>` : ''}
           ${rows ? `<textarea id="p-${k}" data-f="${k}" rows="${rows}" maxlength="5000" ${h ? `aria-describedby="ph-${k}"` : ''} ${off}>${esc(p.data[k])}</textarea>`

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Secure payment · Miami Versum</title>
+<meta name="description" content="Complete your Miami Versum payment securely with PayPal, Venmo or card.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Miami Versum">
+<meta property="og:title" content="Miami Versum · Secure payment">
+<meta property="og:description" content="Complete your payment securely with PayPal, Venmo or card.">
+<meta property="og:url" content="https://miamiversum.com/payment/">
+<meta property="og:image" content="https://miamiversum.com/payment/og-payment.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Miami Versum · Secure payment">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://miamiversum.com/payment/og-payment.jpg?v=2">
+<link rel="icon" href="/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" href="/favicon.png?v=4">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=12">
+<!-- Link de proposta: o código depois do # não vai para a medição de visitas -->
+<script>if(/^#[0-9a-f-]{36}$/i.test(location.hash))window['ga-disable-G-C54RN05C4J']=true;</script>
+<!-- GA4 · Miami Versum -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-C54RN05C4J"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-C54RN05C4J');</script>
+<style>
+.pay-h1{font-size:clamp(56px,9vw,180px);margin:32px 0}
+#contact .pay-grid{align-items:start}
+.trust{list-style:none;margin:0;padding:0;font-size:19px;font-weight:600;max-width:40ch}
+.trust li{border-top:1px solid #ffffff70;padding:16px 0 16px 34px;position:relative}
+.trust li:last-child{border-bottom:1px solid #ffffff70}
+.trust li:before{content:"✓";position:absolute;left:4px;top:16px}
+.pbox{background:#fff;color:#111;border-radius:clamp(16px,2vw,30px);padding:clamp(20px,2.4vw,34px);box-shadow:0 18px 54px #00000024}
+.pbox .ptop{display:flex;justify-content:space-between;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#7d7372;padding-bottom:16px;border-bottom:1px solid #e4e0df;margin-bottom:20px}
+.pbox .ptop b{color:#111}
+.pf{margin-bottom:16px}
+.pf label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#111}
+.pf input{width:100%;border:1px solid #c9c4c3;border-radius:12px;background:#fff;color:#111;font:inherit;font-size:16px;padding:13px 14px;outline:none;transition:border-color .2s}
+.pf input:focus{border-color:var(--o)}
+.pf input[readonly]{background:#f6f4f3;color:#444}
+.pf .amt input[readonly]{background:transparent;color:#111}
+.pay-grid .lead{margin:0 0 28px}
+.amt{display:flex;align-items:center;gap:6px;border:1px solid #c9c4c3;border-radius:12px;padding:0 14px;transition:border-color .2s}
+.amt:focus-within{border-color:var(--o)}
+.amt span,.amt em{font:800 28px/1 "Bricolage Grotesque",Arial,sans-serif;font-style:normal}
+.amt em{font-size:13px;font-family:inherit;font-weight:600;color:#7d7372}
+.pf .amt input{border:0;padding:14px 0;font:800 36px/1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.015em;min-width:0;flex:1}
+.sum{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #e4e0df;padding:18px 0;margin-top:6px;font-weight:600}
+.sum b{font:800 30px/1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.015em}
+#pp{min-height:48px}
+.pmsg{display:none;margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#ffe9e5;color:#a3170a;font-size:15px;font-weight:600}
+.pmsg.on{display:block}
+.pnote{font-size:13px;color:#7d7372;margin:16px 0 0}
+.pinc,.pdone{display:none}
+.pbox.incomplete .pbody,.pbox.paid .pbody{display:none}
+.pbox.incomplete .pinc,.pbox.paid .pdone{display:block}
+.pinc p,.pdone p{font-size:18px;font-weight:600;margin:0 0 20px}
+.pdone b{display:block;font:800 clamp(34px,4vw,54px)/1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.015em;margin:8px 0 14px}
+.pdone .oid{font-size:13px;color:#7d7372;margin-top:16px}
+.pbox .cta.dark{display:inline-flex}
+.pbox .cta.dark:hover{background:var(--o)}
+.pf select{width:100%;border:1px solid #c9c4c3;border-radius:12px;background:#fff;color:#111;font:inherit;font-size:16px;padding:13px 14px}
+.gck{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:600;margin:4px 0 18px}
+.pbox .gbtn{width:100%}
+.gout{display:none;margin-top:18px}.gout.on{display:block}
+.gout textarea{width:100%;border:1px solid #c9c4c3;border-radius:12px;font:14px/1.4 ui-monospace,Menlo,monospace;padding:12px;min-height:84px;resize:vertical;color:#111}
+.gacts{display:flex;gap:10px;margin-top:10px}.gacts .cta{flex:1;display:inline-flex}
+.pbox .gopen{display:inline-flex;border:1px solid #111;background:#fff;color:#111}
+.pbox .gopen:hover{background:var(--o);color:#fff;border-color:var(--o)}
+@media(max-width:640px){.pf .amt input{font-size:28px}.trust{font-size:17px}}
+</style>
+</head>
+<body class="lia-page pay-page">
+<header id="home"><nav><a class="logo" href="/"><small>Miami</small>versum</a>
+<div class="group links"><a href="/#work" data-i18n="n_work">Work</a><a href="/#studio" data-i18n="n_studio">Studio</a><a href="/about" data-i18n="n_about">About</a><a href="/#services" data-i18n="n_services">Services</a><a href="/lia" data-i18n="n_contact">Contact</a></div>
+<div class="nr"><div class="langs" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="pt" aria-pressed="false">PT</button><button type="button" data-lang="es" aria-pressed="false">ES</button></div>
+<a class="cta" href="/lia"><span class="lg" data-i18n="start">Start a project</span><span class="sm" data-i18n="n_contact">Contact</span> <b>↗</b></a></div></nav></header>
+<main>
+<section id="contact">
+<div class="group who"><div data-p="badge">Secure payment<br><small>PayPal · Venmo · Card</small></div></div>
+<h1 class="pay-h1" data-p="h1">Start your<br>project.</h1>
+<div class="cgrid pay-grid">
+<div>
+<p class="lead" data-p="lead">Complete your payment securely through PayPal. Pay with your PayPal balance, Venmo or any major credit or debit card.</p>
+<ul class="trust"><li data-p="t1">Processed by PayPal. We never see your card details.</li><li data-p="t2">Instant confirmation by email from PayPal.</li><li data-p="t3">Questions? Reply to your proposal email.</li></ul>
+</div>
+<div class="pbox" id="box">
+<div class="ptop"><span data-p="box">Secure payment</span><b>USD</b></div>
+<div class="pbody">
+<div class="pf"><label for="amount" data-p="amountL">Amount</label><div class="amt"><span>$</span><input id="amount" inputmode="decimal" placeholder="0.00" autocomplete="off"><em>USD</em></div></div>
+<div class="pf"><label for="ref" data-p="refL">Proposal / invoice reference</label><input id="ref" maxlength="120"></div>
+<div class="pf"><label for="cname" data-p="nameL">Company or full name</label><input id="cname" maxlength="80" autocomplete="name"></div>
+<div class="sum"><span data-p="total">Total due</span><b id="total">$0.00</b></div>
+<div id="pp"></div>
+<p class="pmsg" id="msg" role="alert"></p>
+<p class="pnote" data-p="note">Payments are processed securely by PayPal.</p>
+</div>
+<div class="pinc">
+<div class="pf"><label for="ga" data-p="gA">Amount (USD)</label><div class="amt"><span>$</span><input id="ga" inputmode="decimal" placeholder="0.00" autocomplete="off"><em>USD</em></div></div>
+<div class="pf"><label for="gr" data-p="gR">Reference (proposal / invoice)</label><input id="gr" maxlength="120" placeholder="MV-2026-001"></div>
+<div class="pf"><label for="gn" data-p="gN">Client (company or name)</label><input id="gn" maxlength="80"></div>
+<div class="pf"><label for="gl" data-p="gL">Client page language</label><select id="gl"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option></select></div>
+<label class="gck"><input type="checkbox" id="gk" checked> <span data-p="gK">Lock amount and reference</span></label>
+<button type="button" class="cta dark gbtn" id="gg" data-p="gBtn">Create link →</button>
+<p class="pmsg" id="gm" role="alert" data-p="gErr">Enter an amount of at least $1.</p>
+<div class="gout" id="go"><textarea id="gu" readonly></textarea>
+<div class="gacts"><button type="button" class="cta dark" id="gc" data-p="gCopy">Copy link</button><a class="cta gopen" id="gp" target="_blank" rel="noopener" data-p="gOpen">Open ↗</a></div></div>
+</div>
+<div class="pdone"><span class="mono" data-p="paidK">Status: paid</span><b data-p="okT">Payment received.</b><p data-p="okP">Thank you. PayPal sent the receipt to your email. Our team will contact you to start your project.</p><p class="oid" id="oid"></p></div>
+</div>
+</div>
+</section>
+</main>
+<footer>
+<a href="/" class="logo"><small>Miami</small>versum</a>
+<div class="fcol"><small data-i18n="f_contact">Contact</small><a href="mailto:marcos@miamiversum.com">marcos@miamiversum.com</a><a href="/about" data-i18n="n_about">About</a></div>
+<div class="fcol"><small data-i18n="f_follow">Follow</small><a href="https://instagram.com/miamiversum" target="_blank" rel="noopener">Instagram ↗</a></div>
+<div class="legal"><span>© 2026 Miami Versum · Miami, FL</span><span><a href="/privacy" data-i18n="privacy">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms" data-i18n="terms">Terms &amp; Conditions</a></span><a href="#home" data-i18n="top">Back to top ↑</a></div>
+</footer>
+<script src="/assets/site.js?v=9"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const T={
+en:{errGone:"This link is no longer available. Reply to your proposal email and we'll send you the current one.",errPending:"Your payment is being reviewed by PayPal. You don't need to pay again. We'll write to you as soon as it clears.",errDeclined:'This method was declined. Please choose another one.',badge:'Secure payment<br><small>PayPal · Venmo · Card</small>',h1:'Start your<br>project.',lead:'Complete your payment securely through PayPal. Pay with your PayPal balance, Venmo or any major credit or debit card.',t1:'Processed by PayPal. We never see your card details.',t2:'Instant confirmation by email from PayPal.',t3:'Questions? Reply to your proposal email.',box:'Secure payment',amountL:'Amount',refL:'Proposal / invoice reference',nameL:'Company or full name',total:'Total due',note:'Payments are processed securely by PayPal.',inc:"This payment link is incomplete. Please contact us and we'll send you a new one.",incB:'Contact us',paidK:'Status: paid',okT:'Payment received.',okP:'Thank you. PayPal sent the receipt to your email. Our team will contact you to start your project.',errAmt:'Please enter a valid amount.',errPay:'The payment could not be completed. Please try again or use another method.',order:'Order',gH1:"Create a<br>payment link.",gLead:"Enter the amount, create the link and send it to your client. It opens this page with the amount filled in, ready to pay with PayPal, Venmo or card.",gBox:"New link",gA:"Amount (USD)",gR:"Reference (proposal / invoice)",gN:"Client (company or name)",gL:"Client page language",gK:"Lock amount and reference",gBtn:"Create link →",gErr:"Enter an amount of at least $1.",gCopy:"Copy link",gCopied:"Copied ✓",gOpen:"Open ↗",gTitle:"Create payment link"},
+pt:{errGone:'Este link não está mais disponível. Responda o email da sua proposta e enviamos o atual.',errPending:'O PayPal está analisando o seu pagamento. Não precisa pagar de novo. Escrevemos assim que ele for confirmado.',errDeclined:'Este meio de pagamento foi recusado. Escolha outro.',badge:'Pagamento seguro<br><small>PayPal · Venmo · Cartão</small>',h1:'Comece o seu<br>projeto.',lead:'Conclua o pagamento com segurança pelo PayPal. Pague com saldo PayPal, Venmo ou qualquer cartão de crédito ou débito.',t1:'Processado pelo PayPal. Nunca vemos os dados do seu cartão.',t2:'Confirmação imediata por email do PayPal.',t3:'Dúvidas? Responda o email da sua proposta.',box:'Pagamento seguro',amountL:'Valor',refL:'Referência da proposta / fatura',nameL:'Empresa ou nome completo',total:'Total a pagar',note:'Pagamentos processados com segurança pelo PayPal.',inc:'Este link de pagamento está incompleto. Fale com a gente e enviamos um novo.',incB:'Fale com a gente',paidK:'Status: pago',okT:'Pagamento recebido.',okP:'Obrigado. O PayPal enviou o recibo para o seu email. Nossa equipe vai entrar em contato para começar o seu projeto.',errAmt:'Digite um valor válido.',errPay:'Não foi possível concluir o pagamento. Tente de novo ou use outro método.',order:'Pedido',gH1:"Criar link<br>de pagamento.",gLead:"Digite o valor, gere o link e envie para o cliente. Ele abre esta página com o valor preenchido e paga pelo PayPal, Venmo ou cartão.",gBox:"Novo link",gA:"Valor (USD)",gR:"Referência (proposta / fatura)",gN:"Cliente (empresa ou nome)",gL:"Idioma da página do cliente",gK:"Travar valor e referência",gBtn:"Gerar link →",gErr:"Digite um valor de pelo menos $1.",gCopy:"Copiar link",gCopied:"Copiado ✓",gOpen:"Abrir ↗",gTitle:"Gerar link de pagamento"},
+es:{errGone:'Este enlace ya no está disponible. Responde el email de tu propuesta y te enviamos el actual.',errPending:'PayPal está revisando tu pago. No necesitas pagar de nuevo. Te escribimos en cuanto se confirme.',errDeclined:'Este medio de pago fue rechazado. Elige otro.',badge:'Pago seguro<br><small>PayPal · Venmo · Tarjeta</small>',h1:'Empieza tu<br>proyecto.',lead:'Completa tu pago de forma segura con PayPal. Paga con saldo PayPal, Venmo o cualquier tarjeta de crédito o débito.',t1:'Procesado por PayPal. Nunca vemos los datos de tu tarjeta.',t2:'Confirmación inmediata por email de PayPal.',t3:'¿Dudas? Responde el email de tu propuesta.',box:'Pago seguro',amountL:'Monto',refL:'Referencia de la propuesta / factura',nameL:'Empresa o nombre completo',total:'Total a pagar',note:'Pagos procesados de forma segura por PayPal.',inc:'Este enlace de pago está incompleto. Contáctanos y te enviamos uno nuevo.',incB:'Contáctanos',paidK:'Estado: pagado',okT:'Pago recibido.',okP:'Gracias. PayPal envió el recibo a tu email. Nuestro equipo te contactará para empezar tu proyecto.',errAmt:'Ingresa un monto válido.',errPay:'No se pudo completar el pago. Inténtalo de nuevo o usa otro método.',order:'Orden',gH1:"Crear enlace<br>de pago.",gLead:"Ingresa el monto, crea el enlace y envíalo a tu cliente. Abre esta página con el monto ya completo, listo para pagar con PayPal, Venmo o tarjeta.",gBox:"Nuevo enlace",gA:"Monto (USD)",gR:"Referencia (propuesta / factura)",gN:"Cliente (empresa o nombre)",gL:"Idioma de la página del cliente",gK:"Bloquear monto y referencia",gBtn:"Crear enlace →",gErr:"Ingresa un monto de al menos $1.",gCopy:"Copiar enlace",gCopied:"Copiado ✓",gOpen:"Abrir ↗",gTitle:"Crear enlace de pago"}};
+const L=()=>T[document.documentElement.lang]?document.documentElement.lang:'en';
+const t=k=>T[L()][k];
+let oid='';
+function render(){$$('[data-p]').forEach(e=>e.innerHTML=t(e.dataset.p));if(oid)$('#oid').textContent=t('order')+': '+oid;}
+document.addEventListener('click',e=>{if(e.target.closest('.langs [data-lang]'))setTimeout(render,0);});
+render();
+
+const Q=new URLSearchParams(location.search),amt=$('#amount'),ref=$('#ref'),cn=$('#cname');
+let fixed=0; // valor que veio do banco, no link de proposta
+const val=()=>{if(fixed)return fixed;const v=parseFloat(String(amt.value).replace(/[^0-9.]/g,''));return isFinite(v)&&v>=1?Math.round(v*100)/100:0};
+const upd=()=>{$('#total').textContent='$'+val().toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
+if(Q.get('amount'))amt.value=(+Q.get('amount')||0).toFixed(2);
+if(Q.get('ref'))ref.value=Q.get('ref');if(Q.get('name'))cn.value=Q.get('name');
+if(Q.get('lock')==='1'){amt.readOnly=true;ref.readOnly=true;}
+amt.addEventListener('input',upd);amt.addEventListener('blur',()=>{if(val())amt.value=val().toFixed(2);upd()});upd();
+const err=k=>{const m=$('#msg');m.textContent=t(k);m.classList.add('on');};
+const clr=()=>$('#msg').classList.remove('on');
+
+const token=(location.hash.match(/^#([0-9a-f-]{36})$/i)||[])[1];
+if(token){proposal();return;}
+if(!(parseFloat(Q.get('amount'))>=1)){
+ /* no amount in the link: show the link generator (same flow as Miami iX /payment/new) */
+ $('#box').classList.add('incomplete');$('.trust').style.display='none';$('.who').style.display='none';
+ $('.pay-h1').dataset.p='gH1';$('.pay-grid .lead').dataset.p='gLead';$('.ptop span').dataset.p='gBox';
+ const rt=()=>{document.title=t('gTitle')+' · Miami Versum';};render();rt();
+ document.addEventListener('click',e=>{if(e.target.closest('.langs [data-lang]'))setTimeout(()=>{rt();$('#gl').value=L();},0);});
+ $('#gl').value=L();
+ const gv=()=>{const v=parseFloat(String($('#ga').value).replace(/[^0-9.]/g,''));return isFinite(v)&&v>=1?Math.round(v*100)/100:0};
+ $('#gg').onclick=()=>{const v=gv();$('#gm').classList.toggle('on',!v);if(!v){$('#ga').focus();return;}
+  $('#ga').value=v.toFixed(2);
+  const q=new URLSearchParams({amount:v.toFixed(2)});
+  if($('#gr').value.trim())q.set('ref',$('#gr').value.trim());
+  if($('#gn').value.trim())q.set('name',$('#gn').value.trim());
+  if($('#gl').value!=='en')q.set('lang',$('#gl').value);
+  if($('#gk').checked)q.set('lock','1');
+  const u=location.origin+'/payment/?'+q.toString();
+  $('#gu').value=u;$('#gp').href=u;$('#go').classList.add('on');};
+ $('#gc').onclick=()=>{const u=$('#gu');(navigator.clipboard?navigator.clipboard.writeText(u.value):Promise.reject()).catch(()=>{u.select();document.execCommand('copy');}).finally(()=>{$('#gc').textContent=t('gCopied');setTimeout(()=>$('#gc').textContent=t('gCopy'),1500);});};
+ return;}
+checkout('BAAYmK5bp6BtAyhrNAaVmcbj7G8zuq7SOyjvFJseGx91XIzim-12yph8N-8jUGQs_QTo0K-2lq6DCA_OCY',
+ (d,a)=>{const r=(ref.value||'').trim();
+  return a.order.create({purchase_units:[{amount:{currency_code:'USD',value:val().toFixed(2)},description:('Miami Versum — Creative project'+(r?' · '+r:'')).slice(0,127),custom_id:r.slice(0,127),soft_descriptor:'MIAMI VERSUM'}],application_context:{brand_name:'Miami Versum',shipping_preference:'NO_SHIPPING',user_action:'PAY_NOW'}});},
+ (d,a)=>a.order.capture().then(o=>{paid((o&&o.id)||d.orderID);
+  try{gtag('event','purchase',{transaction_id:oid,value:val(),currency:'USD'});}catch(_){}}));
+
+function paid(id){oid=id||'';$('#box').classList.add('paid');render();}
+function checkout(client,create,approve){
+ const s=document.createElement('script');
+ s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(client)+'&currency=USD&intent=capture&components=buttons&enable-funding=venmo';
+ s.onload=()=>{paypal.Buttons({style:{layout:'vertical',color:'black',shape:'pill',label:'pay'},
+  onClick:(d,a)=>{clr();if(!val()){err('errAmt');return a.reject();}return a.resolve();},
+  createOrder:create,onApprove:approve,
+  onError:()=>{if(!$('#box').classList.contains('paid')&&!$('#msg').classList.contains('on'))err('errPay');}}).render('#pp');};
+ s.onerror=()=>err('errPay');
+ document.head.appendChild(s);
+}
+/* Link de proposta (/payment/#codigo): valor, referência e cliente vêm do banco, e o endereço não os muda.
+   Com o PayPal conectado no back-office, o servidor cria e cobra o pedido e marca a proposta como paga. */
+async function proposal(){
+ const B='https://yalsbvpprodoyitkikff.supabase.co',K='sb_publishable_xZ3m9c07A7NToo4AhmY0Vg_wIuCxlm3';
+ const post=(path,body)=>fetch(B+path,{method:'POST',headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify(body)});
+ [amt,ref,cn].forEach(x=>{x.readOnly=true;});
+ let p;
+ try{const r=await post('/rest/v1/rpc/office_payment_open',{p_token:token});if(!r.ok)throw 0;p=await r.json();}catch(_){err('errPay');return;}
+ if(!p){err('errGone');return;}
+ fixed=Number(p.amount);amt.value=fixed.toFixed(2);ref.value=p.ref||'';cn.value=p.client||'';upd();
+ if(p.paid){paid();return;}
+ const send=async(action,order)=>{
+  const r=await post('/functions/v1/office',{action,token,order}),j=await r.json().catch(()=>({}));
+  if(r.ok)return j;
+  err({gone:'errGone',changed:'errGone',declined:'errDeclined'}[j.error]||'errPay');
+  throw new Error(j.error||'pay');
+ };
+ const done=(j,id)=>{if(j.state==='paid')paid(id);else if(j.state==='pending')err('errPending');else err('errPay');};
+ if(p.client_id)checkout(p.client_id,
+  async()=>{const j=await send('pay_create');if(j.order)return j.order;done(j);throw new Error(j.state);},
+  async(d,a)=>{let j;try{j=await send('pay_capture',d.orderID);}catch(e){if(e.message==='declined')return a.restart();return;}done(j,d.orderID);});
+ else checkout('BAAYmK5bp6BtAyhrNAaVmcbj7G8zuq7SOyjvFJseGx91XIzim-12yph8N-8jUGQs_QTo0K-2lq6DCA_OCY',
+  (d,a)=>a.order.create({purchase_units:[{amount:{currency_code:'USD',value:fixed.toFixed(2)},description:('Miami Versum — Creative project'+(p.ref?' · '+p.ref:'')).slice(0,127),custom_id:String(p.ref||'').slice(0,127),soft_descriptor:'MIAMI VERSUM'}],application_context:{brand_name:'Miami Versum',shipping_preference:'NO_SHIPPING',user_action:'PAY_NOW'}}),
+  (d,a)=>a.order.capture().then(o=>paid((o&&o.id)||d.orderID)));
+}
+})();
+</script>
+</body>
+</html>

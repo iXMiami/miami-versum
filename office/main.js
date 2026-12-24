@@ -7,6 +7,7 @@ import { today, create, editor, calendar, published, numbers } from './content.j
 import { unfold } from './unfold.js';
 import { proposal } from './proposal.js';
 import { radar } from './radar.js';
+import { audit } from './audit.js';
 import { desk, payment, briefs, connections, vault } from './sections.js';
 
 const be = window.OFFICE_BACKEND || createBackend();
@@ -24,6 +25,7 @@ const ICON = {
   plug: '<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3"/>',
   vault: '<path d="M6 3h12v18l-6-4-6 4z"/>',
   radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>',
+  audit: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.7-4.7M9 11h4M11 9v4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${ICON[n]}</svg>`;
@@ -36,6 +38,7 @@ const ROUTES = {
   publicados: { label: t('Postados'), icon: 'posted', view: published, group: t('Conteúdo') },
   numeros: { label: t('Números'), icon: 'chart', view: numbers, group: t('Conteúdo') },
   desk: { label: 'Desk', icon: 'desk', view: desk, group: t('Clientes'), owner: true, full: true },
+  auditoria: { label: t('Auditoria'), icon: 'audit', view: audit, group: t('Clientes'), owner: true },
   briefs: { label: 'Briefs', icon: 'brief', view: briefs, group: t('Clientes'), owner: true },
   pagamento: { label: t('Pagamento'), icon: 'pay', view: payment, group: t('Clientes'), owner: true, full: true },
   marca: { label: 'Brand Vault', icon: 'vault', view: vault, group: t('Ajustes'), owner: true },

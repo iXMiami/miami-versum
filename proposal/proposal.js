@@ -48,7 +48,8 @@ function show(p) {
   document.title = `${w.doc} · ${p.client} · Miami Versum`;
   document.getElementById('client').textContent = w.for.replace('{0}', p.client);
   const price = p.amount ? new Intl.NumberFormat(p.lang === 'en' ? 'en-US' : p.lang === 'pt' ? 'pt-BR' : 'es-US', { style: 'currency', currency: 'USD' }).format(p.amount) : '';
-  const pay = p.amount ? `/payment/?${new URLSearchParams({ amount: Number(p.amount).toFixed(2), ...(p.ref ? { ref: p.ref } : {}), name: p.client.slice(0, 80), ...(p.lang === 'en' ? {} : { lang: p.lang }), lock: '1' })}` : '';
+  // Só o código vai no endereço: o valor a pagar é lido do banco pela página de pagamento.
+  const pay = `/payment/${p.lang === 'en' ? '' : `?lang=${p.lang}`}${location.hash}`;
   root.innerHTML = `${p.draft ? `<p class="draft">${w.draft}</p>` : ''}<h1>${esc(d.title)}</h1>
     ${part('understanding', paras(d.understanding))}${part('goal', paras(d.goal))}
     ${part('structure', `<p class="pick">${esc(d.structure)}</p>${paras(d.why)}`)}

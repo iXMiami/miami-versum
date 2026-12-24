@@ -4,6 +4,7 @@ import { $, $$, esc, safeUrl, pad, dayKey, fromDay, addDays, monday, fmtTime, fm
 import { t, lang as ui } from './i18n.js';
 import { drawSlide, loadFonts, loadImage, toJpeg } from './slides.js';
 import { canUnfold } from './unfold.js';
+import { board, brief as boardBrief } from './score.js';
 import { BRAND_PHOTOS, LIA_PHOTOS, hasLia, keepPhotos } from './photos.js';
 
 const NETS = Object.keys(NET);
@@ -26,7 +27,7 @@ const LIA_ALT = { en: 'Photo of Lia, Creative Intelligence Executive at Miami Ve
 const openable = (u) => u?.replace(/^https:\/\/www\.facebook\.com\/\d+\/posts\//, 'https://www.facebook.com/miamiversum/posts/');
 const written = (p) => p.slides.some((s) => s.headline);
 export const when = (p) => (p.status === 'published' ? dayKey(p.published_at) : p.scheduled_at && p.status !== 'draft' ? dayKey(p.scheduled_at) : p.planned_on);
-const name = (p) => p.title || p.slides[0]?.headline || t('Post sem nome');
+export const name = (p) => p.title || p.slides[0]?.headline || t('Post sem nome');
 const live = () => !!app.settings.meta;
 const ai = () => !!app.settings.anthropic;
 const chip = (p) => `<span class="chip ${p.status}">${p.status === 'draft' && !written(p) ? t('Ideia') : STATUS[p.status]}</span>`;
@@ -34,10 +35,12 @@ const nets = (p) => p.networks.map((n) => NET[n]).join(t(' e '));
 const href = (p) => (p.status === 'published' ? '#/publicados' : `#/post/${p.id}`);
 const imageUrl = (image) => (!image ? null : image.startsWith('/work/') ? image : app.be.fileUrl(image));
 const connectHint = (what) => (app.role === 'owner' ? `<a href="#/conexoes">${t('Conectar {0}', what)}</a>` : t('Peça ao Marcos para conectar {0}.', what));
-const langSelect = (id, v) => `<select id="${id}">${Object.entries(LANGS).map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+export const langSelect = (id, v) => `<select id="${id}">${Object.entries(LANGS).map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
 
 // ------------------------------------------------------------------ hoje
-export function today(el) {
+export async function today(el) {
+  // O resumo do placar é um extra: se os números não vierem, a tela abre sem ele.
+  const metrics = live() ? await app.be.metrics().catch((e) => { console.warn(e); return null; }) : null;
   const now = new Date(), start = monday(now), key = dayKey(now);
   const week = [...Array(7)].map((_, i) => dayKey(addDays(start, i)));
   const inWeek = app.posts.filter((p) => week.includes(when(p)));
@@ -55,6 +58,7 @@ export function today(el) {
     <section><h2>${t('Esta semana')}</h2>
       <div class="strip">${week.map((d) => `<a href="#/calendario" class="${d === key ? 'now' : ''}"><small>${fmtWeekday(fromDay(d))}</small><b>${fromDay(d).getDate()}</b><i>${inWeek.filter((p) => when(p) === d).map((p) => `<u class="${p.status}"></u>`).join('')}</i><span class="sr">${t('{0} posts', inWeek.filter((p) => when(p) === d).length)}</span></a>`).join('')}</div>
       <p class="sum"><b>${count('published')}</b> ${count('published') === 1 ? t('postado') : t('postados')}, <b>${count('scheduled')}</b> ${count('scheduled') === 1 ? t('agendado') : t('agendados')}${t(' e ')}<b>${count('draft')}</b> ${t('em preparo')}.</p></section>
+    ${metrics ? boardBrief(metrics) : ''}
     <section><h2>${t('Próximos a sair')}</h2>${next.length ? next.slice(0, 6).map((p) => row(p, `${fmtWeekday(p.scheduled_at)}, ${fmtDate(p.scheduled_at)}, ${fmtTime(p.scheduled_at)}`)).join('') : `<p class="none">${t('Nada agendado.')}</p>`}</section>
     <section><h2>${t('Em preparo')}</h2>${drafts.length ? drafts.slice(0, 8).map((p) => row(p, p.planned_on ? t('Para {0}', fmtDate(fromDay(p.planned_on))) : t('Sem data'))).join('') : `<p class="none">${t('Nenhum rascunho. {0} ou crie um post.', `<a href="#/calendario">${t('Planeje a semana')}</a>`)}</p>`}</section>`;
 }
@@ -366,7 +370,7 @@ export function calendar(el, _, q) {
 
 // ------------------------------------------------------------------ postados
 const interactions = (m) => { const v = [m.likes, m.comments, m.saves, m.shares].filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
-const add = (list, f) => { const v = list.map(f).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
+export const add = (list, f) => { const v = list.map(f).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
 const syncButton = (el, again) => {
   const b = $('#sync', el); if (!b) return;
   b.onclick = () => busy(b, t('Buscando na Meta…'), async () => { await app.be.call('sync'); toast(t('Números atualizados.')); again(); });
@@ -418,12 +422,14 @@ export async function numbers(el, _, q) {
   const opt = (label, r, d, cur) => `<a href="#/numeros?rede=${r}&dias=${d}"${cur ? ' aria-current="true"' : ''}>${label}</a>`;
   el.innerHTML = `
     <header class="head"><div><h1>${t('Números')}</h1><p>${syncNote() || t('Desempenho dos posts.')}</p></div>${live() ? `<button class="btn ghost" id="sync">${t('Atualizar')}</button>` : ''}</header>
+    ${live() ? '<section id="board"></section>' : ''}
     <div class="filters"><div class="seg links">${opt(t('Todas'), 'todas', range, net === 'todas')}${NETS.map((n) => opt(NET[n], n, range, net === n)).join('')}</div><div class="seg links">${opt(t('30 dias'), net, 30, range === 30)}${opt(t('90 dias'), net, 90, range === 90)}</div></div>
     ${all.length || total != null ? `
     <div class="tiles">${tile(t('Visualizações'), add(all, (m) => m.views))}${tile(t('Interações'), add(all, interactions), t('Curtidas, comentários, salvos e compartilhamentos'))}${tile(t('Posts no período'), posts.length)}${tile(t('Seguidores'), total, delta != null ? t('{0} no período', `${delta >= 0 ? '+' : '−'}${fmtNum(Math.abs(delta))}`) : '')}</div>
     ${top.length ? `<section><h2>${t('Posts mais vistos')}</h2><div class="bars">${top.map((x) => `<div class="bar" tabindex="0"><span>${esc(name(x.p))}</span><div><i style="width:${Math.max(0.5, x.v / max * 100)}%"></i><b>${fmtNum(x.v)}</b></div><p class="tip">${t('{0}. {1} de alcance, {2} interações.', fmtDate(x.p.published_at), fmtNum(add(x.m, (m) => m.reach)), fmtNum(add(x.m, interactions)))}</p></div>`).join('')}</div></section>
-    <section><h2>${t('Todos os números')}</h2><div class="scroll"><table><thead><tr><th>${t('Post')}</th><th>${t('Data')}</th><th>${t('Visualizações')}</th><th>${t('Alcance')}</th><th>${t('Curtidas')}</th><th>${t('Coment.')}</th><th>${t('Salvos')}</th><th>${t('Compart.')}</th></tr></thead><tbody>
-      ${posts.map((x) => `<tr><td>${esc(name(x.p))}</td><td>${fmtDate(x.p.published_at)}</td>${['views', 'reach', 'likes', 'comments', 'saves', 'shares'].map((k) => { const v = add(x.m, (m) => m[k]); return `<td>${v == null ? '·' : fmtNum(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></section>` : ''}`
+    <section><h2>${t('Todos os números')}</h2><div class="scroll"><table><thead><tr><th>${t('Post')}</th><th>${t('Data')}</th><th>${t('Visualizações')}</th><th>${t('Alcance')}</th><th>${t('Curtidas')}</th><th>${t('Coment.')}</th><th>${t('Salvos')}</th><th>${t('Compart.')}</th><th>${t('Cliques')}</th></tr></thead><tbody>
+      ${posts.map((x) => `<tr><td>${esc(name(x.p))}</td><td>${fmtDate(x.p.published_at)}</td>${['views', 'reach', 'likes', 'comments', 'saves', 'shares', 'clicks'].map((k) => { const v = add(x.m, (m) => m[k]); return `<td>${v == null ? '·' : fmtNum(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></section>` : ''}`
     : `<div class="empty"><h2>${t('Ainda sem números')}</h2><p>${live() ? t('Eles chegam uma vez por dia, ou agora se você tocar em Atualizar.') : `${t('Os números vêm direto do Instagram e do Facebook.')} ${connectHint(t('as redes'))}`}</p></div>`}`;
   syncButton(el, () => go(location.hash));
+  if (live()) board($('#board', el), metrics);
 }

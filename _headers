@@ -18,3 +18,11 @@
   X-Content-Type-Options: nosniff
   Cache-Control: no-cache
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://yalsbvpprodoyitkikff.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+# Auditoria do prospect: fora do Google, sem medição de visitas e sem abrir dentro de outro site
+/audit/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Cache-Control: no-cache
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://yalsbvpprodoyitkikff.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

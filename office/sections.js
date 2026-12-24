@@ -53,7 +53,7 @@ export async function vault(el) {
 export async function connections(el) {
   const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
   const [staff, usage] = await Promise.all([app.be.staff(), app.be.usage(month.toISOString())]);
-  const { meta, anthropic, elevenlabs } = app.settings;
+  const { meta, anthropic, elevenlabs, paypal } = app.settings;
   const spent = usage.reduce((a, u) => a + Number(u.cost_usd), 0);
   const again = () => go('#/conexoes');
   el.innerHTML = `<header class="head"><div><h1>${t('Conexões')}</h1><p>${t('As chaves ficam guardadas no cofre do banco. Depois de salvas, ninguém consegue ler por aqui.')}</p></div></header>
@@ -74,11 +74,16 @@ export async function connections(el) {
       ${elevenlabs ? `<p class="on">${t('Conectado. Chave com final {0}', esc(elevenlabs.hint))}</p><p>${t('Usada só para ler as conversas da Lia no {0}.', `<a href="#/radar">${t('Radar da Lia')}</a>`)}</p><button class="link danger" data-off="elevenlabs">${t('Desconectar')}</button>`
     : `<p>${t('Para o Radar da Lia ler as conversas.')}</p><ol><li>${t('Em {0}, crie uma chave chamada “Miami Versum back-office”.', '<a href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener">elevenlabs.io, API Keys</a>')}</li><li>${t('Deixe a chave restrita e marque só a leitura do ElevenAgents.')}</li><li>${t('Cole a chave aqui.')}</li></ol>
       <form id="fe"><label class="field">${t('Chave da ElevenLabs')}<input type="password" autocomplete="off" required></label><button class="btn">${t('Conectar')}</button></form>`}</section>
+    <section class="conn"><h2>PayPal</h2>
+      ${paypal ? `<p class="on">${t('Conectado. Client ID com final {0}', esc(paypal.hint))}</p><p>${t('O servidor cobra o valor exato da proposta e marca como paga quando o PayPal confirma.')}</p><button class="link danger" data-off="paypal">${t('Desconectar')}</button>`
+    : `<p>${t('Para o servidor cobrar o valor exato da proposta e marcar como paga sozinho. Até conectar, o cliente paga normalmente e você confere o valor e marca como paga.')}</p><ol><li>${t('Em {0}, entre com a conta PayPal que recebe os pagamentos.', '<a href="https://developer.paypal.com/dashboard/applications/live" target="_blank" rel="noopener">developer.paypal.com, Apps &amp; Credentials</a>')}</li><li>${t('Mude para Live e crie um app chamado “Miami Versum back-office”.')}</li><li>${t('Copie o Client ID e o Secret e cole aqui.')}</li></ol>
+      <form id="fp"><label class="field">Client ID<input id="pi" autocomplete="off" spellcheck="false" required></label><label class="field">Secret<input id="ps" type="password" autocomplete="off" required></label><button class="btn">${t('Conectar')}</button></form>`}</section>
     <section class="conn"><h2>${t('Equipe')}</h2><p>${staff.length ? t('Quem está aqui cria, agenda e publica posts. Desk, briefs e conexões continuam só com você.') : t('Hoje só você entra. Quem você colocar aqui cria, agenda e publica posts. Desk, briefs e conexões continuam só com você.')}</p>
       ${staff.map((s) => `<div class="row"><b>${esc(s.name)}</b><span>${esc(s.email)}</span><button class="link danger" data-rm="${esc(s.email)}">${t('Tirar acesso')}</button></div>`).join('')}
       <form id="fs" class="cols"><label class="field">${t('Nome')}<input id="sn" required maxlength="80"></label><label class="field">Email<input id="se" type="email" required></label><button class="btn ghost">${t('Dar acesso')}</button></form></section>`;
 
-  const fa = $('#fa', el), fm = $('#fm', el), fe = $('#fe', el);
+  const fa = $('#fa', el), fm = $('#fm', el), fe = $('#fe', el), fp = $('#fp', el);
+  if (fp) fp.onsubmit = (e) => { e.preventDefault(); busy($('.btn', fp), t('Conferindo…'), async () => { await app.be.call('connect_paypal', { client_id: $('#pi', fp).value.trim(), secret: $('#ps', fp).value.trim() }); toast(t('PayPal conectado.')); again(); }); };
   if (fe) fe.onsubmit = (e) => { e.preventDefault(); busy($('.btn', fe), t('Conferindo…'), async () => { await app.be.call('connect_elevenlabs', { key: $('input', fe).value.trim() }); toast(t('ElevenLabs conectada.')); again(); }); };
   if (fa) fa.onsubmit = (e) => { e.preventDefault(); busy($('.btn', fa), t('Conferindo…'), async () => { await app.be.call('connect_anthropic', { key: $('input', fa).value.trim() }); toast(t('Claude conectado.')); again(); }); };
   if (fm) fm.onsubmit = (e) => { e.preventDefault(); busy($('.btn', fm), t('Conferindo…'), async () => {
@@ -89,7 +94,7 @@ export async function connections(el) {
     $$('[data-p]', d).forEach((b) => { b.onclick = () => busy(b, null, async () => { await app.be.call('connect_meta', { token, page_id: b.dataset.p }); d.close(); toast(t('Redes conectadas.')); again(); }); });
   }); };
   $$('[data-off]', el).forEach((b) => { b.onclick = () => {
-    const why = { meta: t('Os posts agendados param de sair até você conectar de novo.'), anthropic: t('O Claude para de escrever até você conectar de novo.'), elevenlabs: t('O Radar da Lia para de ler conversas até você conectar de novo.') }[b.dataset.off];
+    const why = { meta: t('Os posts agendados param de sair até você conectar de novo.'), anthropic: t('O Claude para de escrever até você conectar de novo.'), elevenlabs: t('O Radar da Lia para de ler conversas até você conectar de novo.'), paypal: t('O cliente continua pagando, mas você volta a conferir o valor e marcar como paga à mão.') }[b.dataset.off];
     const d = dialog(`<h2>${t('Desconectar?')}</h2><p>${why}</p><div class="acts"><button class="btn" id="yes">${t('Desconectar')}</button><button class="btn ghost" data-close>${t('Cancelar')}</button></div>`);
     $('#yes', d).onclick = (e) => busy(e.currentTarget, null, async () => { await app.be.call('disconnect', { what: b.dataset.off }); d.close(); again(); });
   }; });
