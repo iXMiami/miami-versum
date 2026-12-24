@@ -64,7 +64,7 @@ window.OFFICE_BACKEND = {
   markPosted: async (id, link) => { Object.assign(find(id), { status: 'published', published_at: new Date().toISOString(), results: { manual: { permalink: link } } }); },
   metrics: async () => metrics, followers: async () => [{ network: 'instagram', day: dayKey(now), followers: 1284 }, { network: 'facebook', day: dayKey(now), followers: 212 }, { network: 'instagram', day: dayKey(addDays(now, -28)), followers: 1197 }, { network: 'facebook', day: dayKey(addDays(now, -28)), followers: 205 }],
   settings: async () => settings, usage: async () => usage,
-  vault: async () => vault, saveVault: async (v) => { Object.assign(vault, v); }, spinoff: async (id) => find(id).spinoff || null, saveSpinoff: async (id, d) => { find(id).spinoff = d; }, unstick: async (id) => { find(id).status = 'failed'; }, cleanFiles: async () => {},
+  vault: async () => vault, saveVault: async (v) => { Object.assign(vault, v); }, spinoff: async (id) => find(id).spinoff || null, saveSpinoff: async (id, d) => { find(id).spinoff = d; }, proposals: async () => [], proposal: async () => null, unstick: async (id) => { find(id).status = 'failed'; }, cleanFiles: async () => {},
   staff: async () => staff, removeStaff: async (e) => { staff.splice(staff.findIndex((s) => s.email === e), 1); },
   briefs: async () => [{ company: 'Empresa de exemplo', name: 'Cliente de exemplo', email: 'cliente@exemplo.com', scope: ['Website', 'Brand identity'], created_at: at(-1, 15).toISOString(), data: { objetivo: 'Receber pedidos de orçamento pelo site', idiomas: 'Inglês e espanhol' } }],
   upload: async (path, blob) => { files.set(path, URL.createObjectURL(blob)); return path; }, fileUrl: async (p) => files.get(p) || null,

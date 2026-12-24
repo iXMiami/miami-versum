@@ -43,6 +43,31 @@ export function dialog(html) {
   d.showModal();
   return d;
 }
+// Salva sozinho enquanto a pessoa escreve: um salvamento por vez, sempre com o texto mais novo.
+// read() devolve o que salvar, ou null quando não há o que salvar.
+export function autosave(read, put, state) {
+  const shot = () => JSON.stringify(read());
+  let saved = shot(), timer, last = Promise.resolve();
+  const dirty = () => read() !== null && shot() !== saved;
+  const flush = () => {
+    clearTimeout(timer);
+    last = last.catch(() => {}).then(async () => {
+      if (!dirty()) return;
+      const now = shot();
+      try { await put(JSON.parse(now)); saved = now; state(t('Salvo')); } catch (e) { state(t('Não salvou')); throw e; }
+    });
+    return last;
+  };
+  const warn = (e) => { if (dirty()) { flush().catch(() => {}); e.preventDefault(); e.returnValue = ''; } };
+  window.addEventListener('beforeunload', warn);
+  return {
+    dirty, flush,
+    reset: () => { clearTimeout(timer); saved = shot(); },
+    touch: () => { state(t('Salvando…')); clearTimeout(timer); timer = setTimeout(() => flush().catch((e) => toast(e.message)), 900); },
+    stop: async () => { window.removeEventListener('beforeunload', warn); await flush(); },
+  };
+}
+export const PROPOSAL = { draft: t('Rascunho'), sent: t('Enviada'), viewed: t('Visualizada'), paid: t('Paga') };
 export const NET = { instagram: 'Instagram', facebook: 'Facebook' };
 export const STATUS = { draft: t('Rascunho'), scheduled: t('Agendado'), publishing: t('Publicando'), published: t('Postado'), failed: t('Não saiu') };
 export const LANGS = { en: t('Inglês'), pt: t('Português'), es: t('Espanhol') };

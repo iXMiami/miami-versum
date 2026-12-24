@@ -5,6 +5,7 @@ import { $, $$, esc, toast, busy, fmtTime } from './util.js';
 import { t, setLang, langSwitch } from './i18n.js';
 import { today, create, editor, calendar, published, numbers } from './content.js';
 import { unfold } from './unfold.js';
+import { proposal } from './proposal.js';
 import { desk, payment, briefs, connections, vault } from './sections.js';
 
 const be = window.OFFICE_BACKEND || createBackend();
@@ -37,6 +38,7 @@ const ROUTES = {
   marca: { label: 'Brand Vault', icon: 'vault', view: vault, group: t('Ajustes'), owner: true },
   conexoes: { label: t('Conexões'), icon: 'plug', view: connections, group: t('Ajustes'), owner: true },
   post: { view: editor, parent: 'calendario' },
+  proposta: { view: proposal, parent: 'briefs', owner: true },
   desdobrar: { view: unfold, parent: 'calendario' },
 };
 const LOGO = '<span class="logo"><small>Miami</small>versum</span>';

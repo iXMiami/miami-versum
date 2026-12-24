@@ -1,7 +1,7 @@
 // Miami Versum · back-office · Desk, pagamento, briefs e conexões
 import { app, go } from './state.js';
 import { t, lang, locale } from './i18n.js';
-import { $, $$, esc, fmtDate, busy, toast, dialog } from './util.js';
+import { $, $$, esc, fmtDate, busy, toast, dialog, PROPOSAL } from './util.js';
 
 // Desk e pagamento são as páginas que já existem, abertas aqui dentro com o mesmo login e sem o topo repetido.
 function inside(el, src, title, css, ready) {
@@ -18,12 +18,13 @@ export const payment = (el) => inside(el, '/payment/', t('Criar link de pagament
   (doc) => { const old = localStorage.getItem('mv-lang'); doc.querySelector(`.langs [data-lang=${lang}]`)?.click(); if (old) localStorage.setItem('mv-lang', old); else localStorage.removeItem('mv-lang'); });
 
 export async function briefs(el) {
-  const list = await app.be.briefs();
+  const [list, props] = await Promise.all([app.be.briefs(), app.be.proposals()]);
+  const status = Object.fromEntries(props.map((p) => [p.brief_id, p.status]));
   const show = (v) => (Array.isArray(v) ? v.map(show).join(', ') : v && typeof v === 'object' ? Object.values(v).map(show).join(', ') : String(v ?? ''));
   el.innerHTML = `<header class="head"><div><h1>Briefs</h1><p>${t('Pedidos que chegaram pelo miamiversum.com/brief.')}</p></div><button class="btn ghost" id="cp">${t('Copiar link do brief')}</button></header>
-    ${list.length ? list.map((b) => `<details class="brief"><summary><b>${esc(b.company || b.name)}</b><span>${esc((b.scope || []).join(', '))}</span><time>${fmtDate(b.created_at)}</time></summary>
+    ${list.length ? list.map((b) => `<details class="brief"><summary><b>${esc(b.company || b.name)}</b><span>${esc((b.scope || []).join(', '))}</span>${status[b.id] ? `<i class="chip ${status[b.id]}">${t('Proposta')}: ${PROPOSAL[status[b.id]]}</i>` : ''}<time>${fmtDate(b.created_at)}</time></summary>
       <dl><div><dt>${t('Contato')}</dt><dd>${esc(b.name)}, <a href="mailto:${esc(b.email)}">${esc(b.email)}</a></dd></div>
-      ${Object.entries(b.data || {}).filter(([, v]) => show(v)).map(([k, v]) => `<div><dt>${esc(k.replace(/_/g, ' '))}</dt><dd>${esc(show(v))}</dd></div>`).join('')}</dl><a class="btn ghost" href="#/desk">${t('Responder no Desk')}</a></details>`).join('')
+      ${Object.entries(b.data || {}).filter(([, v]) => show(v)).map(([k, v]) => `<div><dt>${esc(k.replace(/_/g, ' '))}</dt><dd>${esc(show(v))}</dd></div>`).join('')}</dl><div class="acts"><a class="btn" href="#/proposta/${b.id}">${status[b.id] ? t('Abrir proposta') : t('Gerar proposta consultiva')}</a><a class="btn ghost" href="#/desk">${t('Responder no Desk')}</a></div></details>`).join('')
     : `<div class="empty"><h2>${t('Nenhum brief ainda')}</h2><p>${t('Mande o link do brief para o cliente. A resposta aparece aqui e no Desk.')}</p></div>`}`;
   $('#cp', el).onclick = async () => { try { await navigator.clipboard.writeText('https://miamiversum.com/brief/'); toast(t('Link copiado.')); } catch { toast(t('O link é miamiversum.com/brief')); } };
 }

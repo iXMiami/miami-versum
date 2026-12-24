@@ -1,6 +1,6 @@
 // Miami Versum · back-office · desdobrar: um carrossel vira Reel, Stories, post curto e outra legenda
 import { app } from './state.js';
-import { $, $$, esc, toast, busy, dialog, warnAvoid } from './util.js';
+import { $, $$, esc, toast, busy, dialog, warnAvoid, autosave } from './util.js';
 import { t, lang as ui } from './i18n.js';
 
 const MAX_SHORT = 280;
@@ -16,22 +16,11 @@ export const canUnfold = (p) => p.slides.length > 1 && p.slides.some((s) => s.he
 export async function unfold(el, id) {
   const p = app.posts.find((x) => x.id === id);
   if (!p || !canUnfold(p)) { el.innerHTML = `<div class="empty"><h2>${t('Este post não dá para desdobrar')}</h2><p>${t('Precisa ser um carrossel com texto nos slides.')}</p><a class="btn" href="#/calendario">${t('Ver calendário')}</a></div>`; return undefined; }
-  let data = await app.be.spinoff(id), saved = JSON.stringify(data), timer, saving = Promise.resolve();
-  const dirty = () => data && JSON.stringify(data) !== saved;
-  const state = (s) => { const x = $('#saved', el); if (x) x.textContent = s; };
-  // Um salvamento de cada vez, sempre com o texto mais novo.
-  const save = () => {
-    clearTimeout(timer);
-    saving = saving.catch(() => {}).then(async () => {
-      if (!dirty()) return;
-      const now = JSON.stringify(data);
-      try { await app.be.saveSpinoff(id, JSON.parse(now)); saved = now; state(t('Salvo')); } catch (e) { state(t('Não salvou')); throw e; }
-    });
-    return saving;
-  };
+  let data = await app.be.spinoff(id);
+  const auto = autosave(() => data, (v) => app.be.saveSpinoff(id, v), (x) => { const box = $('#saved', el); if (box) box.textContent = x; });
   const create = (btn) => busy(btn, t('Escrevendo, leva até um minuto…'), async () => {
     const r = await app.be.call('unfold', { id, ui });
-    data = r.data; saved = JSON.stringify(data);
+    data = r.data; auto.reset();
     if (el.isConnected) view();
     warnAvoid(r.avoid);
   });
@@ -48,15 +37,13 @@ export async function unfold(el, id) {
     // Letras contadas como a pessoa vê; o X conta emoji e link de outro jeito, por isso é um aviso e não uma trava.
     const count = () => { const n = [...data.short].length, box = $('#short-n', el); box.classList.toggle('over', n > MAX_SHORT); box.textContent = t('{0} de {1} letras', n, MAX_SHORT); };
     count();
-    $$('textarea', el).forEach((x) => { x.oninput = () => { data[x.id.slice(2)] = x.value; count(); state(t('Salvando…')); clearTimeout(timer); timer = setTimeout(() => save().catch((e) => toast(e.message)), 900); }; });
+    $$('textarea', el).forEach((x) => { x.oninput = () => { data[x.id.slice(2)] = x.value; count(); auto.touch(); }; });
     $$('[data-copy]', el).forEach((b) => { b.onclick = async () => { try { await navigator.clipboard.writeText(data[b.dataset.copy]); toast(t('Copiado.')); } catch { toast(t('Não consegui copiar. Selecione o texto.')); } }; });
     $('#redo', el).onclick = () => {
       const d = dialog(`<h2>${t('Refazer tudo?')}</h2><p>${t('O Claude escreve os quatro de novo, e o que você editou aqui se perde.')}</p><div class="acts"><button class="btn" id="yes">${t('Refazer')}</button><button class="btn ghost" data-close>${t('Cancelar')}</button></div>`);
-      $('#yes', d).onclick = async () => { d.close(); await save().catch(() => {}); create($('#redo', el)); };
+      $('#yes', d).onclick = async () => { d.close(); await auto.flush().catch(() => {}); create($('#redo', el)); };
     };
   }
-  const warn = (e) => { if (dirty()) { save().catch(() => {}); e.preventDefault(); e.returnValue = ''; } };
-  window.addEventListener('beforeunload', warn);
   view();
-  return async () => { window.removeEventListener('beforeunload', warn); await save(); };
+  return auto.stop;
 }
