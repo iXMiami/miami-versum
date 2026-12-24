@@ -28,7 +28,7 @@ export function createBackend(url = URL_, key = KEY) {
     },
     async verify(email, token) {
       const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
-      if (error) throw new Error(t('Código errado ou vencido.'));
+      if (error) throw new Error(error.status === 403 ? t('Este código não confere. Use o do email mais novo ou peça outro.') : error.status === 429 ? t('Muitas tentativas. Espere um minuto.') : NET_ERR);
     },
     signOut: () => sb.auth.signOut(),
     role: () => get(sb.rpc('office_role')),

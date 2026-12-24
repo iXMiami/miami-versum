@@ -53,3 +53,5 @@ Registro do que foi decidido. Adicione no topo, com data.
 - Seção de contato (formulário e link de agendar) saiu da home em EN/PT/ES. Todos os botões de contato levam para a Lia: `#meet` na home, `/lia` nas outras páginas, `#lia` dentro da `/lia`. Links antigos `/#contact` caem em `#meet`.
 - `/lia`: cargo em IBM Plex Mono e frase em Inter 800, na mesma grade de 560px do cartão.
 - Imagens de compartilhamento: todas as páginas usam a da home nova (`og-hero-20261217-*`), inclusive `/watch` e `/lia` (pedido do Marcos). A antiga "Built in Miami" não existe mais (`og-image.jpg` agora é cópia da home). Ao trocar uma imagem, use nome de arquivo novo: os apps guardam a antiga pelo endereço.
+- Todo carrossel com 3 slides ou mais recebe uma foto da Lia num slide do meio, a que menos apareceu nos posts (withLia, em office/content.js). Dá para trocar ou tirar no editor. Fotos já recortadas em work/office/.
+- Login: a tela do código tem "Pedir outro código", liberado depois de um minuto, que é o limite do servidor.

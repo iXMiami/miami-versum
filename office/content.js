@@ -2,10 +2,20 @@
 import { app, go, reload } from './state.js';
 import { $, $$, esc, safeUrl, pad, dayKey, fromDay, addDays, monday, fmtTime, fmtDate, fmtWeekday, fmtFull, fmtNum, toast, busy, dialog, NET, STATUS, LANGS } from './util.js';
 import { t, lang as ui } from './i18n.js';
-import { drawSlide, loadFonts, loadImage, toJpeg, BRAND_PHOTOS } from './slides.js';
+import { drawSlide, loadFonts, loadImage, toJpeg, BRAND_PHOTOS, LIA_PHOTOS } from './slides.js';
 
 const NETS = Object.keys(NET);
 const blank = () => ({ kicker: '', headline: '', body: '', alt: '', image: null });
+// Regra do Marcos: todo carrossel tem uma foto da Lia num slide do meio. Usa a que apareceu menos nos posts, para variar.
+const hasLia = (s) => LIA_PHOTOS.includes(s.image);
+function withLia(slides) {
+  if (slides.length < 3 || slides.some(hasLia)) return slides;
+  const used = (u) => app.posts.filter((p) => p.slides.some((s) => s.image === u)).length;
+  const photo = LIA_PHOTOS.reduce((a, b) => (used(b) < used(a) ? b : a));
+  const mid = Math.floor((slides.length - 1) / 2);
+  return slides.map((s, i) => (i === mid && !s.image ? { ...s, image: photo } : s));
+}
+const LIA_ALT = { en: 'Photo of Lia, Creative Intelligence Executive at Miami Versum.', pt: 'Foto da Lia, Creative Intelligence Executive da Miami Versum.', es: 'Foto de Lia, Creative Intelligence Executive de Miami Versum.' };
 const written = (p) => p.slides.some((s) => s.headline);
 const when = (p) => (p.status === 'published' ? dayKey(p.published_at) : p.scheduled_at && p.status !== 'draft' ? dayKey(p.scheduled_at) : p.planned_on);
 const name = (p) => p.title || p.slides[0]?.headline || t('Post sem nome');
@@ -77,8 +87,8 @@ export function create(el, _, q) {
   const open = async (v, extra) => { const p = await app.be.createPost({ brief: v.brief, lang: v.lang, planned_on, ...extra }); go(`#/post/${p.id}`); };
   writeForm(el, {
     title: t('Criar post'), lead: planned_on ? t('Para {0}.', esc(fmtFull(fromDay(planned_on)))) : t('Diga o assunto. O Claude escreve os slides e a legenda, e você ajusta.'),
-    onWrite: (v, d) => open(v, { ...d, slides: d.slides.map((s) => ({ ...blank(), ...s })) }),
-    onBlank: (v) => open(v, { slides: Array.from({ length: v.count }, blank), title: v.brief.slice(0, 60) }),
+    onWrite: (v, d) => open(v, { ...d, slides: withLia(d.slides.map((s) => ({ ...blank(), ...s }))) }),
+    onBlank: (v) => open(v, { slides: withLia(Array.from({ length: v.count }, blank)), title: v.brief.slice(0, 60) }),
   });
 }
 
@@ -138,8 +148,8 @@ export async function editor(el, id) {
       writeForm(el, {
         brief: p.brief, lang: p.lang, count: p.slides.length, title: esc(name(p)),
         lead: p.planned_on ? t('Ideia para {0}.', esc(fmtFull(fromDay(p.planned_on)))) : t('Ideia guardada.'),
-        onWrite: async (v, d) => { Object.assign(p, v, d, { slides: d.slides.map((s) => ({ ...blank(), ...s })) }); delete p.count; dirty = true; await flush(); view(); },
-        onBlank: async (v) => { Object.assign(p, { brief: v.brief, lang: v.lang, slides: Array.from({ length: v.count }, blank) }); blankOk = true; dirty = true; await flush(); view(); },
+        onWrite: async (v, d) => { Object.assign(p, v, d, { slides: withLia(d.slides.map((s) => ({ ...blank(), ...s }))) }); delete p.count; dirty = true; await flush(); view(); },
+        onBlank: async (v) => { Object.assign(p, { brief: v.brief, lang: v.lang, slides: withLia(Array.from({ length: v.count }, blank)) }); blankOk = true; dirty = true; await flush(); view(); },
       });
       return;
     }
@@ -199,7 +209,7 @@ export async function editor(el, id) {
     on('#rm', () => { p.slides.splice(cur, 1); cur = Math.min(cur, p.slides.length - 1); touch(); view(); });
   }
   function pickPhoto(done) {
-    const d = dialog(`<h2>${t('Foto de fundo')}</h2><div class="photos">${BRAND_PHOTOS.map((u) => `<button data-u="${u}" aria-label="${t('Usar esta foto')}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>
+    const d = dialog(`<h2>${t('Foto de fundo')}</h2><div class="photos">${[...LIA_PHOTOS, ...BRAND_PHOTOS].map((u) => `<button data-u="${u}" aria-label="${t('Usar esta foto')}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>
       <label class="btn ghost file">${t('Subir uma foto')}<input type="file" accept="image/jpeg,image/png,image/webp"></label><button class="link" data-close>${t('Cancelar')}</button>`);
     $$('[data-u]', d).forEach((b) => { b.onclick = () => { done(b.dataset.u); d.close(); }; });
     $('input', d).onchange = async (e) => {
@@ -234,7 +244,7 @@ export async function editor(el, id) {
     const schedule = async (at) => {
       check(); await flush();
       const blobs = await renderAll(), run = Date.now().toString(36);
-      const media = await Promise.all(blobs.map(async (b, i) => ({ path: await app.be.upload(`${id}/${run}-${pad(i + 1)}.jpg`, b), alt: p.slides[i].alt || p.slides[i].headline })));
+      const media = await Promise.all(blobs.map(async (b, i) => ({ path: await app.be.upload(`${id}/${run}-${pad(i + 1)}.jpg`, b), alt: [p.slides[i].alt || p.slides[i].headline, hasLia(p.slides[i]) && (LIA_ALT[p.lang] || LIA_ALT.en)].filter(Boolean).join(' ') })));
       p = await app.be.updatePost(id, { status: 'scheduled', scheduled_at: at.toISOString(), media, planned_on: dayKey(at) });
     };
     on('#sched', (e) => busy(e.currentTarget, t('Preparando as imagens…'), async () => {

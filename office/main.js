@@ -1,7 +1,7 @@
 // Miami Versum · back-office · entrada, menu e rotas
 import { createBackend } from './backend.js';
 import { app } from './state.js';
-import { $, $$, esc, toast, busy } from './util.js';
+import { $, $$, esc, toast, busy, fmtTime } from './util.js';
 import { t, setLang, langSwitch } from './i18n.js';
 import { today, create, editor, calendar, published, numbers } from './content.js';
 import { desk, payment, briefs, connections } from './sections.js';
@@ -57,12 +57,38 @@ function login(email = '') {
   };
 }
 function code(email) {
-  gate(`<h1>${t('Digite o código')}</h1><p>${t('Mandamos um código para {0}.', esc(email))}</p>
-    <form><label class="field">${t('Código')}<input id="cd" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
-    <button class="btn wide">${t('Entrar')}</button></form><button class="link" id="other">${t('Usar outro email')}</button>`);
-  $('#cd').focus();
-  $('#other').onclick = () => login(email);
-  $('form').onsubmit = (e) => { e.preventDefault(); busy($('form .btn'), t('Entrando…'), async () => { await be.verify(email, $('#cd').value.trim()); await start(); }); };
+  let sent = new Date(), tick;
+  gate(`<h1>${t('Digite o código')}</h1><p id="sent" role="status"></p>
+    <form><label class="field">${t('Código')}<input id="cd" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required aria-describedby="no"></label><p class="no" id="no" role="alert"></p>
+    <button class="btn wide">${t('Entrar')}</button></form>
+    <button class="btn ghost wide" id="resend"></button><button class="link" id="other">${t('Usar outro email')}</button>`);
+  const cd = $('#cd'), no = $('#no'), again = $('#resend');
+  // O servidor só aceita um pedido por minuto: o botão conta o tempo que falta.
+  const wait = () => {
+    clearInterval(tick);
+    $('#sent').textContent = t('Mandamos um código para {0} às {1}. Só o email mais novo vale.', email, fmtTime(sent));
+    const show = () => {
+      const left = Math.ceil((sent.getTime() + 60e3 - Date.now()) / 1000);
+      if (!again.isConnected || left <= 0) clearInterval(tick);
+      again.disabled = left > 0;
+      again.textContent = left > 0 ? t('Pedir outro código em {0} s', left) : t('Pedir outro código');
+    };
+    tick = setInterval(show, 1000); show();
+  };
+  wait(); cd.focus();
+  $('#other').onclick = () => { clearInterval(tick); login(email); };
+  again.onclick = async () => {
+    no.textContent = ''; again.disabled = true; again.textContent = t('Enviando…');
+    try { await be.sendCode(email); sent = new Date(); cd.value = ''; cd.focus(); wait(); }
+    catch (e) { no.textContent = e.message; again.disabled = false; again.textContent = t('Pedir outro código'); }
+  };
+  $('form').onsubmit = (e) => {
+    e.preventDefault(); no.textContent = '';
+    busy($('form .btn'), t('Entrando…'), async () => {
+      try { await be.verify(email, cd.value.replace(/\D/g, '')); } catch (x) { no.textContent = x.message; cd.select(); return; }
+      clearInterval(tick); await start();
+    });
+  };
 }
 
 // ------------------------------------------------------------------ casca

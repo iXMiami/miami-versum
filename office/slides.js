@@ -9,6 +9,8 @@ const THEMES = {
   red: { bg: RED, ink: '#ffffff', soft: '#ffffff', accent: '#111111' },
   photo: { bg: '#111111', ink: '#ffffff', soft: '#f0f0f0', accent: '#ffffff' },
 };
+// Fotos da Lia já no formato do slide: rosto em cima, espaço para o texto embaixo.
+export const LIA_PHOTOS = ['lia-wynwood.webp', 'lia-baia.webp', 'lia-preto.webp', 'lia-cinza.webp'].map((f) => `/work/office/${f}`);
 // Fotos da marca que já estão no site.
 export const BRAND_PHOTOS = ['hero-lia-miami.webp', 'hero-office.webp', 'hero-residence.webp', 'founder.webp'].map((f) => `/work/v2/${f}`);
 
@@ -68,7 +70,7 @@ export function drawSlide(canvas, slide, i, n, theme, img) {
     const k = Math.max(W / img.width, H / img.height), w = img.width * k, h = img.height * k;
     ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(.25, 'rgba(0,0,0,.12)'); g.addColorStop(.5, 'rgba(0,0,0,.35)'); g.addColorStop(1, 'rgba(0,0,0,.88)');
+    g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(.2, 'rgba(0,0,0,.05)'); g.addColorStop(.42, 'rgba(0,0,0,.05)'); g.addColorStop(.62, 'rgba(0,0,0,.66)'); g.addColorStop(1, 'rgba(0,0,0,.92)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
   // topo: logo e número
@@ -87,19 +89,18 @@ export function drawSlide(canvas, slide, i, n, theme, img) {
     const y = H - M - 9, x = W - M;
     ctx.moveTo(x - 74, y); ctx.lineTo(x, y); ctx.moveTo(x - 22, y - 20); ctx.lineTo(x, y); ctx.lineTo(x - 22, y + 20); ctx.stroke();
   }
-  // texto, apoiado embaixo
+  // texto, apoiado embaixo; com foto, fica na metade de baixo para não cobrir o rosto
   const max = W - M * 2;
-  const cover = i === 0;
   let y = H - M - 110;
   if (slide.body) {
-    let size = 40, lines;
-    for (;; size -= 2) { ctx.font = `500 ${size}px Inter, Arial, sans-serif`; lines = wrap(ctx, slide.body, max - 40); if (lines.length * size * 1.42 <= 420 || size <= 24) break; }
+    let size = img ? 36 : 40, lines;
+    for (;; size -= 2) { ctx.font = `500 ${size}px Inter, Arial, sans-serif`; lines = wrap(ctx, slide.body, max - 40); if (lines.length * size * 1.42 <= (img ? 210 : 420) || size <= 24) break; }
     ctx.fillStyle = t.soft;
     y -= (lines.length - 1) * size * 1.42;
     lines.forEach((l, k) => ctx.fillText(l, M, y + k * size * 1.42));
     y -= size + 58;
   }
-  const { size, lines } = fit(ctx, (slide.headline || '').toLocaleUpperCase(), max, y - 300, cover ? 172 : 132, 40);
+  const { size, lines } = fit(ctx, (slide.headline || '').toLocaleUpperCase(), max, y - (img ? 730 : 300), !img && i === 0 ? 172 : 132, 40);
   ctx.fillStyle = t.ink;
   y -= (lines.length - 1) * size * 0.98;
   lines.forEach((l, k) => ctx.fillText(l, M - size * 0.04, y + k * size * 0.98));
