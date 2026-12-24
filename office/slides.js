@@ -2,16 +2,13 @@
 import { t } from './i18n.js';
 export const W = 1080, H = 1350;
 const RED = '#ff3316';
+// small: cor do texto pequeno. No vermelho, branco não tem contraste para letra miúda (3,7:1); preto tem 5,2:1.
 const THEMES = {
   white: { bg: '#ffffff', ink: '#111111', soft: '#111111', accent: RED, line: 'rgba(17,17,17,.3)' },
   black: { bg: '#111111', ink: '#ffffff', soft: '#ffffff', accent: RED, line: 'rgba(255,255,255,.32)' },
-  red: { bg: RED, ink: '#ffffff', soft: '#ffffff', accent: '#111111', line: 'rgba(255,255,255,.55)' },
+  red: { bg: RED, ink: '#ffffff', soft: '#ffffff', accent: '#111111', small: '#111111', line: 'rgba(255,255,255,.55)' },
   photo: { bg: '#111111', ink: '#ffffff', soft: '#ffffff', accent: RED, line: 'rgba(255,255,255,.4)' },
 };
-// Fotos da Lia já no formato do slide: rosto em cima, espaço para o texto embaixo.
-export const LIA_PHOTOS = ['lia-skyline.webp', 'lia-escritorio.webp', 'lia-carro.webp', 'lia-mural.webp'].map((f) => `/work/office/${f}`);
-// Fotos da marca que já estão no site.
-export const BRAND_PHOTOS = ['hero-lia-miami.webp', 'hero-office.webp', 'hero-residence.webp', 'founder.webp'].map((f) => `/work/v2/${f}`);
 
 let fonts;
 export function loadFonts() {
@@ -126,7 +123,7 @@ function drawBody(ctx, b, y, t) {
 export function drawSlide(canvas, slide, i, n, theme, img, lang = 'en') {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
-  const t = img ? THEMES.photo : themeOf(theme, i), w = WORDS[lang] || WORDS.en, up = (s) => s.toLocaleUpperCase();
+  const t = img ? THEMES.photo : themeOf(theme, i), w = WORDS[lang] || WORDS.en, up = (s) => s.toLocaleUpperCase(), small = t.small || t.ink;
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = t.bg; ctx.fillRect(0, 0, W, H);
   if (img) {
@@ -141,13 +138,13 @@ export function drawSlide(canvas, slide, i, n, theme, img, lang = 'en') {
   ctx.fillStyle = t.ink;
   ctx.font = mono(18, 500); tracked(ctx, 'MIAMI', L + 2, 64, 6);
   ctx.font = '800 64px "Bricolage Grotesque", Arial, sans-serif'; ctx.fillText('versum', L - 2, 126);
-  ctx.font = mono(23);
+  ctx.font = mono(23); ctx.fillStyle = small;
   if (n > 1) tracked(ctx, `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`, R, 126, 1, 'right');
   // rodapé
   tracked(ctx, up(w.made), L, 1241, 2);
   ctx.fillStyle = ctx.strokeStyle = t.accent;
   if (n > 1 && i < n - 1) { tracked(ctx, up(w.swipe), R - 38, 1241, 2, 'right'); arrow(ctx, R - 24, 1233, 22); }
-  else { ctx.fillStyle = t.ink; tracked(ctx, '@MIAMIVERSUM', R, 1241, 1, 'right'); }
+  else { ctx.fillStyle = small; tracked(ctx, '@MIAMIVERSUM', R, 1241, 1, 'right'); }
 
   const text = up((slide.headline || '').trim()), cut = turnAt(text), title = cut ? `${text.slice(0, cut)}\n${text.slice(cut).trim()}` : text;
   const cta = img && n > 1 && i === n - 1 && !`${slide.headline} ${slide.body}`.toLowerCase().includes(LINK);
@@ -163,14 +160,14 @@ export function drawSlide(canvas, slide, i, n, theme, img, lang = 'en') {
   headline(ctx, lines, size, y, t.ink, t.accent, from);
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   if (b) drawBody(ctx, b, y + tall + (img ? 34 : 44), t);
-  if (slide.kicker) { ctx.font = mono(24); ctx.fillStyle = t.ink; tracked(ctx, up(slide.kicker), L, img ? y - size * 0.73 - 34 : 231, 3); }
+  if (slide.kicker) { ctx.font = mono(24); ctx.fillStyle = small; tracked(ctx, up(slide.kicker), L, img ? y - size * 0.73 - 34 : 231, 3); }
   if (cta) {
     ctx.font = mono(29); ctx.fillStyle = t.accent;
     const x = L + tracked(ctx, up(w.talk), L, GRID.b - 44, 1);
     ctx.fillStyle = t.ink; tracked(ctx, ` · ${up(LINK)}`, x, GRID.b - 44, 1);
   }
   if (more) {
-    ctx.font = mono(21); ctx.fillStyle = ctx.strokeStyle = t.ink;
+    ctx.font = mono(21); ctx.fillStyle = ctx.strokeStyle = small;
     const tw = [...up(w.more)].reduce((a, c) => a + ctx.measureText(c).width + 2, 0), bw = tw + 90;
     ctx.lineWidth = 3; ctx.strokeRect(R - bw, 1082, bw, 60);
     tracked(ctx, up(w.more), R - bw + 28, 1119, 2); arrow(ctx, R - 48, 1112, 20);

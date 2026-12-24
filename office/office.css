@@ -162,3 +162,8 @@ th:first-child,td:first-child{text-align:left;padding-left:0;max-width:280px;ove
 .lang button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:6px}
 .gate-card .no{color:#b3200a;font-weight:500;margin:10px 0 0}.gate-card .no:empty{display:none}
 #resend{margin-top:12px}#resend[disabled]{opacity:.6}
+
+/* limites do Instagram e Brand Vault */
+.limits{margin-top:8px;font-size:13px;color:var(--mute)}.limits.over{color:var(--red-ink);font-weight:600}
+.vault .hint{margin:2px 0 8px;font-size:14px}.vault textarea+.field{margin-top:22px}
+.vault .swatch{margin-top:22px}.swatch i{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--red);vertical-align:-2px;margin-right:6px}

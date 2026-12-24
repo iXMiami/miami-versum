@@ -1,5 +1,6 @@
 // Prévia do back-office com dados de exemplo, na memória. Não fala com o banco nem com a Meta.
-import { drawSlide, loadFonts, loadImage, BRAND_PHOTOS } from '../../office/slides.js';
+import { drawSlide, loadFonts, loadImage } from '../../office/slides.js';
+import { BRAND_PHOTOS, LIA_PHOTOS } from '../../office/photos.js';
 import { dayKey, addDays, toast } from '../../office/util.js';
 import { BRAND, RULES } from 'brand';
 
@@ -9,10 +10,10 @@ let n = 0;
 const make = (o) => ({ id: `ex${++n}`, created_at: new Date(now - n * 1000).toISOString(), created_by: 'exemplo', source: 'office', title: '', brief: '', lang: 'en', theme: 'white', slides: [], caption: '', hashtags: [], networks: ['instagram', 'facebook'], status: 'draft', planned_on: null, scheduled_at: null, published_at: null, media: [], results: {}, ...o });
 const out = (o, i) => ({ status: 'published', results: { instagram: { id: `i${i}` }, facebook: { id: `f${i}` } }, ...o });
 
-const night = [S('9:47 PM', 'Your website goes quiet at night', 'Someone is ready to buy. Nobody answers.', BRAND_PHOTOS[0]), S('The moment', 'They have one question', 'It decides whether they call you or the next name on the list.'), S('Today', 'A form is not an answer', 'By the time you read it in the morning, they already hired someone.'), S('Instead', 'A website that talks', 'It welcomes them, answers and takes the request, by voice or text.'), S('Next step', 'Talk to Lia', 'miamiversum.com')];
+const found = [S('GEO', 'Your best client asked AI who to hire', 'Your name was not in the answer.', BRAND_PHOTOS[0]), S('The gap', 'Strong by word of mouth, invisible online', 'The people who know you recommend you. AI has never heard of you.'), S('The structure', 'Built to be understood', 'Clear services, clear pages, one voice.'), S('The strategy', 'Architecture before design', 'First what you stand for. Then how it looks.'), S('Next step', 'Is your name in the answer?', 'If not, let’s talk about why.', LIA_PHOTOS[0])];
 const posts = [
-  make({ title: 'Seu site fica mudo à noite', slides: night, caption: 'Your best customer may show up at 9:47 PM.\n\nThey look around, they have one question, and nobody is there. By morning they have already talked to someone else.\n\nWe build websites that welcome, answer and take the request while you sleep.\n\nTalk to Lia at miamiversum.com', hashtags: ['miamibusiness', 'webdesign', 'customerexperience'], status: 'scheduled', scheduled_at: at(1, 18, 30).toISOString(), media: [{ path: 'x' }] }),
-  make({ title: 'O que é GEO, sem complicar', theme: 'black', slides: [S('GEO', 'Buyers ask AI who to hire', 'Is your business on the list?'), S('The shift', 'They used to search. Now they ask.', 'The shortlist is written before anyone opens your website.'), S('What helps', 'Be easy to understand', 'Clear pages, clear services and answers a machine can read.'), S('Next step', 'See if AI knows your business', 'Talk to Lia at miamiversum.com')], caption: 'Ask ChatGPT who to hire in your area.\n\nDid it name you?', hashtags: ['GEO', 'miamibusiness'], planned_on: dayKey(addDays(now, 3)) }),
+  make({ title: 'Forte no boca a boca, invisível na IA', slides: found, caption: 'Your best client asked AI who to hire. Was your name in the answer?\n\nTalk to Lia at miamiversum.com/lia', hashtags: ['miamibusiness', 'GEO', 'branding'], status: 'scheduled', scheduled_at: at(1, 18, 30).toISOString(), media: [{ path: 'x' }] }),
+  make({ title: 'O que é GEO, sem complicar', theme: 'black', slides: [S('GEO', 'Buyers ask AI who to hire', 'Is your business on the list?'), S('The shift', 'They used to search. Now they ask.', 'The shortlist is written before anyone opens your website.'), S('What helps', 'Be easy to understand', 'Clear pages, clear services and answers a machine can read.'), S('Next step', 'See if AI knows your business', 'Talk to Lia at miamiversum.com/lia')], caption: 'Ask ChatGPT who to hire in your area.\n\nDid it name you?', hashtags: ['GEO', 'miamibusiness'], planned_on: dayKey(addDays(now, 3)) }),
   make({ title: 'Um site em três idiomas', brief: 'Mostrar que em Miami o próximo cliente pode falar espanhol ou português, e que o site pode atender nos três idiomas.', slides: Array.from({ length: 6 }, () => S('', '')).map((s) => ({ ...s, alt: '' })), planned_on: dayKey(addDays(now, 5)) }),
   make(out({ title: 'A cara da sua marca', theme: 'red', slides: [S('Brand identity', 'A brand they recognize'), S('', 'Look. Voice. Character.')], published_at: at(-2, 12).toISOString() }, 1)),
   make(out({ title: 'Filme que move pessoas', slides: [S('Cinematic video', 'Film that moves people', '', BRAND_PHOTOS[1])], published_at: at(-5, 18).toISOString() }, 2)),
@@ -22,6 +23,7 @@ const M = [[1, 1840, 1310, 96, 12, 31, 18], [2, 3120, 2260, 174, 21, 58, 40], [3
 const metrics = M.flatMap(([i, v, r, l, c, s, sh]) => { const post_id = posts[i + 2].id; return [{ post_id, network: 'instagram', views: v, reach: r, likes: l, comments: c, saves: s, shares: sh }, { post_id, network: 'facebook', views: Math.round(v * 0.2), reach: Math.round(r * 0.2), likes: Math.round(l * 0.15), comments: 1, saves: null, shares: 1 }]; });
 const settings = { anthropic: { hint: '…exemplo' }, meta: { page_name: 'Miami Versum', ig_username: 'miamiversum', ig_id: '1', missing: [], expires_at: 0 }, last_sync: { at: at(0, 6, 15).toISOString() } };
 const staff = [{ name: 'Pessoa de exemplo', email: 'equipe@exemplo.com', active: true }];
+const vault = { pillars: 'Estrutura digital completa\nEstratégia consultiva\nGEO', phrases: 'Beautiful by design. Intelligent by nature.', proof: '', use: '', avoid: 'lead generation' };
 const usage = [{ cost_usd: 0.07 }, { cost_usd: 0.06 }, { cost_usd: 0.08 }];
 const files = new Map(), copy = (x) => JSON.parse(JSON.stringify(x)), find = (id) => posts.find((p) => p.id === id);
 const OFF = () => { throw new Error('Isto funciona só no back-office de verdade.'); };
@@ -37,7 +39,7 @@ const POST = '{"title":"","slides":[{"kicker":"","headline":"","body":""}],"capt
 const draft = (d) => {
   if (!Array.isArray(d?.slides) || !d.slides.length) throw new Error('O Claude não conseguiu escrever este post. Tente de novo.');
   const s = (v) => (typeof v === 'string' ? v : '');
-  return { draft: { title: s(d.title), slides: d.slides.slice(0, 10).map((x, i) => ({ kicker: s(x.kicker), headline: s(x.headline), body: s(x.body), alt: s(d.alt?.[i]) })), caption: s(d.caption), hashtags: (d.hashtags || []).map((h) => s(h).replace(/[#\s]/g, '')).filter(Boolean) } };
+  return { draft: { title: s(d.title), slides: d.slides.slice(0, 10).map((x, i) => ({ id: s(x.id), kicker: s(x.kicker), headline: s(x.headline), body: s(x.body), alt: s(d.alt?.[i]) })), caption: s(d.caption), hashtags: (d.hashtags || []).map((h) => s(h).replace(/[#\s]/g, '')).filter(Boolean) } };
 };
 const calls = {
   write: async (b) => draft(await claude(`Write one ${b.count === 1 ? 'single-image post (exactly 1 slide)' : `carousel with exactly ${b.count} slides`} in ${LANG[b.lang]}. Request: ${b.brief}`, POST)),
@@ -49,10 +51,10 @@ const calls = {
     return { items };
   },
   publish: async ({ id }) => { const p = find(id); Object.assign(p, { status: 'published', published_at: new Date().toISOString(), results: Object.fromEntries(p.networks.map((x) => [x, { id: x }])) }); return { ok: true }; },
-  sync: async () => ({}), connect_meta: OFF, connect_anthropic: OFF, disconnect: OFF,
+  sync: async () => ({}), add_staff: async (s) => { staff.push(s); return { ok: true }; }, connect_meta: OFF, connect_anthropic: OFF, disconnect: OFF,
 };
 window.OFFICE_BACKEND = {
-  session: async () => ({ user: { email: 'marcos@miamiversum.com' } }), onSignOut() {}, hasAccess: async () => true, sendCode: async () => {}, verify: async () => {},
+  session: async () => ({ user: { email: 'marcos@miamiversum.com' } }), onSignOut() {}, sendCode: async () => {}, verify: async () => {},
   signOut: async () => {}, role: async () => 'owner',
   posts: async () => copy(posts), createPost: async (p) => { const x = make(copy(p)); posts.unshift(x); return copy(x); },
   createPosts: async (l) => l.map((p) => { const x = make(copy(p)); posts.unshift(x); return x; }),
@@ -61,7 +63,8 @@ window.OFFICE_BACKEND = {
   markPosted: async (id, link) => { Object.assign(find(id), { status: 'published', published_at: new Date().toISOString(), results: { manual: { permalink: link } } }); },
   metrics: async () => metrics, followers: async () => [{ network: 'instagram', day: dayKey(now), followers: 1284 }, { network: 'facebook', day: dayKey(now), followers: 212 }, { network: 'instagram', day: dayKey(addDays(now, -28)), followers: 1197 }, { network: 'facebook', day: dayKey(addDays(now, -28)), followers: 205 }],
   settings: async () => settings, usage: async () => usage,
-  staff: async () => staff, addStaff: async (s) => { staff.push(s); }, removeStaff: async (e) => { staff.splice(staff.findIndex((s) => s.email === e), 1); },
+  vault: async () => vault, saveVault: async (v) => { Object.assign(vault, v); }, unstick: async (id) => { find(id).status = 'failed'; }, cleanFiles: async () => {},
+  staff: async () => staff, removeStaff: async (e) => { staff.splice(staff.findIndex((s) => s.email === e), 1); },
   briefs: async () => [{ company: 'Empresa de exemplo', name: 'Cliente de exemplo', email: 'cliente@exemplo.com', scope: ['Website', 'Brand identity'], created_at: at(-1, 15).toISOString(), data: { objetivo: 'Receber pedidos de orçamento pelo site', idiomas: 'Inglês e espanhol' } }],
   upload: async (path, blob) => { files.set(path, URL.createObjectURL(blob)); return path; }, fileUrl: async (p) => files.get(p) || null,
   call: async (a, b) => calls[a](b || {}),

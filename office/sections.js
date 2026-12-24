@@ -28,6 +28,30 @@ export async function briefs(el) {
   $('#cp', el).onclick = async () => { try { await navigator.clipboard.writeText('https://miamiversum.com/brief/'); toast(t('Link copiado.')); } catch { toast(t('O link é miamiversum.com/brief')); } };
 }
 
+// O que o Claude lê antes de escrever. O servidor junta isto às regras fixas da marca em todo pedido.
+const VAULT = [
+  ['pillars', 'Pilares editoriais', 'Os assuntos que a marca sempre volta a defender, um por linha.', 6],
+  ['phrases', 'Frases do Marcos', 'Frases-assinatura que podem aparecer nos posts, uma por linha.', 5],
+  ['proof', 'Cases e provas', 'Só fatos verdadeiros e que o cliente deixou mostrar. O Claude não inventa nada além disto.', 6],
+  ['use', 'Palavras para usar', 'Uma por linha.', 4],
+  ['avoid', 'Palavras para evitar', 'Uma por linha. Se alguma escapar, o back-office avisa.', 6],
+];
+export async function vault(el) {
+  const data = await app.be.vault();
+  el.innerHTML = `<header class="head"><div><h1>Brand Vault</h1><p>${t('O que o Claude lê antes de escrever qualquer post ou mudança. Só você vê e edita.')}</p></div></header>
+    <form class="write vault">${VAULT.map(([k, l, h, rows]) => `<label class="field" for="v-${k}">${t(l)}</label><p class="hint" id="h-${k}">${t(h)}</p><textarea id="v-${k}" rows="${rows}" maxlength="4000" aria-describedby="h-${k}">${esc(data[k])}</textarea>`).join('')}
+      <p class="hint swatch">${t('A cor da marca, {0}, já está fixa na arte dos slides.', '<i></i>#ff3316')}</p>
+      <div class="acts"><button class="btn">${t('Salvar')}</button></div></form>`;
+  const read = () => Object.fromEntries(VAULT.map(([k]) => [k, $(`#v-${k}`, el).value.trim()]));
+  let saved = JSON.stringify(read());
+  const dirty = () => JSON.stringify(read()) !== saved;
+  const save = async () => { const v = read(); await app.be.saveVault(v); saved = JSON.stringify(v); };
+  const warn = (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } };
+  window.addEventListener('beforeunload', warn);
+  $('form', el).onsubmit = (e) => { e.preventDefault(); busy($('.btn', el), t('Salvando…'), async () => { await save(); toast(t('Brand Vault salvo.')); }); };
+  return async () => { window.removeEventListener('beforeunload', warn); if (dirty()) await save(); };
+}
+
 export async function connections(el) {
   const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
   const [staff, usage] = await Promise.all([app.be.staff(), app.be.usage(month.toISOString())]);
@@ -70,8 +94,8 @@ export async function connections(el) {
   // Dar acesso sempre pede confirmação, com o email por extenso.
   $('#fs', el).onsubmit = (e) => {
     e.preventDefault();
-    const person = { name: $('#sn', el).value.trim(), email: $('#se', el).value.trim().toLowerCase(), active: true };
+    const person = { name: $('#sn', el).value.trim(), email: $('#se', el).value.trim().toLowerCase() };
     const d = dialog(`<h2>${t('Dar acesso a {0}?', esc(person.email))}</h2><p>${t('Essa pessoa vai poder entrar no back-office, criar e publicar posts.')}</p><div class="acts"><button class="btn" id="yes">${t('Dar acesso')}</button><button class="btn ghost" data-close>${t('Cancelar')}</button></div>`);
-    $('#yes', d).onclick = (x) => busy(x.currentTarget, null, async () => { await app.be.addStaff(person); d.close(); toast(t('Acesso liberado. A pessoa entra com o email dela.')); again(); });
+    $('#yes', d).onclick = (x) => busy(x.currentTarget, null, async () => { await app.be.call('add_staff', person); d.close(); toast(t('Acesso liberado. A pessoa entra com o email dela.')); again(); });
   };
 }

@@ -2,12 +2,16 @@
 import { app, go, reload } from './state.js';
 import { $, $$, esc, safeUrl, pad, dayKey, fromDay, addDays, monday, fmtTime, fmtDate, fmtWeekday, fmtFull, fmtNum, toast, busy, dialog, NET, STATUS, LANGS } from './util.js';
 import { t, lang as ui } from './i18n.js';
-import { drawSlide, loadFonts, loadImage, toJpeg, BRAND_PHOTOS, LIA_PHOTOS } from './slides.js';
+import { drawSlide, loadFonts, loadImage, toJpeg } from './slides.js';
+import { BRAND_PHOTOS, LIA_PHOTOS, hasLia, keepPhotos } from './photos.js';
 
 const NETS = Object.keys(NET);
+// Limites do Instagram. O de hashtags caiu de 30 para 5 em dezembro de 2025 e conta também as que estão na legenda.
+const MAX_CAPTION = 2200, MAX_TAGS = 5;
+const fullCaption = (p) => [p.caption, p.hashtags.map((h) => `#${h}`).join(' ')].filter(Boolean).join('\n\n');
+const tagCount = (p) => (fullCaption(p).match(/#[\p{L}\p{N}_]+/gu) || []).length;
 const blank = () => ({ kicker: '', headline: '', body: '', alt: '', image: null });
 // Regra do Marcos: todo carrossel fecha com uma foto grande da Lia, junto do convite. Usa a que apareceu menos nos posts, para variar.
-const hasLia = (s) => LIA_PHOTOS.includes(s.image);
 function withLia(slides) {
   if (slides.length < 3 || slides.some(hasLia)) return slides;
   const used = (u) => app.posts.filter((p) => p.slides.some((s) => s.image === u)).length;
@@ -46,23 +50,24 @@ export function today(el) {
       ${ai() ? '' : `<p><b>Claude.</b> ${t('Sem a chave da Anthropic, os textos são escritos à mão.')} ${connectHint(t('o Claude'))}</p>`}
       ${live() ? '' : `<p><b>${t('Instagram e Facebook')}.</b> ${t('Até conectar, você baixa as imagens e posta pelo celular.')} ${connectHint(t('as redes'))}</p>`}</section>` : ''}
     <section><h2>${t('Esta semana')}</h2>
-      <div class="strip">${week.map((d) => `<a href="#/calendario" class="${d === key ? 'now' : ''}"><small>${fmtWeekday(fromDay(d))}</small><b>${fromDay(d).getDate()}</b><i>${inWeek.filter((p) => when(p) === d).map((p) => `<u class="${p.status}"></u>`).join('')}</i><span class="sr">${inWeek.filter((p) => when(p) === d).length} posts</span></a>`).join('')}</div>
+      <div class="strip">${week.map((d) => `<a href="#/calendario" class="${d === key ? 'now' : ''}"><small>${fmtWeekday(fromDay(d))}</small><b>${fromDay(d).getDate()}</b><i>${inWeek.filter((p) => when(p) === d).map((p) => `<u class="${p.status}"></u>`).join('')}</i><span class="sr">${t('{0} posts', inWeek.filter((p) => when(p) === d).length)}</span></a>`).join('')}</div>
       <p class="sum"><b>${count('published')}</b> ${count('published') === 1 ? t('postado') : t('postados')}, <b>${count('scheduled')}</b> ${count('scheduled') === 1 ? t('agendado') : t('agendados')}${t(' e ')}<b>${count('draft')}</b> ${t('em preparo')}.</p></section>
     <section><h2>${t('Próximos a sair')}</h2>${next.length ? next.slice(0, 6).map((p) => row(p, `${fmtWeekday(p.scheduled_at)}, ${fmtDate(p.scheduled_at)}, ${fmtTime(p.scheduled_at)}`)).join('') : `<p class="none">${t('Nada agendado.')}</p>`}</section>
     <section><h2>${t('Em preparo')}</h2>${drafts.length ? drafts.slice(0, 8).map((p) => row(p, p.planned_on ? t('Para {0}', fmtDate(fromDay(p.planned_on))) : t('Sem data'))).join('') : `<p class="none">${t('Nenhum rascunho. {0} ou crie um post.', `<a href="#/calendario">${t('Planeje a semana')}</a>`)}</p>`}</section>`;
 }
 
 // ------------------------------------------------------------------ criar
+const warnAvoid = (list) => { if (list?.length) toast(t('Revise o texto: usa {0}, que está na sua lista do que evitar.', list.map((x) => `“${x}”`).join(', '))); };
 function writeForm(el, { brief = '', lang = 'en', count = 6, title, lead, onWrite, onBlank }) {
   el.innerHTML = `
     <header class="head"><div><h1>${title}</h1><p>${lead}</p></div></header>
     <form class="write">
-      <label class="field">${t('Sobre o que é o post?')}<textarea id="brief" rows="5" maxlength="4000" placeholder="${t('Ex.: por que uma empresa perde cliente quando ninguém responde o site à noite')}">${esc(brief)}</textarea></label>
+      <label class="field">${t('Sobre o que é o post?')}<textarea id="brief" rows="5" maxlength="4000" placeholder="${t('Ex.: por que empresas fortes no boca a boca ficam invisíveis quando um cliente pergunta à IA quem contratar')}">${esc(brief)}</textarea></label>
       <div class="cols">
         <fieldset class="field"><legend>${t('Formato')}</legend><div class="seg">
           <label><input type="radio" name="fmt" value="many"${count > 1 ? ' checked' : ''}><span>${t('Carrossel')}</span></label>
           <label><input type="radio" name="fmt" value="one"${count > 1 ? '' : ' checked'}><span>${t('Imagem única')}</span></label></div></fieldset>
-        <label class="field" id="nw">Slides<input id="n" type="number" min="2" max="10" value="${count > 1 ? count : 6}"></label>
+        <label class="field" id="nw">${t('Slides')}<input id="n" type="number" min="2" max="10" value="${count > 1 ? count : 6}"></label>
         <label class="field">${t('Idioma do post')}${langSelect('lang', lang)}</label>
       </div>
       ${ai() ? '' : `<p class="hint">${t('O Claude ainda não está conectado.')} ${connectHint(t('o Claude'))}</p>`}
@@ -77,8 +82,8 @@ function writeForm(el, { brief = '', lang = 'en', count = 6, title, lead, onWrit
     if (ai()) busy($('#go', el), t('Escrevendo, leva até um minuto…'), async () => {
       const v = read();
       if (!v.brief) throw new Error(t('Escreva sobre o que é o post.'));
-      const { draft } = await app.be.call('write', { ...v, ui });
-      await onWrite(v, draft);
+      const { draft, avoid } = await app.be.call('write', { ...v, ui });
+      await onWrite(v, draft); warnAvoid(avoid);
     });
   };
   $('#blank', el).onclick = (e) => busy(e.currentTarget, null, () => onBlank(read()));
@@ -103,14 +108,14 @@ export async function editor(el, id) {
   const wasIdea = () => p.brief && !written(p) && !blankOk && p.status === 'draft';
 
   // Salva sozinho, um salvamento de cada vez.
-  let timer, saving = Promise.resolve(), dirty = false;
+  let timer, saving = Promise.resolve(), dirty = false, busySaving = 0;
   const fields = () => ({ title: p.title, slides: p.slides, caption: p.caption, hashtags: p.hashtags, networks: p.networks, theme: p.theme, lang: p.lang, planned_on: p.planned_on, brief: p.brief });
   const flush = () => {
     clearTimeout(timer);
     saving = saving.catch(() => {}).then(async () => {
       if (!dirty) return;
-      dirty = false;
-      try { await app.be.updatePost(id, fields()); state(t('Salvo')); } catch (e) { dirty = true; state(t('Não salvou')); throw e; }
+      dirty = false; busySaving += 1;
+      try { await app.be.updatePost(id, fields()); state(t('Salvo')); } catch (e) { dirty = true; state(t('Não salvou')); throw e; } finally { busySaving -= 1; }
     });
     return saving;
   };
@@ -141,7 +146,8 @@ export async function editor(el, id) {
   const check = () => {
     if (p.slides.some((s) => !s.headline.trim())) throw new Error(t('Tem slide sem título. Escreva ou apague o slide.'));
     if (!p.networks.length) throw new Error(t('Escolha pelo menos uma rede.'));
-    if (`${p.caption}\n\n${p.hashtags.map((h) => `#${h}`).join(' ')}`.length > 2200) throw new Error(t('A legenda passou do limite do Instagram, que é 2.200 letras.'));
+    if (fullCaption(p).length > MAX_CAPTION) throw new Error(t('A legenda passou do limite do Instagram, que é 2.200 letras.'));
+    if (p.networks.includes('instagram') && tagCount(p) > MAX_TAGS) throw new Error(t('O Instagram aceita até {0} hashtags por post, contando as da legenda. Este tem {1}.', MAX_TAGS, tagCount(p)));
   };
 
   function view() {
@@ -164,7 +170,7 @@ export async function editor(el, id) {
       <div class="edit">
         <section class="stage">
           <div class="frame"><button id="prev" aria-label="${t('Slide anterior')}">←</button><canvas id="big" width="1080" height="1350" role="img"></canvas><button id="next" aria-label="${t('Próximo slide')}">→</button></div>
-          <div class="thumbs">${p.slides.map((s, i) => `<button data-i="${i}" aria-label="Slide ${i + 1}"><canvas width="1080" height="1350"></canvas></button>`).join('')}${!locked && p.slides.length < 10 ? `<button id="add" class="add" aria-label="${t('Adicionar slide')}">+</button>` : ''}</div>
+          <div class="thumbs">${p.slides.map((s, i) => `<button data-i="${i}" aria-label="${t('Slide {0}', i + 1)}"><canvas width="1080" height="1350"></canvas></button>`).join('')}${!locked && p.slides.length < 10 ? `<button id="add" class="add" aria-label="${t('Adicionar slide')}">+</button>` : ''}</div>
         </section>
         <fieldset class="panel" ${locked ? 'disabled' : ''}>
           <section id="slide"></section>
@@ -172,7 +178,7 @@ export async function editor(el, id) {
             <div class="seg">${[['white', t('Começa branco')], ['black', t('Começa preto')], ['red', t('Vermelho')]].map(([k, l]) => `<label><input type="radio" name="theme" value="${k}"${p.theme === k ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div></section>
           <section><h2>${t('Legenda')}</h2>
             <textarea id="caption" rows="7" aria-label="${t('Legenda')}" maxlength="2200">${esc(p.caption)}</textarea>
-            <label class="field">Hashtags<input id="tags" value="${esc(p.hashtags.map((h) => `#${h}`).join(' '))}"></label></section>
+            <label class="field">Hashtags<input id="tags" aria-describedby="limits" value="${esc(p.hashtags.map((h) => `#${h}`).join(' '))}"></label><p class="limits" id="limits" role="status"></p></section>
           ${ai() ? `<section><h2>${t('Pedir mudança ao Claude')}</h2><textarea id="ask" rows="2" aria-label="${t('O que mudar')}" placeholder="${t('Ex.: deixe o primeiro slide mais direto')}"></textarea><button type="button" class="btn ghost" id="refine">${t('Mudar')}</button></section>` : ''}
         </fieldset>
       </div>
@@ -184,7 +190,15 @@ export async function editor(el, id) {
     : `<label class="field narrow">${t('Dia no calendário')}<input type="date" id="plan" value="${p.planned_on || ''}"></label><p class="hint">${t('Baixe as imagens, poste pelo celular e marque aqui como postado.')} ${connectHint(t('as redes'))}</p>`}
         <div class="acts small"><button class="link" id="dl">${t('Baixar imagens')}</button><button class="link" id="copy">${t('Copiar legenda')}</button><button class="link" id="mark">${t('Marcar como postado')}</button><button class="link danger" id="del">${t('Apagar post')}</button></div>
       </section>`;
-    wire(locked); slideForm(); draw(true); state(locked ? '' : t('Salvo'));
+    wire(locked); slideForm(); limits(); draw(true); state(locked ? '' : t('Salvo'));
+  }
+
+  // Mostra quanto já foi usado dos limites do Instagram e avisa quando passa.
+  function limits() {
+    const letters = fullCaption(p).length, tags = tagCount(p), ig = p.networks.includes('instagram');
+    const over = letters > MAX_CAPTION || (ig && tags > MAX_TAGS), box = $('#limits', el);
+    box.classList.toggle('over', over);
+    box.textContent = `${t('{0} de {1} letras', fmtNum(letters), fmtNum(MAX_CAPTION))}${ig ? `, ${t('{0} de {1} hashtags', tags, MAX_TAGS)}` : ''}.${over ? ` ${t('Diminua antes de publicar.')}` : ''}`;
   }
 
   function slideForm() {
@@ -227,16 +241,19 @@ export async function editor(el, id) {
     $$('.thumbs [data-i]', el).forEach((b) => { b.onclick = () => move(+b.dataset.i); });
     on('#add', () => { p.slides.splice(cur + 1, 0, blank()); cur += 1; touch(); view(); });
     $('#title', el).oninput = (e) => { p.title = e.target.value; touch(); };
-    $('#caption', el).oninput = (e) => { p.caption = e.target.value; touch(); };
-    $('#tags', el).oninput = (e) => { p.hashtags = e.target.value.split(/[\s,]+/).map((h) => h.replace(/#/g, '')).filter(Boolean); touch(); };
+    $('#caption', el).oninput = (e) => { p.caption = e.target.value; touch(); limits(); };
+    $('#tags', el).oninput = (e) => { p.hashtags = e.target.value.split(/[\s,]+/).map((h) => h.replace(/#/g, '')).filter(Boolean); touch(); limits(); };
     $$('[name=theme]', el).forEach((r) => { r.onchange = () => { p.theme = r.value; touch(); draw(true); }; });
-    $$('.checks input', el).forEach((c) => { c.onchange = () => { p.networks = $$('.checks input:checked', el).map((x) => x.value); touch(); }; });
+    $$('.checks input', el).forEach((c) => { c.onchange = () => { p.networks = $$('.checks input:checked', el).map((x) => x.value); touch(); limits(); }; });
     const plan = $('#plan', el); if (plan) plan.onchange = () => { p.planned_on = plan.value || null; touch(); };
     on('#refine', (e) => busy(e.currentTarget, t('Mudando, leva até um minuto…'), async () => {
       const instruction = $('#ask', el).value.trim();
       if (!instruction) throw new Error(t('Escreva o que mudar.'));
-      const { draft } = await app.be.call('refine', { instruction, lang: p.lang, ui, post: { title: p.title, slides: p.slides.map(({ image, ...s }) => s), caption: p.caption, hashtags: p.hashtags } });
-      Object.assign(p, draft, { slides: draft.slides.map((s, i) => ({ ...s, image: p.slides[i]?.image || null })) });
+      // Cada slide vai com um id, e o Claude devolve o mesmo id: é por ele que a foto volta ao slide certo.
+      const before = p.slides.map((s, i) => ({ ...s, id: `s${i + 1}` }));
+      const { draft, avoid } = await app.be.call('refine', { instruction, lang: p.lang, ui, post: { title: p.title, slides: before.map(({ image, ...s }) => s), caption: p.caption, hashtags: p.hashtags } });
+      Object.assign(p, draft, { slides: keepPhotos(before, draft.slides) });
+      warnAvoid(avoid);
       cur = Math.min(cur, p.slides.length - 1); touch(); if (el.isConnected) view();
     }));
     on('#unlock', (e) => busy(e.currentTarget, null, async () => { p = await app.be.updatePost(id, { status: 'draft', planned_on: dayKey(p.scheduled_at) }); view(); }));
@@ -247,6 +264,7 @@ export async function editor(el, id) {
       const blobs = await renderAll(), run = Date.now().toString(36);
       const media = await Promise.all(blobs.map(async (b, i) => ({ path: await app.be.upload(`${id}/${run}-${pad(i + 1)}.jpg`, b), alt: [p.slides[i].alt || p.slides[i].headline, hasLia(p.slides[i]) && (LIA_ALT[p.lang] || LIA_ALT.en)].filter(Boolean).join(' ') })));
       p = await app.be.updatePost(id, { status: 'scheduled', scheduled_at: at.toISOString(), media, planned_on: dayKey(at) });
+      tidy();
     };
     on('#sched', (e) => busy(e.currentTarget, t('Preparando as imagens…'), async () => {
       const [h, m] = ($('#h', el).value || '').split(':').map(Number);
@@ -283,17 +301,28 @@ export async function editor(el, id) {
         if (link && !safeUrl(link)) throw new Error(t('O link precisa começar com https://'));
         await flush();
         // Guarda a capa para aparecer em Postados.
-        if (p.slides.every((s) => s.headline.trim()) && p.status !== 'scheduled') { const [b] = await renderAll(); await app.be.updatePost(id, { media: [{ path: await app.be.upload(`${id}/${Date.now().toString(36)}-01.jpg`, b), alt: p.slides[0].alt }] }); }
+        if (p.slides.every((s) => s.headline.trim()) && p.status !== 'scheduled') { const [b] = await renderAll(); p = await app.be.updatePost(id, { media: [{ path: await app.be.upload(`${id}/${Date.now().toString(36)}-01.jpg`, b), alt: p.slides[0].alt }] }); }
         await app.be.markPosted(id, link); d.close(); go('#/publicados');
       }); };
     });
     on('#del', () => {
       const d = dialog(`<h2>${t('Apagar este post?')}</h2><p>${t('Não dá para desfazer.')}</p><div class="acts"><button class="btn" id="yes">${t('Apagar')}</button><button class="btn ghost" data-close>${t('Cancelar')}</button></div>`);
-      $('#yes', d).onclick = (e) => busy(e.currentTarget, null, async () => { clearTimeout(timer); dirty = false; await app.be.deletePost(id); d.close(); go('#/calendario'); });
+      $('#yes', d).onclick = (e) => busy(e.currentTarget, null, async () => { clearTimeout(timer); dirty = false; await app.be.deletePost(id); gone = true; app.be.cleanFiles(id, [], true).catch(console.warn); d.close(); go('#/calendario'); });
     });
   }
+  // Imagens que o post deixou de usar: trocadas, tiradas ou de um agendamento antigo.
+  let gone = false;
+  const tidy = () => { if (!gone) app.be.cleanFiles(id, [...p.media.map((m) => m.path), ...p.slides.map((s) => s.image).filter(Boolean)]).catch(console.warn); };
+  // Fechar a aba ou trocar de app: salva o que falta, e avisa se ainda não terminou.
+  const onLeave = (e) => { if (!dirty && !busySaving) return; flush().catch(() => {}); if (e.type === 'beforeunload') { e.preventDefault(); e.returnValue = ''; } };
+  const onHide = (e) => { if (document.visibilityState === 'hidden') onLeave(e); };
+  window.addEventListener('beforeunload', onLeave); window.addEventListener('pagehide', onLeave); document.addEventListener('visibilitychange', onHide);
   view();
-  return () => flush();
+  return async () => {
+    try { await flush(); if (!gone) tidy(); } finally {
+      window.removeEventListener('beforeunload', onLeave); window.removeEventListener('pagehide', onLeave); document.removeEventListener('visibilitychange', onHide);
+    }
+  };
 }
 
 // ------------------------------------------------------------------ calendário
@@ -342,6 +371,7 @@ const syncButton = (el, again) => {
 };
 const syncNote = () => (app.settings.last_sync ? t('Números de {0}, {1}.', fmtDate(app.settings.last_sync.at), fmtTime(app.settings.last_sync.at)) : '');
 
+const stuck = (p) => p.status === 'publishing' && p.claimed_at && Date.now() - new Date(p.claimed_at) > 5 * 6e4;
 export async function published(el) {
   const list = app.posts.filter((p) => p.status === 'published' || p.status === 'publishing').sort((a, b) => String(b.published_at || '9').localeCompare(String(a.published_at || '9')));
   const metrics = await app.be.metrics();
@@ -355,10 +385,16 @@ export async function published(el) {
     return `<article>${covers[i] ? `<img src="${esc(covers[i])}" alt="${esc(p.media[0]?.alt || '')}" loading="lazy">` : `<div class="noimg">${t('Sem capa')}</div>`}
         <h2>${esc(name(p))}</h2><p>${p.status === 'publishing' ? t('Publicando agora') : `${fmtDate(p.published_at)}, ${fmtTime(p.published_at)}`}${p.results.manual ? t(', postado à mão') : ''}</p>
         ${m.length ? `<dl><div><dt>${t('Visualizações')}</dt><dd>${fmtNum(add(m, (x) => x.views))}</dd></div><div><dt>${t('Interações')}</dt><dd>${fmtNum(add(m, interactions))}</dd></div></dl>` : ''}
+        ${stuck(p) ? `<button class="btn ghost" data-stuck="${p.id}">${t('Destravar')}</button>` : ''}
         ${links.length ? `<p class="links">${links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}</p>` : ''}</article>`;
   }).join('')}</div>` : `<div class="empty"><h2>${t('Nada postado ainda')}</h2><p>${t('Quando um post sair, ele aparece aqui com os números.')}</p><a class="btn" href="#/criar">${t('Criar post')}</a></div>`}`;
   // Capas do Instagram vêm da Meta e o endereço vence: sem ela, mostra o aviso.
   $$('.grid img', el).forEach((i) => { i.onerror = () => { const x = document.createElement('div'); x.className = 'noimg'; x.textContent = t('Sem capa'); i.replaceWith(x); }; });
+  // Destravar não publica nada: o post vai para "Não saiu", e quem decide tentar de novo é a pessoa.
+  $$('[data-stuck]', el).forEach((b) => { b.onclick = () => {
+    const d = dialog(`<h2>${t('Destravar este post?')}</h2><p>${t('Antes, abra o Instagram e o Facebook e veja se ele já saiu. Se saiu, marque como postado na próxima tela. Se não saiu, agende de novo.')}</p><div class="acts"><button class="btn" id="yes">${t('Já conferi, destravar')}</button><button class="btn ghost" data-close>${t('Cancelar')}</button></div>`);
+    $('#yes', d).onclick = (e) => busy(e.currentTarget, null, async () => { await app.be.unstick(b.dataset.stuck); d.close(); go(`#/post/${b.dataset.stuck}`); });
+  }; });
   syncButton(el, () => go('#/publicados'));
 }
 
@@ -384,7 +420,7 @@ export async function numbers(el, _, q) {
     ${all.length || total != null ? `
     <div class="tiles">${tile(t('Visualizações'), add(all, (m) => m.views))}${tile(t('Interações'), add(all, interactions), t('Curtidas, comentários, salvos e compartilhamentos'))}${tile(t('Posts no período'), posts.length)}${tile(t('Seguidores'), total, delta != null ? t('{0} no período', `${delta >= 0 ? '+' : '−'}${fmtNum(Math.abs(delta))}`) : '')}</div>
     ${top.length ? `<section><h2>${t('Posts mais vistos')}</h2><div class="bars">${top.map((x) => `<div class="bar" tabindex="0"><span>${esc(name(x.p))}</span><div><i style="width:${Math.max(0.5, x.v / max * 100)}%"></i><b>${fmtNum(x.v)}</b></div><p class="tip">${t('{0}. {1} de alcance, {2} interações.', fmtDate(x.p.published_at), fmtNum(add(x.m, (m) => m.reach)), fmtNum(add(x.m, interactions)))}</p></div>`).join('')}</div></section>
-    <section><h2>${t('Todos os números')}</h2><div class="scroll"><table><thead><tr><th>Post</th><th>${t('Data')}</th><th>Views</th><th>${t('Alcance')}</th><th>${t('Curtidas')}</th><th>${t('Coment.')}</th><th>${t('Salvos')}</th><th>${t('Compart.')}</th></tr></thead><tbody>
+    <section><h2>${t('Todos os números')}</h2><div class="scroll"><table><thead><tr><th>${t('Post')}</th><th>${t('Data')}</th><th>${t('Visualizações')}</th><th>${t('Alcance')}</th><th>${t('Curtidas')}</th><th>${t('Coment.')}</th><th>${t('Salvos')}</th><th>${t('Compart.')}</th></tr></thead><tbody>
       ${posts.map((x) => `<tr><td>${esc(name(x.p))}</td><td>${fmtDate(x.p.published_at)}</td>${['views', 'reach', 'likes', 'comments', 'saves', 'shares'].map((k) => { const v = add(x.m, (m) => m[k]); return `<td>${v == null ? '·' : fmtNum(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></section>` : ''}`
     : `<div class="empty"><h2>${t('Ainda sem números')}</h2><p>${live() ? t('Eles chegam uma vez por dia, ou agora se você tocar em Atualizar.') : `${t('Os números vêm direto do Instagram e do Facebook.')} ${connectHint(t('as redes'))}`}</p></div>`}`;
   syncButton(el, () => go(location.hash));

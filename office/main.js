@@ -4,7 +4,7 @@ import { app } from './state.js';
 import { $, $$, esc, toast, busy, fmtTime } from './util.js';
 import { t, setLang, langSwitch } from './i18n.js';
 import { today, create, editor, calendar, published, numbers } from './content.js';
-import { desk, payment, briefs, connections } from './sections.js';
+import { desk, payment, briefs, connections, vault } from './sections.js';
 
 const be = window.OFFICE_BACKEND || createBackend();
 app.be = be; app.open = () => route();
@@ -19,6 +19,7 @@ const ICON = {
   brief: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>',
   pay: '<rect x="3" y="6" width="18" height="13"/><path d="M3 10h18"/>',
   plug: '<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3"/>',
+  vault: '<path d="M6 3h12v18l-6-4-6 4z"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${ICON[n]}</svg>`;
@@ -31,7 +32,8 @@ const ROUTES = {
   numeros: { label: t('Números'), icon: 'chart', view: numbers, group: t('Conteúdo') },
   desk: { label: 'Desk', icon: 'desk', view: desk, group: t('Clientes'), owner: true, full: true },
   briefs: { label: 'Briefs', icon: 'brief', view: briefs, group: t('Clientes'), owner: true },
-  pagamento: { label: t('Pagamento'), icon: 'pay', view: payment, group: t('Clientes'), full: true },
+  pagamento: { label: t('Pagamento'), icon: 'pay', view: payment, group: t('Clientes'), owner: true, full: true },
+  marca: { label: 'Brand Vault', icon: 'vault', view: vault, group: t('Ajustes'), owner: true },
   conexoes: { label: t('Conexões'), icon: 'plug', view: connections, group: t('Ajustes'), owner: true },
   post: { view: editor, parent: 'calendario' },
 };
@@ -50,7 +52,6 @@ function login(email = '') {
     const v = $('#em').value.trim().toLowerCase();
     $('#no').textContent = '';
     busy($('form .btn'), t('Enviando…'), async () => {
-      if (!(await be.hasAccess(v))) { $('#no').textContent = t('Este email não tem acesso. Nenhum código foi enviado.'); return; }
       await be.sendCode(v);
       code(v);
     });
@@ -66,7 +67,7 @@ function code(email) {
   // O servidor só aceita um pedido por minuto: o botão conta o tempo que falta.
   const wait = () => {
     clearInterval(tick);
-    $('#sent').textContent = t('Mandamos um código para {0} às {1}. Só o email mais novo vale.', email, fmtTime(sent));
+    $('#sent').textContent = t('Se {0} tiver acesso, o código chega em instantes. Pedido às {1}. Só o email mais novo vale.', email, fmtTime(sent));
     const show = () => {
       const left = Math.ceil((sent.getTime() + 60e3 - Date.now()) / 1000);
       if (!again.isConnected || left <= 0) clearInterval(tick);
@@ -105,6 +106,8 @@ function shell() {
     </nav>
     <main id="view" tabindex="-1"></main>
     <nav class="tabs" aria-label="${t('Atalhos')}">${['hoje', 'calendario', 'criar', 'publicados'].map((k) => link([k, ROUTES[k]])).join('')}<button id="more" aria-expanded="false">${icon('menu')}<span>Menu</span></button></nav>`;
+  // Leva o foco para a tela sem mexer no endereço, que é a rota.
+  $('.skip').onclick = (e) => { e.preventDefault(); $('#view').focus(); };
   $('#out').onclick = async () => { await be.signOut(); login(); };
   const more = (on) => { $('#side').classList.toggle('open', on); $('#more').setAttribute('aria-expanded', on); };
   $('#more').onclick = () => more(!$('#side').classList.contains('open'));
