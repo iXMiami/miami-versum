@@ -6,14 +6,13 @@ import { drawSlide, loadFonts, loadImage, toJpeg, BRAND_PHOTOS, LIA_PHOTOS } fro
 
 const NETS = Object.keys(NET);
 const blank = () => ({ kicker: '', headline: '', body: '', alt: '', image: null });
-// Regra do Marcos: todo carrossel tem uma foto da Lia num slide do meio. Usa a que apareceu menos nos posts, para variar.
+// Regra do Marcos: todo carrossel fecha com uma foto grande da Lia, junto do convite. Usa a que apareceu menos nos posts, para variar.
 const hasLia = (s) => LIA_PHOTOS.includes(s.image);
 function withLia(slides) {
   if (slides.length < 3 || slides.some(hasLia)) return slides;
   const used = (u) => app.posts.filter((p) => p.slides.some((s) => s.image === u)).length;
   const photo = LIA_PHOTOS.reduce((a, b) => (used(b) < used(a) ? b : a));
-  const mid = Math.floor((slides.length - 1) / 2);
-  return slides.map((s, i) => (i === mid && !s.image ? { ...s, image: photo } : s));
+  return slides.map((s, i) => (i === slides.length - 1 && !s.image ? { ...s, image: photo } : s));
 }
 const LIA_ALT = { en: 'Photo of Lia, Creative Intelligence Executive at Miami Versum.', pt: 'Foto da Lia, Creative Intelligence Executive da Miami Versum.', es: 'Foto de Lia, Creative Intelligence Executive de Miami Versum.' };
 // A Meta devolve o link do Facebook com o número da Página, que o app do iPhone não abre. Com o nome da Página, vale o endereço público.
@@ -129,14 +128,14 @@ export async function editor(el, id) {
       try { img = await imgOf(p.slides[i]); } catch (e) { toast(e.message); }
       if (t !== drawTurn || !el.isConnected) return;
       const th = $$('.thumbs canvas', el)[i];
-      if (th) drawSlide(th, p.slides[i], i, p.slides.length, p.theme, img);
-      if (i === cur && $('#big', el)) drawSlide($('#big', el), p.slides[i], i, p.slides.length, p.theme, img);
+      if (th) drawSlide(th, p.slides[i], i, p.slides.length, p.theme, img, p.lang);
+      if (i === cur && $('#big', el)) drawSlide($('#big', el), p.slides[i], i, p.slides.length, p.theme, img, p.lang);
     }
   }
   async function renderAll() {
     await loadFonts();
     const c = document.createElement('canvas'), out = [];
-    for (let i = 0; i < p.slides.length; i++) { drawSlide(c, p.slides[i], i, p.slides.length, p.theme, await imgOf(p.slides[i])); out.push(await toJpeg(c)); }
+    for (let i = 0; i < p.slides.length; i++) { drawSlide(c, p.slides[i], i, p.slides.length, p.theme, await imgOf(p.slides[i]), p.lang); out.push(await toJpeg(c)); }
     return out;
   }
   const check = () => {
@@ -170,7 +169,7 @@ export async function editor(el, id) {
         <fieldset class="panel" ${locked ? 'disabled' : ''}>
           <section id="slide"></section>
           <section><h2>${t('Visual')}</h2>
-            <div class="seg">${[['white', t('Branco')], ['black', t('Preto')], ['red', t('Vermelho')]].map(([k, l]) => `<label><input type="radio" name="theme" value="${k}"${p.theme === k ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div></section>
+            <div class="seg">${[['white', t('Começa branco')], ['black', t('Começa preto')], ['red', t('Vermelho')]].map(([k, l]) => `<label><input type="radio" name="theme" value="${k}"${p.theme === k ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div></section>
           <section><h2>${t('Legenda')}</h2>
             <textarea id="caption" rows="7" aria-label="${t('Legenda')}" maxlength="2200">${esc(p.caption)}</textarea>
             <label class="field">Hashtags<input id="tags" value="${esc(p.hashtags.map((h) => `#${h}`).join(' '))}"></label></section>

@@ -1,16 +1,15 @@
 // Miami Versum · back-office · desenha os slides na identidade da marca (1080×1350, o 4:5 do Instagram)
 import { t } from './i18n.js';
 export const W = 1080, H = 1350;
-const M = 84;
 const RED = '#ff3316';
 const THEMES = {
-  white: { bg: '#ffffff', ink: '#111111', soft: '#3a3a3a', accent: RED },
-  black: { bg: '#111111', ink: '#ffffff', soft: '#d6d6d6', accent: RED },
-  red: { bg: RED, ink: '#ffffff', soft: '#ffffff', accent: '#111111' },
-  photo: { bg: '#111111', ink: '#ffffff', soft: '#f0f0f0', accent: '#ffffff' },
+  white: { bg: '#ffffff', ink: '#111111', soft: '#111111', accent: RED, line: 'rgba(17,17,17,.3)' },
+  black: { bg: '#111111', ink: '#ffffff', soft: '#ffffff', accent: RED, line: 'rgba(255,255,255,.32)' },
+  red: { bg: RED, ink: '#ffffff', soft: '#ffffff', accent: '#111111', line: 'rgba(255,255,255,.55)' },
+  photo: { bg: '#111111', ink: '#ffffff', soft: '#ffffff', accent: RED, line: 'rgba(255,255,255,.4)' },
 };
 // Fotos da Lia já no formato do slide: rosto em cima, espaço para o texto embaixo.
-export const LIA_PHOTOS = ['lia-wynwood.webp', 'lia-baia.webp', 'lia-preto.webp', 'lia-cinza.webp'].map((f) => `/work/office/${f}`);
+export const LIA_PHOTOS = ['lia-skyline.webp', 'lia-escritorio.webp', 'lia-carro.webp', 'lia-mural.webp'].map((f) => `/work/office/${f}`);
 // Fotos da marca que já estão no site.
 export const BRAND_PHOTOS = ['hero-lia-miami.webp', 'hero-office.webp', 'hero-residence.webp', 'founder.webp'].map((f) => `/work/v2/${f}`);
 
@@ -60,56 +59,121 @@ function fit(ctx, text, max, maxH, from, to) {
   }
 }
 
-export function drawSlide(canvas, slide, i, n, theme, img) {
+// Medidas da arte: uma grade tracejada que continua de um slide para o outro, e o texto dentro dela.
+const GRID = { l: 64, r: W - 64, t: 154, b: 1183 };
+const L = 107, R = W - 107;
+const WORDS = {
+  en: { made: 'Built in Miami', swipe: 'Swipe', more: 'Keep reading', talk: 'Talk to Lia' },
+  pt: { made: 'Feito em Miami', swipe: 'Arraste', more: 'Continue lendo', talk: 'Fale com a Lia' },
+  es: { made: 'Hecho en Miami', swipe: 'Desliza', more: 'Sigue leyendo', talk: 'Habla con Lia' },
+};
+const mono = (size, weight = 500) => `${weight} ${size}px "IBM Plex Mono", monospace`;
+const LINK = 'miamiversum.com/lia';
+
+// Branco e preto se alternam a cada slide; o vermelho vale para o carrossel todo.
+const themeOf = (theme, i) => (theme === 'red' ? THEMES.red : THEMES[(theme === 'black') === (i % 2 === 0) ? 'black' : 'white']);
+
+function arrow(ctx, x, y, w) {
+  ctx.lineWidth = 3; ctx.setLineDash([]); ctx.beginPath();
+  ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.moveTo(x + w - 7, y - 7); ctx.lineTo(x + w, y); ctx.lineTo(x + w - 7, y + 7); ctx.stroke();
+}
+function grid(ctx, t) {
+  ctx.save();
+  ctx.strokeStyle = t.line; ctx.lineWidth = 2; ctx.setLineDash([9, 6]); ctx.beginPath();
+  for (const x of [GRID.l, GRID.r]) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+  for (const y of [GRID.t, GRID.b]) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = t.accent;
+  for (const x of [GRID.l, GRID.r]) for (const y of [GRID.t, GRID.b]) { ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+// Onde a frase vira: depois da penúltima frase ou da última vírgula. Dali em diante o título sai em destaque, em linha nova.
+function turnAt(text) {
+  const ends = [...text.matchAll(/[.?!:](?=\s+\S)/g)].map((m) => m.index + 1);
+  return ends.length ? ends.at(-1) : text.lastIndexOf(', ') + 1;
+}
+const letters = (s) => s.replace(/\s/g, '').length;
+function headline(ctx, lines, size, y, ink, accent, from) {
+  let seen = 0;
+  lines.forEach((l, k) => {
+    let x = L - size * 0.04;
+    for (const word of l.split(/( )/)) {
+      ctx.fillStyle = seen >= from ? accent : ink;
+      ctx.fillText(word, x, y + k * size * 0.95);
+      x += ctx.measureText(word).width; seen += word.replace(/\s/g, '').length;
+    }
+  });
+}
+// Texto de apoio. Várias linhas viram lista numerada.
+function bodyOf(ctx, text, maxH) {
+  const items = String(text).split('\n').map((l) => l.trim()).filter(Boolean), list = items.length > 1, pad = list ? 70 : 0;
+  for (let size = 38; ; size -= 2) {
+    ctx.font = `500 ${size}px Inter, Arial, sans-serif`;
+    const rows = items.map((l) => wrap(ctx, l, R - L - pad)), lh = size * 1.32, gap = list ? size * 0.5 : 0;
+    const h = rows.flat().length * lh + (rows.length - 1) * gap;
+    if (h <= maxH || size <= 24) return { size, rows, lh, gap, h, pad, list };
+  }
+}
+function drawBody(ctx, b, y, t) {
+  let top = y;
+  b.rows.forEach((r, k) => {
+    if (b.list) { ctx.font = mono(b.size * 0.68, 500); ctx.fillStyle = t.accent; ctx.fillText(String(k + 1).padStart(2, '0'), L, top + b.size); }
+    ctx.font = `500 ${b.size}px Inter, Arial, sans-serif`; ctx.fillStyle = t.soft;
+    r.forEach((l) => { ctx.fillText(l, L + b.pad, top + b.size); top += b.lh; });
+    top += b.gap;
+  });
+}
+
+export function drawSlide(canvas, slide, i, n, theme, img, lang = 'en') {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
-  const t = img ? THEMES.photo : THEMES[theme] || THEMES.white;
+  const t = img ? THEMES.photo : themeOf(theme, i), w = WORDS[lang] || WORDS.en, up = (s) => s.toLocaleUpperCase();
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = t.bg; ctx.fillRect(0, 0, W, H);
   if (img) {
-    const k = Math.max(W / img.width, H / img.height), w = img.width * k, h = img.height * k;
-    ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+    const k = Math.max(W / img.width, H / img.height), iw = img.width * k, ih = img.height * k;
+    ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(.2, 'rgba(0,0,0,.05)'); g.addColorStop(.42, 'rgba(0,0,0,.05)'); g.addColorStop(.62, 'rgba(0,0,0,.66)'); g.addColorStop(1, 'rgba(0,0,0,.92)');
+    g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(.16, 'rgba(0,0,0,.08)'); g.addColorStop(.42, 'rgba(0,0,0,.05)'); g.addColorStop(.62, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,.94)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
+  grid(ctx, t);
   // topo: logo e número
   ctx.fillStyle = t.ink;
-  ctx.font = '500 15px "IBM Plex Mono", monospace'; tracked(ctx, 'MIAMI', M + 4, M + 12, 6);
-  ctx.font = '800 60px "Bricolage Grotesque", Arial, sans-serif'; ctx.fillText('versum', M, M + 60);
-  if (n > 1) {
-    ctx.font = '500 26px "IBM Plex Mono", monospace';
-    tracked(ctx, `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}`, W - M, M + 50, 2, 'right');
-  }
+  ctx.font = mono(18, 500); tracked(ctx, 'MIAMI', L + 2, 64, 6);
+  ctx.font = '800 64px "Bricolage Grotesque", Arial, sans-serif'; ctx.fillText('versum', L - 2, 126);
+  ctx.font = mono(23);
+  if (n > 1) tracked(ctx, `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`, R, 126, 1, 'right');
   // rodapé
-  ctx.font = '500 26px "IBM Plex Mono", monospace'; ctx.fillStyle = t.ink;
-  tracked(ctx, '@miamiversum', M, H - M, 1);
-  if (n > 1 && i < n - 1) {
-    ctx.strokeStyle = t.accent; ctx.lineWidth = 5; ctx.beginPath();
-    const y = H - M - 9, x = W - M;
-    ctx.moveTo(x - 74, y); ctx.lineTo(x, y); ctx.moveTo(x - 22, y - 20); ctx.lineTo(x, y); ctx.lineTo(x - 22, y + 20); ctx.stroke();
-  }
-  // texto, apoiado embaixo; com foto, fica na metade de baixo para não cobrir o rosto
-  const max = W - M * 2;
-  let y = H - M - 110;
-  if (slide.body) {
-    let size = img ? 36 : 40, lines;
-    for (;; size -= 2) { ctx.font = `500 ${size}px Inter, Arial, sans-serif`; lines = wrap(ctx, slide.body, max - 40); if (lines.length * size * 1.42 <= (img ? 210 : 420) || size <= 24) break; }
-    ctx.fillStyle = t.soft;
-    y -= (lines.length - 1) * size * 1.42;
-    lines.forEach((l, k) => ctx.fillText(l, M, y + k * size * 1.42));
-    y -= size + 58;
-  }
-  const { size, lines } = fit(ctx, (slide.headline || '').toLocaleUpperCase(), max, y - (img ? 730 : 300), !img && i === 0 ? 172 : 132, 40);
-  ctx.fillStyle = t.ink;
-  y -= (lines.length - 1) * size * 0.98;
-  lines.forEach((l, k) => ctx.fillText(l, M - size * 0.04, y + k * size * 0.98));
+  tracked(ctx, up(w.made), L, 1241, 2);
+  ctx.fillStyle = ctx.strokeStyle = t.accent;
+  if (n > 1 && i < n - 1) { tracked(ctx, up(w.swipe), R - 38, 1241, 2, 'right'); arrow(ctx, R - 24, 1233, 22); }
+  else { ctx.fillStyle = t.ink; tracked(ctx, '@MIAMIVERSUM', R, 1241, 1, 'right'); }
+
+  const text = up((slide.headline || '').trim()), cut = turnAt(text), title = cut ? `${text.slice(0, cut)}\n${text.slice(cut).trim()}` : text;
+  const cta = img && n > 1 && i === n - 1 && !`${slide.headline} ${slide.body}`.toLowerCase().includes(LINK);
+  const b = slide.body ? bodyOf(ctx, slide.body, img ? 160 : 330) : null;
+  const more = !img && n > 1 && i === 0, bottom = more ? 1040 : 1130;
+  // com foto, o texto se apoia embaixo para não cobrir o rosto; sem foto, começa no alto
+  const room = img ? 300 : bottom - 322 - (b ? b.h + 44 : 0);
+  const { size, lines } = fit(ctx, title, R - L, room, img ? 88 : 172, 40);
+  // sem virada na frase, o destaque é a última linha
+  const from = cut ? letters(text.slice(0, cut)) : lines.length > 1 ? letters(lines.slice(0, -1).join('')) : letters(text.slice(0, text.lastIndexOf(' ') + 1)), tall = (lines.length - 1) * size * 0.95;
+  let y = 322 + size * 0.73;
+  if (img) y = GRID.b - 48 - (cta ? 74 : 0) - (b ? b.h + 34 : 0) - tall;
+  headline(ctx, lines, size, y, t.ink, t.accent, from);
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-  if (slide.kicker) {
-    ctx.font = '500 26px "IBM Plex Mono", monospace'; ctx.fillStyle = t.accent;
-    const ky = y - size * 0.74 - 42;
-    ctx.fillRect(M, ky - 17, 14, 14);
-    tracked(ctx, slide.kicker.toLocaleUpperCase(), M + 32, ky, 4);
+  if (b) drawBody(ctx, b, y + tall + (img ? 34 : 44), t);
+  if (slide.kicker) { ctx.font = mono(24); ctx.fillStyle = t.ink; tracked(ctx, up(slide.kicker), L, img ? y - size * 0.73 - 34 : 231, 3); }
+  if (cta) {
+    ctx.font = mono(29); ctx.fillStyle = t.accent;
+    const x = L + tracked(ctx, up(w.talk), L, GRID.b - 44, 1);
+    ctx.fillStyle = t.ink; tracked(ctx, ` · ${up(LINK)}`, x, GRID.b - 44, 1);
+  }
+  if (more) {
+    ctx.font = mono(21); ctx.fillStyle = ctx.strokeStyle = t.ink;
+    const tw = [...up(w.more)].reduce((a, c) => a + ctx.measureText(c).width + 2, 0), bw = tw + 90;
+    ctx.lineWidth = 3; ctx.strokeRect(R - bw, 1082, bw, 60);
+    tracked(ctx, up(w.more), R - bw + 28, 1119, 2); arrow(ctx, R - 48, 1112, 20);
   }
 }
 export const toJpeg = (canvas) => new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error(t('Não consegui gerar a imagem.')))), 'image/jpeg', 0.92));
