@@ -44,13 +44,15 @@ async function run(btn, id, read) {
   } catch (e) { e.audit = id; throw e; }
 }
 
-export const audit = (el, id) => (id ? editor(el, id) : list(el));
+export const audit = (el, id, query) => (id ? editor(el, id) : list(el, query?.get('lead')));
 
-async function list(el) {
-  const rows = await app.be.audits();
+// Vindo de um lead, o formulário já chega preenchido e a auditoria fica ligada a ele.
+async function list(el, from) {
+  const [rows, lead] = await Promise.all([app.be.audits(), /^[0-9a-f-]{36}$/i.test(from || '') ? app.be.lead(from) : null]);
+  const bind = (id) => lead && app.be.saveLead(lead.id, { audit_id: id }).catch((e) => toast(e.message));
   el.innerHTML = `<header class="head"><div><h1>${t('Auditoria')}</h1><p>${t('Cole o site de um prospect. O servidor lê até 8 páginas e faz as medições, a IA responde quem ela indicaria, e o Claude escreve só o que tem prova. Leva de dois a quatro minutos.')}</p></div></header>
-    ${app.settings.anthropic ? `<form class="write"><label class="field">${t('Site')}<input id="u" required maxlength="500" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="empresa.com"></label>
-      <div class="cols"><label class="field">${t('Empresa')}<input id="c" maxlength="120" placeholder="${t('Opcional')}"></label><label class="field">${t('Cidade')}<input id="ci" maxlength="80" placeholder="${t('Opcional')}"></label><label class="field">${t('Nicho')}<input id="n" maxlength="120" placeholder="${t('Opcional')}"></label>
+    ${app.settings.anthropic ? `<form class="write"><label class="field">${t('Site')}<input id="u" required maxlength="500" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="empresa.com" value="${esc(lead?.website)}"></label>
+      <div class="cols"><label class="field">${t('Empresa')}<input id="c" maxlength="120" value="${esc(lead?.company.slice(0, 120))}" placeholder="${t('Opcional')}"></label><label class="field">${t('Cidade')}<input id="ci" maxlength="80" value="${esc(lead?.city?.slice(0, 80))}" placeholder="${t('Opcional')}"></label><label class="field">${t('Nicho')}<input id="n" maxlength="120" value="${esc(lead?.category?.slice(0, 120))}" placeholder="${t('Opcional')}"></label>
       <label class="field">${t('Idioma do diagnóstico')}<select id="l">${Object.entries(LANGS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label></div>
       <div class="acts"><button class="btn">${t('Gerar auditoria')}</button></div></form>` : `<p>${t('O Claude ainda não está conectado.')} <a href="#/conexoes">${t('Abrir Conexões')}</a></p>`}
     <section><h2>${t('Auditorias')}</h2>${rows.length ? rows.map((a) => `<a class="row" href="#/auditoria/${a.id}"><b>${esc(a.company)}</b><span>${esc(host(a.url))}, ${fmtDate(a.created_at)}</span><span class="chip ${a.status}">${PROPOSAL[a.status]}</span></a>`).join('') : `<p class="none">${t('Nenhuma auditoria ainda.')}</p>`}</section>`;
@@ -61,9 +63,10 @@ async function list(el) {
     busy(btn, t('Preparando…'), async () => {
       try {
         const r = await run(btn, null, { url: $('#u', f).value, company: $('#c', f).value, city: $('#ci', f).value, niche: $('#n', f).value, lang: $('#l', f).value });
+        await bind(r.id);
         if (el.isConnected) go(`#/auditoria/${r.id}`);
         warnAvoid(r.avoid);
-      } catch (x) { if (x.audit && el.isConnected) go(`#/auditoria/${x.audit}`); throw x; }
+      } catch (x) { if (x.audit) await bind(x.audit); if (x.audit && el.isConnected) go(`#/auditoria/${x.audit}`); throw x; }
     });
   };
 }

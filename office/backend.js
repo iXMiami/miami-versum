@@ -71,6 +71,17 @@ export function createBackend(url = URL_, key = KEY) {
     audit: (id) => get(sb.from('office_audits').select('id,token,url,company,city,niche,lang,status,data,amount,created_at,sent_at,viewed_at,paid_at,pay_receipt').eq('id', id).maybeSingle()),
     saveAudit: (id, patch) => get(sb.from('office_audits').update(patch).eq('id', id).select().single()),
     deleteAudit: (id) => get(sb.from('office_audits').delete().eq('id', id)),
+    leads: () => all(() => sb.from('office_leads').select('id,search_id,segment,company,category,address,city,phone,phone_kind,website,email,contact,rating,reviews,score,fit,why,stage,next_action,next_action_date,estimated_value,final_value,contacted_at').order('id')),
+    leadSearches: () => get(sb.from('office_lead_searches').select('id,segment,kind,area,status,found,added,created_at').order('created_at', { ascending: false }).limit(200)),
+    lead: (id) => get(sb.from('office_leads').select('*').eq('id', id).maybeSingle()),
+    leadEvents: (id) => get(sb.from('office_lead_events').select('id,at,kind,body').eq('lead_id', id).order('at', { ascending: false }).order('id', { ascending: false }).limit(300)),
+    async saveLead(id, patch) {
+      const rows = await get(sb.from('office_leads').update(patch).eq('id', id).select('id'));
+      if (!rows.length) throw new Error(t('Este lead não existe mais.'));
+    },
+    deleteLead: (id) => get(sb.from('office_leads').delete().eq('id', id)),
+    addLeadEvent: (e) => get(sb.from('office_lead_events').insert(e)),
+    dropLeadEvent: (id) => get(sb.from('office_lead_events').delete().eq('id', id)),
     unstick: (id) => get(sb.rpc('office_unstick', { p_id: id })),
     settings: () => get(sb.rpc('office_status')),
     vault: async () => (await get(sb.from('office_vault').select('data').maybeSingle()))?.data || {},
