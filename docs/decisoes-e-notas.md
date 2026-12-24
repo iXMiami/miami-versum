@@ -8,7 +8,7 @@ Registro do que foi decidido. Adicione no topo, com data.
 - Chaves da Meta e do Claude são coladas na tela Conexões e ficam no cofre do banco. Nunca no repositório nem no navegador.
 - Publicação pela API oficial da Meta. Testado só com Meta e Claude simulados; falta o teste com as contas de verdade.
 - O banco e a função ficam no repositório privado do portal (iXMiami/miami-ix-production, branch claude/versum-office). Aqui fica só o site, porque este repositório é público.
-- Nada disso está no ar. Só com o ok do Marcos.
+- Banco e função no ar em 23/12 à noite, com o ok do Marcos. O site sai no zip deploy-2026-12-23-back-office.zip, que o Marcos arrasta no Netlify.
 - scripts/ e docs/ não entram no zip do site.
 
 ## 16/12/2026
