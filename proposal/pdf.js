@@ -17,7 +17,17 @@ const STYLE = {
 };
 
 // sections: [{ h, blocks: [{ kind, text, url?, mark?, rule?, gap? }] }]. Blocos com "keep" ficam junto do bloco seguinte.
-export function build({ title, file, side, sections }) {
+// Se a última página ficar quase vazia, tenta de novo com um pouco menos de espaço entre as linhas. Se nem assim couber, vale o normal.
+export function build(content) {
+  const first = compose(content, 1);
+  if (!first.loose) return first.doc.output('blob');
+  for (const k of [0.96, 0.92, 0.88]) {
+    const tight = compose(content, k);
+    if (tight.pages < first.pages) return tight.doc.output('blob');
+  }
+  return first.doc.output('blob');
+}
+function compose({ title, file, side, sections }, k) {
   const doc = new globalThis.jspdf.jsPDF({ unit: 'pt', format: 'letter', compress: true, putOnlyUsedFonts: true });
   for (const [name, data] of Object.entries(fonts)) { doc.addFileToVFS(`${name}.ttf`, data); doc.addFont(`${name}.ttf`, name, 'normal'); }
   doc.setProperties({ title: file, author: 'Miami Versum', creator: 'miamiversum.com' });
@@ -52,21 +62,21 @@ export function build({ title, file, side, sections }) {
   put('versum', M, y + 13, { font: 'logo', size: 22, color: INK, tight: -0.02 });
   const sideStyle = { ...STYLE.note, size: 9.5 }, sideLine = wrap(side, sideStyle, 300)[0] || '';
   put(sideLine, PAGE.w - M - width(sideLine, sideStyle), y + 13, sideStyle);
-  y += 27; rule(y); y += 64;
+  y += 27; rule(y); y += 64 * k;
   for (const l of wrap(title, STYLE.h1, 420)) { put(l, M, y, STYLE.h1); y += STYLE.h1.lead; }
   y += 14;
 
   for (const sec of sections) {
     const blocks = sec.blocks.map((b) => {
-      const s = STYLE[b.kind], indent = b.mark ? 18 : 0;
-      return { ...b, s, indent, gap: b.gap ?? 0, lines: wrap(b.text, s, W - indent) };
+      const s = { ...STYLE[b.kind], lead: STYLE[b.kind].lead * k }, indent = b.mark ? 18 : 0;
+      return { ...b, s, indent, gap: (b.gap ?? 0) * k, lines: wrap(b.text, s, W - indent) };
     }).filter((b) => b.lines.length);
     if (!blocks.length) continue;
     const head = sec.h ? wrap(sec.h, STYLE.h2, COL - 22) : [];
     // Altura mínima para começar um bloco nesta página: duas linhas dele, e do seguinte quando os dois andam juntos.
     const need = (i) => { const b = blocks[i]; return b.keep && blocks[i + 1] ? b.gap + b.lines.length * b.s.lead + need(i + 1) : b.gap + Math.min(b.lines.length, 2) * b.s.lead; };
-    if (y + 26 + Math.max(need(0), head.length * STYLE.h2.lead) > END) turn();
-    else { if (sec.h) rule(y); y += 26; }
+    if (y + 26 * k + Math.max(need(0), head.length * STYLE.h2.lead) > END) turn();
+    else { if (sec.h) rule(y); y += 26 * k; }
     head.forEach((l, i) => put(l, M, y + i * STYLE.h2.lead, STYLE.h2));
     const floor = y + (head.length - 1) * STYLE.h2.lead;
     const page = doc.getNumberOfPages();
@@ -87,7 +97,7 @@ export function build({ title, file, side, sections }) {
     y += 4;
   }
 
-  const total = doc.getNumberOfPages();
+  const total = doc.getNumberOfPages(), loose = total > 1 && y < TOP + 170;
   for (let n = 1; n <= total; n++) {
     doc.setPage(n); rule(PAGE.h - 50);
     const s = { ...STYLE.note, size: 8 }, right = `© ${new Date().getFullYear()} Miami Versum · Miami, FL · ${n}/${total}`;
@@ -95,7 +105,7 @@ export function build({ title, file, side, sections }) {
     doc.link(M, PAGE.h - 44, 110, 14, { url: 'mailto:marcos@miamiversum.com' });
     use(s); put(right, PAGE.w - M - width(right, s), PAGE.h - 34, s);
   }
-  return doc.output('blob');
+  return { doc, pages: total, loose };
 }
 
 export function download(content) {
