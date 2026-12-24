@@ -68,7 +68,7 @@ export function createBackend(url = URL_, key = KEY) {
     radar: () => get(sb.from('office_radar').select('*').order('hits', { ascending: false }).order('last_at', { ascending: false }).order('id')),
     saveRadar: (id, patch) => get(sb.from('office_radar').update(patch).eq('id', id).select().single()),
     audits: () => get(sb.from('office_audits').select('id,company,url,status,created_at').order('created_at', { ascending: false }).limit(200)),
-    audit: (id) => get(sb.from('office_audits').select('*').eq('id', id).maybeSingle()),
+    audit: (id) => get(sb.from('office_audits').select('id,token,url,company,city,niche,lang,status,data,amount,created_at,sent_at,viewed_at,paid_at,pay_receipt').eq('id', id).maybeSingle()),
     saveAudit: (id, patch) => get(sb.from('office_audits').update(patch).eq('id', id).select().single()),
     deleteAudit: (id) => get(sb.from('office_audits').delete().eq('id', id)),
     unstick: (id) => get(sb.rpc('office_unstick', { p_id: id })),

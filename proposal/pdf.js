@@ -12,6 +12,7 @@ const STYLE = {
   note: { font: 'inter400', size: 9, lead: 13.5, color: MUTE },
   link: { font: 'inter600', size: 10.5, lead: 16, color: RED },
   pick: { font: 'inter800', size: 21, lead: 25, color: RED, tight: -0.03 },
+  tag: { font: 'inter600', size: 8.5, lead: 14, color: RED },
   h2: { font: 'inter800', size: 11, lead: 14.5, color: INK, tight: -0.015 },
   h1: { font: 'inter800', size: 32, lead: 34, color: INK, tight: -0.038 },
 };
@@ -27,7 +28,7 @@ export function build(content) {
   }
   return first.doc.output('blob');
 }
-function compose({ title, file, side, sections }, k) {
+function compose({ title, small, file, side, sections }, k) {
   const doc = new globalThis.jspdf.jsPDF({ unit: 'pt', format: 'letter', compress: true, putOnlyUsedFonts: true });
   for (const [name, data] of Object.entries(fonts)) { doc.addFileToVFS(`${name}.ttf`, data); doc.addFont(`${name}.ttf`, name, 'normal'); }
   doc.setProperties({ title: file, author: 'Miami Versum', creator: 'miamiversum.com' });
@@ -63,12 +64,14 @@ function compose({ title, file, side, sections }, k) {
   const sideStyle = { ...STYLE.note, size: 9.5 }, sideLine = wrap(side, sideStyle, 300)[0] || '';
   put(sideLine, PAGE.w - M - width(sideLine, sideStyle), y + 13, sideStyle);
   y += 27; rule(y); y += 64 * k;
-  for (const l of wrap(title, STYLE.h1, 420)) { put(l, M, y, STYLE.h1); y += STYLE.h1.lead; }
+  // Título em frase, comprido, sai menor.
+  const h1 = small ? { ...STYLE.h1, size: 25, lead: 28.5 } : STYLE.h1;
+  for (const l of wrap(title, h1, small ? 470 : 420)) { put(l, M, y, h1); y += h1.lead; }
   y += 14;
 
   for (const sec of sections) {
     const blocks = sec.blocks.map((b) => {
-      const s = { ...STYLE[b.kind], lead: STYLE[b.kind].lead * k }, indent = b.mark ? 18 : 0;
+      const s = { ...STYLE[b.kind], lead: STYLE[b.kind].lead * k, ...(b.soft ? { color: INK } : {}) }, indent = b.mark ? 18 : 0;
       return { ...b, s, indent, gap: (b.gap ?? 0) * k, lines: wrap(b.text, s, W - indent) };
     }).filter((b) => b.lines.length);
     if (!blocks.length) continue;
