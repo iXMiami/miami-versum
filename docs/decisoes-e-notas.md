@@ -2,6 +2,15 @@
 
 Registro do que foi decidido. Adicione no topo, com data.
 
+## 24/12/2026
+- Back-office único em /office (um login, um menu), pedido pelo Marcos. Piloto com Instagram e Facebook; TikTok e X depois. Desk, briefs e pagamento abrem dentro dele.
+- Dono vê tudo; a equipe vê só conteúdo e pagamento.
+- Chaves da Meta e do Claude são coladas na tela Conexões e ficam no cofre do banco. Nunca no repositório nem no navegador.
+- Publicação pela API oficial da Meta. Testado só com Meta e Claude simulados; falta o teste com as contas de verdade.
+- O banco e a função ficam no repositório privado do portal (iXMiami/miami-ix-production, branch claude/versum-office). Aqui fica só o site, porque este repositório é público.
+- Nada disso está no ar. Só com o ok do Marcos.
+- scripts/ e docs/ não entram no zip do site.
+
 ## 16/12/2026
 - Nova visão do Marcos: "Intelligent Digital Experiences". Assinatura "Beautiful by design. Intelligent by nature." e "Designed in Miami. Ready for the world.". Todo site da Versum nasce com IA integrada.
 - Homepage v3 em prévia (branch claude/nova-visao): Hero, Selected Work, In Motion, The Studio, Intelligent Experiences (história das 21h47), Multilingual, Capabilities (6 serviços), Creativity Meets Industry (Baron, Mr. Plastic, Alltool como "Independent Design Concept", separado do portfólio), Process (Discover/Create/Connect), Meet Lia, Contact (nome, empresa, e-mail, telefone opcional), Footer. EN/PT/ES em assets/copy-v3.js.

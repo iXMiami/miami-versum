@@ -1,3 +1,10 @@
 # Commercial previews: never indexed, links not followed (pages stay online at the same URLs)
 /preview/*
   X-Robots-Tag: noindex, nofollow
+# Back-office: fora do Google e sem abrir dentro de outro site
+/office/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Cache-Control: no-cache
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data: https:; connect-src https://yalsbvpprodoyitkikff.supabase.co; frame-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'

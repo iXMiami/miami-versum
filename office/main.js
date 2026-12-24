@@ -1,0 +1,133 @@
+// Miami Versum · back-office · entrada, menu e rotas
+import { createBackend } from './backend.js';
+import { app } from './state.js';
+import { $, $$, esc, toast, busy } from './util.js';
+import { today, create, editor, calendar, published, numbers } from './content.js';
+import { desk, payment, briefs, connections } from './sections.js';
+
+const be = window.OFFICE_BACKEND || createBackend();
+app.be = be; app.open = () => route();
+
+const ICON = {
+  today: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+  cal: '<rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  posted: '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
+  chart: '<path d="M5 20v-7M12 20V5M19 20v-10"/>',
+  desk: '<path d="M4 5h16v11H9l-5 4z"/>',
+  brief: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>',
+  pay: '<rect x="3" y="6" width="18" height="13"/><path d="M3 10h18"/>',
+  plug: '<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+};
+const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${ICON[n]}</svg>`;
+
+const ROUTES = {
+  hoje: { label: 'Hoje', icon: 'today', view: today, group: '' },
+  criar: { label: 'Criar post', icon: 'plus', view: create, group: 'Conteúdo' },
+  calendario: { label: 'Calendário', icon: 'cal', view: calendar, group: 'Conteúdo' },
+  publicados: { label: 'Postados', icon: 'posted', view: published, group: 'Conteúdo' },
+  numeros: { label: 'Números', icon: 'chart', view: numbers, group: 'Conteúdo' },
+  desk: { label: 'Desk', icon: 'desk', view: desk, group: 'Clientes', owner: true, full: true },
+  briefs: { label: 'Briefs', icon: 'brief', view: briefs, group: 'Clientes', owner: true },
+  pagamento: { label: 'Pagamento', icon: 'pay', view: payment, group: 'Clientes', full: true },
+  conexoes: { label: 'Conexões', icon: 'plug', view: connections, group: 'Ajustes', owner: true },
+  post: { view: editor, parent: 'calendario' },
+};
+const LOGO = '<span class="logo"><small>Miami</small>versum</span>';
+const root = $('#root');
+
+// ------------------------------------------------------------------ login
+function gate(html) { root.innerHTML = `<main class="gate"><div class="gate-card">${LOGO}${html}</div></main>`; }
+function login(email = '') {
+  gate(`<h1>Back-office</h1><p>Digite seu email da equipe. Mandamos um código de acesso, sem senha.</p>
+    <form><label class="field">Email<input id="em" type="email" autocomplete="email" autocapitalize="off" required value="${esc(email)}"></label>
+    <button class="btn wide">Enviar código</button></form>`);
+  $('#em').focus();
+  $('form').onsubmit = (e) => {
+    e.preventDefault();
+    const v = $('#em').value.trim().toLowerCase();
+    busy($('form .btn'), 'Enviando…', async () => {
+      if (!(await be.hasAccess(v))) throw new Error('Este email não tem acesso ao back-office.');
+      await be.sendCode(v);
+      code(v);
+    });
+  };
+}
+function code(email) {
+  gate(`<h1>Digite o código</h1><p>Mandamos um código para ${esc(email)}.</p>
+    <form><label class="field">Código<input id="cd" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
+    <button class="btn wide">Entrar</button></form><button class="link" id="other">Usar outro email</button>`);
+  $('#cd').focus();
+  $('#other').onclick = () => login(email);
+  $('form').onsubmit = (e) => { e.preventDefault(); busy($('form .btn'), 'Entrando…', async () => { await be.verify(email, $('#cd').value.trim()); await start(); }); };
+}
+
+// ------------------------------------------------------------------ casca
+function shell() {
+  const items = Object.entries(ROUTES).filter(([, r]) => r.label && (!r.owner || app.role === 'owner'));
+  const groups = [...new Set(items.map(([, r]) => r.group))];
+  const link = ([k, r]) => `<a href="#/${k}" data-k="${k}">${icon(r.icon)}<span>${r.label}</span></a>`;
+  root.innerHTML = `
+    <a class="skip" href="#view">Ir para o conteúdo</a>
+    <nav class="side" id="side" aria-label="Menu do back-office">
+      <a href="#/hoje" class="home" aria-label="Início">${LOGO}</a>
+      ${groups.map((g) => `<div class="grp">${g ? `<p>${g}</p>` : ''}${items.filter(([, r]) => r.group === g).map(link).join('')}</div>`).join('')}
+      <div class="foot"><span title="${esc(app.email)}">${esc(app.email)}</span><button class="link" id="out">Sair</button></div>
+    </nav>
+    <main id="view" tabindex="-1"></main>
+    <nav class="tabs" aria-label="Atalhos">${['hoje', 'calendario', 'criar', 'publicados'].map((k) => link([k, ROUTES[k]])).join('')}<button id="more" aria-expanded="false">${icon('menu')}<span>Menu</span></button></nav>`;
+  $('#out').onclick = async () => { await be.signOut(); login(); };
+  const more = (on) => { $('#side').classList.toggle('open', on); $('#more').setAttribute('aria-expanded', on); };
+  $('#more').onclick = () => more(!$('#side').classList.contains('open'));
+  $('#side').onclick = (e) => { if (e.target.closest('a')) more(false); };
+}
+
+let leave = null, turn = 0;
+async function route() {
+  if (!app.role) return;
+  const mine = ++turn;
+  if (leave) { const fn = leave; leave = null; try { await fn(); } catch (e) { toast(e.message); } }
+  if (mine !== turn) return;
+  const [path, query] = location.hash.replace(/^#\/?/, '').split('?');
+  const [key, arg] = path.split('/');
+  let r = ROUTES[key];
+  if (!r || (r.owner && app.role !== 'owner')) r = ROUTES.hoje;
+  const active = r.parent || Object.keys(ROUTES).find((k) => ROUTES[k] === r);
+  $$('[data-k]').forEach((a) => (a.dataset.k === active ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  // Cada tela recebe um elemento novo: resposta atrasada de uma tela antiga não aparece na atual.
+  const old = $('#view');
+  const el = document.createElement('main');
+  el.id = 'view'; el.tabIndex = -1; el.className = r.full ? 'full' : '';
+  el.innerHTML = '<p class="boot">Carregando…</p>';
+  old.replaceWith(el); window.scrollTo(0, 0);
+  try {
+    if (!r.full) [app.posts, app.settings] = await Promise.all([be.posts(), be.settings()]);
+    if (mine !== turn) return;
+    leave = (await r.view(el, arg, new URLSearchParams(query))) || null;
+  } catch (e) {
+    console.warn(e);
+    el.innerHTML = `<div class="empty"><h2>Não consegui abrir esta tela</h2><p>${esc(e.message)}</p><button class="btn" id="again">Tentar de novo</button></div>`;
+    $('#again', el).onclick = route;
+  }
+}
+
+async function start() {
+  const session = await be.session();
+  if (!session) return login();
+  app.role = await be.role();
+  app.email = session.user.email;
+  if (!app.role) {
+    gate(`<h1>Sem acesso</h1><p>${esc(app.email)} não faz parte da equipe do back-office. Peça acesso ao Marcos.</p><button class="btn wide" id="out">Entrar com outro email</button>`);
+    $('#out').onclick = async () => { await be.signOut(); login(); };
+    return;
+  }
+  shell();
+  route();
+}
+window.addEventListener('hashchange', route);
+be.onSignOut(() => { app.role = null; login(); });
+start().catch((e) => {
+  gate(`<h1>Sem conexão</h1><p>${esc(e.message)}</p><button class="btn wide" id="again">Tentar de novo</button>`);
+  $('#again').onclick = () => location.reload();
+});
