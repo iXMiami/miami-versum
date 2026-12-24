@@ -55,6 +55,8 @@ export function createBackend(url = URL_, key = KEY) {
     markPosted: (id, link) => get(sb.rpc('office_mark_posted', { p_id: id, p_link: link || null })),
     metrics: () => all(() => sb.from('office_metrics_latest').select('*').order('post_id').order('network')),
     followers: () => get(sb.from('office_followers').select('*').order('day', { ascending: false }).limit(400)),
+    spinoff: async (id) => (await get(sb.from('office_spinoffs').select('data').eq('post_id', id).maybeSingle()))?.data || null,
+    saveSpinoff: (id, data) => get(sb.from('office_spinoffs').update({ data }).eq('post_id', id).select().single()),
     unstick: (id) => get(sb.rpc('office_unstick', { p_id: id })),
     settings: () => get(sb.rpc('office_status')),
     vault: async () => (await get(sb.from('office_vault').select('data').maybeSingle()))?.data || {},

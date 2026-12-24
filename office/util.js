@@ -33,6 +33,8 @@ export async function busy(btn, label, fn) {
   catch (e) { console.warn(e); toast(e.message || t('Algo deu errado. Tente de novo.')); return undefined; }
   finally { if (btn.isConnected) { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.innerHTML = old; } }
 }
+// O servidor confere a lista "evitar" do Brand Vault e devolve o que escapou.
+export const warnAvoid = (list) => { if (list?.length) toast(t('Revise o texto: usa {0}, que está na sua lista do que evitar.', list.map((x) => `“${x}”`).join(', '))); };
 export function dialog(html) {
   const d = document.createElement('dialog');
   d.innerHTML = html; document.body.append(d);

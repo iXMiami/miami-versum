@@ -1,8 +1,9 @@
 // Miami Versum · back-office · conteúdo: hoje, criar, editar, calendário, postados e números
 import { app, go, reload } from './state.js';
-import { $, $$, esc, safeUrl, pad, dayKey, fromDay, addDays, monday, fmtTime, fmtDate, fmtWeekday, fmtFull, fmtNum, toast, busy, dialog, NET, STATUS, LANGS } from './util.js';
+import { $, $$, esc, safeUrl, pad, dayKey, fromDay, addDays, monday, fmtTime, fmtDate, fmtWeekday, fmtFull, fmtNum, toast, busy, dialog, warnAvoid, NET, STATUS, LANGS } from './util.js';
 import { t, lang as ui } from './i18n.js';
 import { drawSlide, loadFonts, loadImage, toJpeg } from './slides.js';
+import { canUnfold } from './unfold.js';
 import { BRAND_PHOTOS, LIA_PHOTOS, hasLia, keepPhotos } from './photos.js';
 
 const NETS = Object.keys(NET);
@@ -57,7 +58,6 @@ export function today(el) {
 }
 
 // ------------------------------------------------------------------ criar
-const warnAvoid = (list) => { if (list?.length) toast(t('Revise o texto: usa {0}, que está na sua lista do que evitar.', list.map((x) => `“${x}”`).join(', '))); };
 function writeForm(el, { brief = '', lang = 'en', count = 6, title, lead, onWrite, onBlank }) {
   el.innerHTML = `
     <header class="head"><div><h1>${title}</h1><p>${lead}</p></div></header>
@@ -188,7 +188,7 @@ export async function editor(el, id) {
     ? `${locked ? '' : `<div class="cols"><label class="field">${t('Dia')}<input type="date" id="d" value="${p.planned_on >= dayKey(new Date()) ? p.planned_on : dayKey(addDays(new Date(), 1))}"></label><label class="field">${t('Hora')}<input type="time" id="h" value="${p.scheduled_at ? `${pad(new Date(p.scheduled_at).getHours())}:${pad(new Date(p.scheduled_at).getMinutes())}` : '10:00'}"></label></div>`}
            <div class="acts">${locked ? '' : `<button class="btn" id="sched">${t('Agendar')}</button>`}<button class="btn ghost" id="now">${t('Publicar agora')}</button></div>`
     : `<label class="field narrow">${t('Dia no calendário')}<input type="date" id="plan" value="${p.planned_on || ''}"></label><p class="hint">${t('Baixe as imagens, poste pelo celular e marque aqui como postado.')} ${connectHint(t('as redes'))}</p>`}
-        <div class="acts small"><button class="link" id="dl">${t('Baixar imagens')}</button><button class="link" id="copy">${t('Copiar legenda')}</button><button class="link" id="mark">${t('Marcar como postado')}</button><button class="link danger" id="del">${t('Apagar post')}</button></div>
+        <div class="acts small"><button class="link" id="dl">${t('Baixar imagens')}</button><button class="link" id="copy">${t('Copiar legenda')}</button>${canUnfold(p) ? `<a class="link" href="#/desdobrar/${id}">${t('Desdobrar semana')}</a>` : ''}<button class="link" id="mark">${t('Marcar como postado')}</button><button class="link danger" id="del">${t('Apagar post')}</button></div>
       </section>`;
     wire(locked); slideForm(); limits(); draw(true); state(locked ? '' : t('Salvo'));
   }
@@ -386,7 +386,7 @@ export async function published(el) {
         <h2>${esc(name(p))}</h2><p>${p.status === 'publishing' ? t('Publicando agora') : `${fmtDate(p.published_at)}, ${fmtTime(p.published_at)}`}${p.results.manual ? t(', postado à mão') : ''}</p>
         ${m.length ? `<dl><div><dt>${t('Visualizações')}</dt><dd>${fmtNum(add(m, (x) => x.views))}</dd></div><div><dt>${t('Interações')}</dt><dd>${fmtNum(add(m, interactions))}</dd></div></dl>` : ''}
         ${stuck(p) ? `<button class="btn ghost" data-stuck="${p.id}">${t('Destravar')}</button>` : ''}
-        ${links.length ? `<p class="links">${links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}</p>` : ''}</article>`;
+        ${links.length ? `<p class="links">${links.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}</p>` : ''}${canUnfold(p) ? `<p class="links"><a href="#/desdobrar/${p.id}">${t('Desdobrar semana')}</a></p>` : ''}</article>`;
   }).join('')}</div>` : `<div class="empty"><h2>${t('Nada postado ainda')}</h2><p>${t('Quando um post sair, ele aparece aqui com os números.')}</p><a class="btn" href="#/criar">${t('Criar post')}</a></div>`}`;
   // Capas do Instagram vêm da Meta e o endereço vence: sem ela, mostra o aviso.
   $$('.grid img', el).forEach((i) => { i.onerror = () => { const x = document.createElement('div'); x.className = 'noimg'; x.textContent = t('Sem capa'); i.replaceWith(x); }; });

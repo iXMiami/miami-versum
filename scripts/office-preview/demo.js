@@ -43,6 +43,7 @@ const draft = (d) => {
 };
 const calls = {
   write: async (b) => draft(await claude(`Write one ${b.count === 1 ? 'single-image post (exactly 1 slide)' : `carousel with exactly ${b.count} slides`} in ${LANG[b.lang]}. Request: ${b.brief}`, POST)),
+  unfold: async (b) => ({ data: find(b.id).spinoff = { reel: 'GANCHO (0 a 3 s)\nPeople search with questions now.\n\nCORPO\nAsk an AI who to hire in your field.\n\nCHAMADA\nSave this and try it today.', stories: 'STORY 1\nWho does AI recommend in your field?\nNa tela: enquete\n\nSTORY 2\nWatch: miamiversum.com/watch\nNa tela: link', short: 'Ask an AI who to hire in your field. The answer is your new first page.', caption: 'Save this for your next brand review.' } }),
   refine: async (b) => draft(await claude(`Here is a post in ${LANG[b.lang]}: ${JSON.stringify(b.post)}\nApply this change and keep everything else exactly as it is: ${b.instruction}`, POST)),
   plan: async (b) => {
     const r = await claude(`Plan one week of posts, one per date: ${b.days.join(', ')}. Write title, brief and why in Brazilian Portuguese. Mix carousels and single images. Brief: 1 to 3 sentences. Why: one short sentence.${b.focus ? ` Focus: ${b.focus}` : ''} Do not repeat: ${posts.map((p) => p.title).join('; ')}`, '{"posts":[{"day":"YYYY-MM-DD","format":"carousel|single","title":"","brief":"","why":""}]}');
@@ -63,7 +64,7 @@ window.OFFICE_BACKEND = {
   markPosted: async (id, link) => { Object.assign(find(id), { status: 'published', published_at: new Date().toISOString(), results: { manual: { permalink: link } } }); },
   metrics: async () => metrics, followers: async () => [{ network: 'instagram', day: dayKey(now), followers: 1284 }, { network: 'facebook', day: dayKey(now), followers: 212 }, { network: 'instagram', day: dayKey(addDays(now, -28)), followers: 1197 }, { network: 'facebook', day: dayKey(addDays(now, -28)), followers: 205 }],
   settings: async () => settings, usage: async () => usage,
-  vault: async () => vault, saveVault: async (v) => { Object.assign(vault, v); }, unstick: async (id) => { find(id).status = 'failed'; }, cleanFiles: async () => {},
+  vault: async () => vault, saveVault: async (v) => { Object.assign(vault, v); }, spinoff: async (id) => find(id).spinoff || null, saveSpinoff: async (id, d) => { find(id).spinoff = d; }, unstick: async (id) => { find(id).status = 'failed'; }, cleanFiles: async () => {},
   staff: async () => staff, removeStaff: async (e) => { staff.splice(staff.findIndex((s) => s.email === e), 1); },
   briefs: async () => [{ company: 'Empresa de exemplo', name: 'Cliente de exemplo', email: 'cliente@exemplo.com', scope: ['Website', 'Brand identity'], created_at: at(-1, 15).toISOString(), data: { objetivo: 'Receber pedidos de orçamento pelo site', idiomas: 'Inglês e espanhol' } }],
   upload: async (path, blob) => { files.set(path, URL.createObjectURL(blob)); return path; }, fileUrl: async (p) => files.get(p) || null,

@@ -61,6 +61,13 @@ const EN = {
   // desk, briefs, pagamento
   'Desk dos clientes': 'Client Desk', 'Criar link de pagamento': 'Create payment link', 'Pedidos que chegaram pelo miamiversum.com/brief.': 'Requests that came in through miamiversum.com/brief.', 'Copiar link do brief': 'Copy brief link', 'Contato': 'Contact', 'Responder no Desk': 'Reply in the Desk',
   'Nenhum brief ainda': 'No briefs yet', 'Mande o link do brief para o cliente. A resposta aparece aqui e no Desk.': 'Send the brief link to the client. The answer shows here and in the Desk.', 'Link copiado.': 'Link copied.', 'O link é miamiversum.com/brief': 'The link is miamiversum.com/brief',
+  // desdobrar
+  'Desdobrar semana': 'Turn into a week', 'Desdobrar com o Claude': 'Create with Claude', 'Este post não dá para desdobrar': 'This post cannot be turned into a week', 'Precisa ser um carrossel com texto nos slides.': 'It has to be a carousel with text on its slides.',
+  'Um carrossel, quatro conteúdos': 'One carousel, four pieces', 'O Claude lê este carrossel e escreve um roteiro de Reel, uma sequência de Stories, um post curto e outra legenda. Nada é publicado: você edita e copia.': 'Claude reads this carousel and writes a Reel script, a Stories sequence, a short post and another caption. Nothing is published: you edit and copy.',
+  'Roteiro de Reel': 'Reel script', 'De 30 a 45 segundos, com gancho, corpo e chamada.': '30 to 45 seconds, with a hook, a body and a call to action.', 'Sequência de Stories': 'Stories sequence', 'De 4 a 5 telas, com chamada para o vídeo ou para o direct.': '4 to 5 screens, with a call to the video or to a direct message.',
+  'Post curto': 'Short post', 'Só texto, para o X.': 'Text only, for X.', 'Outra legenda': 'Another caption', 'Pensada para a pessoa salvar e compartilhar.': 'Written to be saved and shared.',
+  'Voltar': 'Back', 'Refazer': 'Redo', 'Refazer tudo?': 'Redo everything?', 'O Claude escreve os quatro de novo, e o que você editou aqui se perde.': 'Claude writes all four again, and your edits here are lost.', 'Copiar': 'Copy', 'Copiado.': 'Copied.', 'Não consegui copiar. Selecione o texto.': 'Could not copy. Select the text.',
+  'O Claude não conseguiu desdobrar este post. Tente de novo.': 'Claude could not turn this post into a week. Try again.',
   // brand vault
   'O que o Claude lê antes de escrever qualquer post ou mudança. Só você vê e edita.': 'What Claude reads before writing any post or change. Only you can see and edit it.',
   'Pilares editoriais': 'Editorial pillars', 'Os assuntos que a marca sempre volta a defender, um por linha.': 'The subjects the brand keeps coming back to, one per line.',

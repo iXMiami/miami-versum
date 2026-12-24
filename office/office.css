@@ -167,3 +167,4 @@ th:first-child,td:first-child{text-align:left;padding-left:0;max-width:280px;ove
 .limits{margin-top:8px;font-size:13px;color:var(--mute)}.limits.over{color:var(--red-ink);font-weight:600}
 .vault .hint{margin:2px 0 8px;font-size:14px}.vault textarea+.field{margin-top:22px}
 .vault .swatch{margin-top:22px}.swatch i{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--red);vertical-align:-2px;margin-right:6px}
+.unfold section{margin-top:26px}.unfold .part{display:flex;justify-content:space-between;align-items:center;gap:12px}.unfold .part label{font-weight:600}.unfold .hint{font-size:14px}
