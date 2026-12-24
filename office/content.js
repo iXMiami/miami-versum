@@ -19,11 +19,13 @@ function withLia(slides) {
   const photo = LIA_PHOTOS.reduce((a, b) => (used(b) < used(a) ? b : a));
   return slides.map((s, i) => (i === slides.length - 1 && !s.image ? { ...s, image: photo } : s));
 }
+// O que o Claude escreveu, pronto para virar post: com os campos de imagem e a foto da Lia no fim.
+export const carousel = (d) => ({ ...d, slides: withLia(d.slides.map((s) => ({ ...blank(), ...s }))) });
 const LIA_ALT = { en: 'Photo of Lia, Creative Intelligence Executive at Miami Versum.', pt: 'Foto da Lia, Creative Intelligence Executive da Miami Versum.', es: 'Foto de Lia, Creative Intelligence Executive de Miami Versum.' };
 // A Meta devolve o link do Facebook com o número da Página, que o app do iPhone não abre. Com o nome da Página, vale o endereço público.
 const openable = (u) => u?.replace(/^https:\/\/www\.facebook\.com\/\d+\/posts\//, 'https://www.facebook.com/miamiversum/posts/');
 const written = (p) => p.slides.some((s) => s.headline);
-const when = (p) => (p.status === 'published' ? dayKey(p.published_at) : p.scheduled_at && p.status !== 'draft' ? dayKey(p.scheduled_at) : p.planned_on);
+export const when = (p) => (p.status === 'published' ? dayKey(p.published_at) : p.scheduled_at && p.status !== 'draft' ? dayKey(p.scheduled_at) : p.planned_on);
 const name = (p) => p.title || p.slides[0]?.headline || t('Post sem nome');
 const live = () => !!app.settings.meta;
 const ai = () => !!app.settings.anthropic;
@@ -93,7 +95,7 @@ export function create(el, _, q) {
   const open = async (v, extra) => { const p = await app.be.createPost({ brief: v.brief, lang: v.lang, planned_on, ...extra }); go(`#/post/${p.id}`); };
   writeForm(el, {
     title: t('Criar post'), lead: planned_on ? t('Para {0}.', esc(fmtFull(fromDay(planned_on)))) : t('Diga o assunto. O Claude escreve os slides e a legenda, e você ajusta.'),
-    onWrite: (v, d) => open(v, { ...d, slides: withLia(d.slides.map((s) => ({ ...blank(), ...s }))) }),
+    onWrite: (v, d) => open(v, carousel(d)),
     onBlank: (v) => open(v, { slides: withLia(Array.from({ length: v.count }, blank)), title: v.brief.slice(0, 60) }),
   });
 }
@@ -155,7 +157,7 @@ export async function editor(el, id) {
       writeForm(el, {
         brief: p.brief, lang: p.lang, count: p.slides.length, title: esc(name(p)),
         lead: p.planned_on ? t('Ideia para {0}.', esc(fmtFull(fromDay(p.planned_on)))) : t('Ideia guardada.'),
-        onWrite: async (v, d) => { Object.assign(p, v, d, { slides: withLia(d.slides.map((s) => ({ ...blank(), ...s }))) }); delete p.count; dirty = true; await flush(); view(); },
+        onWrite: async (v, d) => { Object.assign(p, v, carousel(d)); delete p.count; dirty = true; await flush(); view(); },
         onBlank: async (v) => { Object.assign(p, { brief: v.brief, lang: v.lang, slides: withLia(Array.from({ length: v.count }, blank)) }); blankOk = true; dirty = true; await flush(); view(); },
       });
       return;

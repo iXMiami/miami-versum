@@ -172,3 +172,5 @@ th:first-child,td:first-child{text-align:left;padding-left:0;max-width:280px;ove
 .chip.sent,.chip.viewed{border-color:var(--ink);color:var(--ink)}.chip.paid{background:var(--ink);border-color:var(--ink);color:#fff}.brief .chip{font-style:normal}
 .unfold .setup{margin-top:20px}.setup ul{padding-left:20px;margin-top:8px}.setup input{background:#fff}.setup .btn+.btn{margin-top:14px}
 textarea:disabled,select:disabled,input:disabled{background-color:var(--soft);color:var(--ink);opacity:1;-webkit-text-fill-color:currentColor}
+.radar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 44px;margin-top:12px}.radar section{border-top:1px solid var(--line);padding:24px 0 30px;display:flex;flex-direction:column}
+.radar h2{margin:14px 0 8px;line-height:1.2}.radar p{color:var(--text)}.radar .meta{color:var(--mute);font-size:14px}.radar .meta .chip{margin-right:6px}.radar .acts{margin-top:14px}

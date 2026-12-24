@@ -6,6 +6,7 @@ import { t, setLang, langSwitch } from './i18n.js';
 import { today, create, editor, calendar, published, numbers } from './content.js';
 import { unfold } from './unfold.js';
 import { proposal } from './proposal.js';
+import { radar } from './radar.js';
 import { desk, payment, briefs, connections, vault } from './sections.js';
 
 const be = window.OFFICE_BACKEND || createBackend();
@@ -22,6 +23,7 @@ const ICON = {
   pay: '<rect x="3" y="6" width="18" height="13"/><path d="M3 10h18"/>',
   plug: '<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3"/>',
   vault: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${ICON[n]}</svg>`;
@@ -30,6 +32,7 @@ const ROUTES = {
   hoje: { label: t('Hoje'), icon: 'today', view: today, group: '' },
   criar: { label: t('Criar post'), icon: 'plus', view: create, group: t('Conteúdo') },
   calendario: { label: t('Calendário'), icon: 'cal', view: calendar, group: t('Conteúdo') },
+  radar: { label: t('Radar da Lia'), icon: 'radar', view: radar, group: t('Conteúdo'), owner: true },
   publicados: { label: t('Postados'), icon: 'posted', view: published, group: t('Conteúdo') },
   numeros: { label: t('Números'), icon: 'chart', view: numbers, group: t('Conteúdo') },
   desk: { label: 'Desk', icon: 'desk', view: desk, group: t('Clientes'), owner: true, full: true },

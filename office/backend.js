@@ -7,10 +7,15 @@ const URL_ = 'https://yalsbvpprodoyitkikff.supabase.co';
 const KEY = 'sb_publishable_xZ3m9c07A7NToo4AhmY0Vg_wIuCxlm3';
 const NET_ERR = t('Sem conexão com o servidor. Tente de novo.');
 
+// O navegador corta pedidos quando a página some. Com keepalive o salvamento termina mesmo assim; o limite dele é 64 KB.
+let leaving = false;
+window.addEventListener('pagehide', () => { leaving = true; }); window.addEventListener('pageshow', () => { leaving = false; });
+const lasting = (input, init = {}) => fetch(input, (leaving || document.visibilityState === 'hidden') && init.method === 'PATCH' && typeof init.body === 'string' && new Blob([init.body]).size < 6e4 ? { ...init, keepalive: true } : init);
+
 export function createBackend(url = URL_, key = KEY) {
   const sb = window.supabase.createClient(url, key, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' },
-    global: { headers: { 'x-portal-brand': 'versum' } },
+    global: { headers: { 'x-portal-brand': 'versum' }, fetch: lasting },
   });
   const get = async (q) => {
     const { data, error } = await q;
@@ -60,6 +65,8 @@ export function createBackend(url = URL_, key = KEY) {
     proposals: () => get(sb.from('office_proposals').select('brief_id,status')),
     proposal: (briefId) => get(sb.from('office_proposals').select('*').eq('brief_id', briefId).maybeSingle()),
     saveProposal: (id, patch) => get(sb.from('office_proposals').update(patch).eq('id', id).select().single()),
+    radar: () => get(sb.from('office_radar').select('*').order('hits', { ascending: false }).order('last_at', { ascending: false }).order('id')),
+    saveRadar: (id, patch) => get(sb.from('office_radar').update(patch).eq('id', id).select().single()),
     unstick: (id) => get(sb.rpc('office_unstick', { p_id: id })),
     settings: () => get(sb.rpc('office_status')),
     vault: async () => (await get(sb.from('office_vault').select('data').maybeSingle()))?.data || {},

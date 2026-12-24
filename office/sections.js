@@ -1,7 +1,7 @@
 // Miami Versum · back-office · Desk, pagamento, briefs e conexões
 import { app, go } from './state.js';
 import { t, lang, locale } from './i18n.js';
-import { $, $$, esc, fmtDate, busy, toast, dialog, PROPOSAL } from './util.js';
+import { $, $$, esc, fmtDate, busy, toast, dialog, autosave, PROPOSAL } from './util.js';
 
 // Desk e pagamento são as páginas que já existem, abertas aqui dentro com o mesmo login e sem o topo repetido.
 function inside(el, src, title, css, ready) {
@@ -39,24 +39,21 @@ const VAULT = [
 ];
 export async function vault(el) {
   const data = await app.be.vault();
-  el.innerHTML = `<header class="head"><div><h1>Brand Vault</h1><p>${t('O que o Claude lê antes de escrever qualquer post ou mudança. Só você vê e edita.')}</p></div></header>
+  el.innerHTML = `<header class="head"><div><h1>Brand Vault</h1><p>${t('O que o Claude lê antes de escrever qualquer post ou mudança. Só você vê e edita.')} <span id="saved" role="status"></span></p></div></header>
     <form class="write vault">${VAULT.map(([k, l, h, rows]) => `<label class="field" for="v-${k}">${t(l)}</label><p class="hint" id="h-${k}">${t(h)}</p><textarea id="v-${k}" rows="${rows}" maxlength="4000" aria-describedby="h-${k}">${esc(data[k])}</textarea>`).join('')}
       <p class="hint swatch">${t('A cor da marca, {0}, já está fixa na arte dos slides.', '<i></i>#ff3316')}</p>
       <div class="acts"><button class="btn">${t('Salvar')}</button></div></form>`;
   const read = () => Object.fromEntries(VAULT.map(([k]) => [k, $(`#v-${k}`, el).value.trim()]));
-  let saved = JSON.stringify(read());
-  const dirty = () => JSON.stringify(read()) !== saved;
-  const save = async () => { const v = read(); await app.be.saveVault(v); saved = JSON.stringify(v); };
-  const warn = (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } };
-  window.addEventListener('beforeunload', warn);
-  $('form', el).onsubmit = (e) => { e.preventDefault(); busy($('.btn', el), t('Salvando…'), async () => { await save(); toast(t('Brand Vault salvo.')); }); };
-  return async () => { window.removeEventListener('beforeunload', warn); if (dirty()) await save(); };
+  const auto = autosave(read, app.be.saveVault, (x) => { const s = $('#saved', el); if (s) s.textContent = x; });
+  $('form', el).oninput = auto.touch;
+  $('form', el).onsubmit = (e) => { e.preventDefault(); busy($('.btn', el), t('Salvando…'), async () => { await auto.flush(); toast(t('Brand Vault salvo.')); }); };
+  return auto.stop;
 }
 
 export async function connections(el) {
   const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
   const [staff, usage] = await Promise.all([app.be.staff(), app.be.usage(month.toISOString())]);
-  const { meta, anthropic } = app.settings;
+  const { meta, anthropic, elevenlabs } = app.settings;
   const spent = usage.reduce((a, u) => a + Number(u.cost_usd), 0);
   const again = () => go('#/conexoes');
   el.innerHTML = `<header class="head"><div><h1>${t('Conexões')}</h1><p>${t('As chaves ficam guardadas no cofre do banco. Depois de salvas, ninguém consegue ler por aqui.')}</p></div></header>
@@ -73,11 +70,16 @@ export async function connections(el) {
         <button class="link danger" data-off="meta">${t('Desconectar')}</button>`
     : `<ol><li>${t('Deixe o @miamiversum como conta profissional e ligada à Página do Facebook da Miami Versum.')}</li><li>${t('Em {0}, crie um app do tipo Empresa e publique o app.', '<a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a>')}</li><li>${t('No Gerenciador de Negócios, em Usuários do sistema, crie um usuário, dê acesso à Página, ao Instagram e ao app, e gere um token que não vence.')}</li><li>${t('Cole o token aqui.')}</li></ol>
       <form id="fm"><label class="field">${t('Token da Meta')}<input type="password" autocomplete="off" required></label><button class="btn">${t('Conectar')}</button></form>`}</section>
+    <section class="conn"><h2>ElevenLabs</h2>
+      ${elevenlabs ? `<p class="on">${t('Conectado. Chave com final {0}', esc(elevenlabs.hint))}</p><p>${t('Usada só para ler as conversas da Lia no {0}.', `<a href="#/radar">${t('Radar da Lia')}</a>`)}</p><button class="link danger" data-off="elevenlabs">${t('Desconectar')}</button>`
+    : `<p>${t('Para o Radar da Lia ler as conversas.')}</p><ol><li>${t('Em {0}, crie uma chave chamada “Miami Versum back-office”.', '<a href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener">elevenlabs.io, API Keys</a>')}</li><li>${t('Deixe a chave restrita e marque só a leitura do ElevenAgents.')}</li><li>${t('Cole a chave aqui.')}</li></ol>
+      <form id="fe"><label class="field">${t('Chave da ElevenLabs')}<input type="password" autocomplete="off" required></label><button class="btn">${t('Conectar')}</button></form>`}</section>
     <section class="conn"><h2>${t('Equipe')}</h2><p>${staff.length ? t('Quem está aqui cria, agenda e publica posts. Desk, briefs e conexões continuam só com você.') : t('Hoje só você entra. Quem você colocar aqui cria, agenda e publica posts. Desk, briefs e conexões continuam só com você.')}</p>
       ${staff.map((s) => `<div class="row"><b>${esc(s.name)}</b><span>${esc(s.email)}</span><button class="link danger" data-rm="${esc(s.email)}">${t('Tirar acesso')}</button></div>`).join('')}
       <form id="fs" class="cols"><label class="field">${t('Nome')}<input id="sn" required maxlength="80"></label><label class="field">Email<input id="se" type="email" required></label><button class="btn ghost">${t('Dar acesso')}</button></form></section>`;
 
-  const fa = $('#fa', el), fm = $('#fm', el);
+  const fa = $('#fa', el), fm = $('#fm', el), fe = $('#fe', el);
+  if (fe) fe.onsubmit = (e) => { e.preventDefault(); busy($('.btn', fe), t('Conferindo…'), async () => { await app.be.call('connect_elevenlabs', { key: $('input', fe).value.trim() }); toast(t('ElevenLabs conectada.')); again(); }); };
   if (fa) fa.onsubmit = (e) => { e.preventDefault(); busy($('.btn', fa), t('Conferindo…'), async () => { await app.be.call('connect_anthropic', { key: $('input', fa).value.trim() }); toast(t('Claude conectado.')); again(); }); };
   if (fm) fm.onsubmit = (e) => { e.preventDefault(); busy($('.btn', fm), t('Conferindo…'), async () => {
     const token = $('input', fm).value.trim();
@@ -87,8 +89,8 @@ export async function connections(el) {
     $$('[data-p]', d).forEach((b) => { b.onclick = () => busy(b, null, async () => { await app.be.call('connect_meta', { token, page_id: b.dataset.p }); d.close(); toast(t('Redes conectadas.')); again(); }); });
   }); };
   $$('[data-off]', el).forEach((b) => { b.onclick = () => {
-    const isMeta = b.dataset.off === 'meta';
-    const d = dialog(`<h2>${t('Desconectar?')}</h2><p>${isMeta ? t('Os posts agendados param de sair até você conectar de novo.') : t('O Claude para de escrever até você conectar de novo.')}</p><div class="acts"><button class="btn" id="yes">${t('Desconectar')}</button><button class="btn ghost" data-close>${t('Cancelar')}</button></div>`);
+    const why = { meta: t('Os posts agendados param de sair até você conectar de novo.'), anthropic: t('O Claude para de escrever até você conectar de novo.'), elevenlabs: t('O Radar da Lia para de ler conversas até você conectar de novo.') }[b.dataset.off];
+    const d = dialog(`<h2>${t('Desconectar?')}</h2><p>${why}</p><div class="acts"><button class="btn" id="yes">${t('Desconectar')}</button><button class="btn ghost" data-close>${t('Cancelar')}</button></div>`);
     $('#yes', d).onclick = (e) => busy(e.currentTarget, null, async () => { await app.be.call('disconnect', { what: b.dataset.off }); d.close(); again(); });
   }; });
   $$('[data-rm]', el).forEach((b) => { b.onclick = () => busy(b, null, async () => { await app.be.removeStaff(b.dataset.rm); again(); }); });

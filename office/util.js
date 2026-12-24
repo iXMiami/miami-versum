@@ -58,13 +58,15 @@ export function autosave(read, put, state) {
     });
     return last;
   };
-  const warn = (e) => { if (dirty()) { flush().catch(() => {}); e.preventDefault(); e.returnValue = ''; } };
-  window.addEventListener('beforeunload', warn);
+  // Fechar a aba ou trocar de app: salva o que falta. No celular só pagehide e visibilitychange são garantidos.
+  const warn = (e) => { if (!dirty()) return; flush().catch(() => {}); if (e.type === 'beforeunload') { e.preventDefault(); e.returnValue = ''; } };
+  const hide = (e) => { if (document.visibilityState === 'hidden') warn(e); };
+  window.addEventListener('beforeunload', warn); window.addEventListener('pagehide', warn); document.addEventListener('visibilitychange', hide);
   return {
     dirty, flush,
     reset: () => { clearTimeout(timer); saved = shot(); },
     touch: () => { state(t('Salvando…')); clearTimeout(timer); timer = setTimeout(() => flush().catch((e) => toast(e.message)), 900); },
-    stop: async () => { window.removeEventListener('beforeunload', warn); await flush(); },
+    stop: async () => { window.removeEventListener('beforeunload', warn); window.removeEventListener('pagehide', warn); document.removeEventListener('visibilitychange', hide); await flush(); },
   };
 }
 export const PROPOSAL = { draft: t('Rascunho'), sent: t('Enviada'), viewed: t('Visualizada'), paid: t('Paga') };
