@@ -16,6 +16,8 @@ function withLia(slides) {
   return slides.map((s, i) => (i === mid && !s.image ? { ...s, image: photo } : s));
 }
 const LIA_ALT = { en: 'Photo of Lia, Creative Intelligence Executive at Miami Versum.', pt: 'Foto da Lia, Creative Intelligence Executive da Miami Versum.', es: 'Foto de Lia, Creative Intelligence Executive de Miami Versum.' };
+// A Meta devolve o link do Facebook com o número da Página, que o app do iPhone não abre. Com o nome da Página, vale o endereço público.
+const openable = (u) => u?.replace(/^https:\/\/www\.facebook\.com\/\d+\/posts\//, 'https://www.facebook.com/miamiversum/posts/');
 const written = (p) => p.slides.some((s) => s.headline);
 const when = (p) => (p.status === 'published' ? dayKey(p.published_at) : p.scheduled_at && p.status !== 'draft' ? dayKey(p.scheduled_at) : p.planned_on);
 const name = (p) => p.title || p.slides[0]?.headline || t('Post sem nome');
@@ -350,7 +352,7 @@ export async function published(el) {
     <header class="head"><div><h1>${t('Postados')}</h1><p>${syncNote() || t('O que já foi para o ar.')}</p></div>${live() ? `<button class="btn ghost" id="sync">${t('Atualizar')}</button>` : ''}</header>
     ${list.length ? `<div class="grid">${list.map((p, i) => {
     const m = metrics.filter((x) => x.post_id === p.id);
-    const links = [...NETS.map((n) => [NET[n], p.results[n]?.permalink]), [t('Ver post'), p.results.manual?.permalink]].filter(([, u]) => safeUrl(u));
+    const links = [...NETS.map((n) => [NET[n], openable(p.results[n]?.permalink)]), [t('Ver post'), p.results.manual?.permalink]].filter(([, u]) => safeUrl(u));
     return `<article>${covers[i] ? `<img src="${esc(covers[i])}" alt="${esc(p.media[0]?.alt || '')}" loading="lazy">` : `<div class="noimg">${t('Sem capa')}</div>`}
         <h2>${esc(name(p))}</h2><p>${p.status === 'publishing' ? t('Publicando agora') : `${fmtDate(p.published_at)}, ${fmtTime(p.published_at)}`}${p.results.manual ? t(', postado à mão') : ''}</p>
         ${m.length ? `<dl><div><dt>${t('Visualizações')}</dt><dd>${fmtNum(add(m, (x) => x.views))}</dd></div><div><dt>${t('Interações')}</dt><dd>${fmtNum(add(m, interactions))}</dd></div></dl>` : ''}
