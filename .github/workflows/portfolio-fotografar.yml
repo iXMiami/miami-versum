@@ -1,0 +1,48 @@
+# Todo dia fotografa os sites do portfólio. Se algum mudou, abre um aviso (issue) com o antes e o depois.
+name: Portfólio - fotografar sites
+on:
+  schedule:
+    - cron: '20 13 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: { group: portfolio-fotos, cancel-in-progress: false }
+jobs:
+  fotografar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: portfolio-fotos, path: fotos-robo }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+        working-directory: robo-portfolio
+      - run: node robo-portfolio/fotografar.mjs fotos-robo
+        env: { MUDANCAS: '${{ runner.temp }}/mudancas.json' }
+      - name: Guardar e avisar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MUDANCAS: ${{ runner.temp }}/mudancas.json
+          DONO: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          [ "$(jq length "$MUDANCAS")" -gt 0 ] || { echo "Nada mudou."; exit 0; }
+          cd fotos-robo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Fotos novas para aprovar" && git push -q
+          rev=$(git rev-parse HEAD)
+          raw="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$rev"
+          cd "$GITHUB_WORKSPACE"
+          gh label create portfolio --color FF3B1D --force
+          jq -c '.[]' "$MUDANCAS" | while read -r m; do
+            id=$(jq -r .id <<<"$m"); nome=$(jq -r .nome <<<"$m"); url=$(jq -r .url <<<"$m"); arq=$(jq -r .arquivo <<<"$m")
+            titulo="Portfólio: foto nova de $nome [$id]"
+            corpo=$(printf '%s mudou: %s\n\n**Foto nova**\n\n![nova](%s/%s)\n\n**Foto no ar hoje**\n\n![no ar](%s/aprovadas/%s.webp)\n\nResponda **ok** para colocar a foto nova no miamiversum.com, ou **não** para manter a atual.' "$nome" "$url" "$raw" "$arq" "$raw" "$id")
+            n=$(gh issue list --label portfolio --state open --json number,title </dev/null | jq -r --arg t "[$id]" '[.[]|select(.title|endswith($t))][0].number // empty')
+            if [ -n "$n" ]; then gh issue comment "$n" --body "$corpo" </dev/null
+            else gh issue create --title "$titulo" --label portfolio --assignee "$DONO" --body "$corpo" </dev/null; fi
+          done

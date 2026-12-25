@@ -1,0 +1,12 @@
+[
+  { "id": "danigol", "nome": "DANIGOL", "url": "https://danigol.club", "w": 1600, "h": 842 },
+  { "id": "tamires", "nome": "Tamires Castro", "url": "https://tamirescastro.com", "w": 1600, "h": 842 },
+  { "id": "miamiix", "nome": "Miami iX", "url": "https://miamiix.one", "w": 1600, "h": 842 },
+  { "id": "tiago", "nome": "Tiago Canuto", "url": "https://tiagocanuto.com", "w": 1600, "h": 842 },
+  { "id": "societa", "nome": "Miami Società", "url": "https://miamisocieta.com", "w": 1600, "h": 842 },
+  { "id": "solar", "nome": "Solar Master", "url": "https://solarmasterusa.com", "w": 1600, "h": 842 },
+  { "id": "flavia", "nome": "Flavia Duarte", "url": "https://flaviaduarte.com", "w": 1600, "h": 842 },
+  { "id": "yoenso-desktop", "nome": "YOENSO", "url": "https://yoenso.com", "w": 1448, "h": 823 },
+  { "id": "yoenso-web", "nome": "YOENSO (web design)", "url": "https://yoenso.com/web-design", "w": 1448, "h": 823 },
+  { "id": "yoenso-mobile", "nome": "YOENSO (celular)", "url": "https://yoenso.com", "w": 390, "h": 796, "saidaW": 486, "saidaH": 992, "celular": true }
+]

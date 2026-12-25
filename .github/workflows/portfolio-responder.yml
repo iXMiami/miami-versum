@@ -1,0 +1,39 @@
+# Quando o dono do repositório responde "ok" ou "não" no aviso, aplica a resposta.
+name: Portfólio - aplicar resposta
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: write
+  issues: write
+concurrency: { group: portfolio-fotos, cancel-in-progress: false }
+jobs:
+  responder:
+    if: >-
+      !github.event.issue.pull_request && github.event.issue.state == 'open' &&
+      github.event.issue.user.login == 'github-actions[bot]' &&
+      contains(github.event.issue.labels.*.name, 'portfolio') &&
+      github.event.comment.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: portfolio-fotos, path: fotos-robo }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TITULO: ${{ github.event.issue.title }}
+          TEXTO: ${{ github.event.comment.body }}
+          N: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          id=$(sed -n 's/.*\[\([a-z-]*\)\]$/\1/p' <<<"$TITULO")
+          r=$(node robo-portfolio/responder.mjs fotos-robo "$id" "$TEXTO")
+          [ "$r" != nada ] || exit 0
+          cd fotos-robo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Foto $r: $id" && git push -q
+          cd "$GITHUB_WORKSPACE"
+          if [ "$r" = aprovada ]; then msg="Pronto. A foto nova aparece no miamiversum.com em alguns minutos."; else msg="Certo, a foto atual continua no ar."; fi
+          gh issue close "$N" --comment "$msg"
