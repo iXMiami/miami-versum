@@ -17,6 +17,7 @@ export const fmtTime = (d) => f({ hour: '2-digit', minute: '2-digit' }).format(n
 export const fmtDate = (d) => f({ day: 'numeric', month: 'short' }).format(new Date(d)).replace('.', '');
 export const fmtWeekday = (d) => f({ weekday: 'short' }).format(new Date(d)).replace('.', '');
 export const fmtFull = (d) => f({ weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(d));
+export const listOf = (list) => new Intl.ListFormat(locale).format(list);
 export const fmtNum = (n) => (n == null ? t('sem dado') : n >= 10000 ? new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(n) : new Intl.NumberFormat(locale).format(n));
 
 let timer;
@@ -70,6 +71,6 @@ export function autosave(read, put, state) {
   };
 }
 export const PROPOSAL = { draft: t('Rascunho'), sent: t('Enviada'), viewed: t('Visualizada'), paid: t('Paga') };
-export const NET = { instagram: 'Instagram', facebook: 'Facebook' };
+export const NET = { instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads', x: 'X', tiktok: 'TikTok', youtube: 'YouTube' };
 export const STATUS = { draft: t('Rascunho'), scheduled: t('Agendado'), publishing: t('Publicando'), published: t('Postado'), failed: t('Não saiu') };
 export const LANGS = { en: t('Inglês'), pt: t('Português'), es: t('Espanhol') };

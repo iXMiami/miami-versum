@@ -1,8 +1,9 @@
 // Miami Versum · back-office · Desk, pagamento, briefs e conexões
 import { app, go } from './state.js';
 import { t, lang, locale } from './i18n.js';
+import { linked } from './nets.js';
 import { fmtPhone } from './leads.js';
-import { $, $$, esc, fmtDate, busy, toast, dialog, autosave, PROPOSAL } from './util.js';
+import { $, $$, esc, fmtDate, busy, toast, dialog, autosave, NET, PROPOSAL } from './util.js';
 
 // Desk e pagamento são as páginas que já existem, abertas aqui dentro com o mesmo login e sem o topo repetido.
 function inside(el, src, title, css, ready) {
@@ -51,7 +52,41 @@ export async function vault(el) {
   return auto.stop;
 }
 
-export async function connections(el) {
+// Redes que o dono liga entrando na conta: cola o ID e a chave do app, autoriza e volta para cá.
+const a = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+const SOCIAL = {
+  threads: { id: 'Threads App ID', secret: 'Threads App Secret', steps: (back) => [
+    t('Em {0}, crie um app chamado “Miami Versum Threads” com o caso de uso da API do Threads.', a('https://developers.facebook.com/apps', 'developers.facebook.com/apps')),
+    t('Nas permissões do caso de uso, adicione threads_content_publish e threads_manage_insights. Nas configurações, cole este endereço nos campos de retorno: {0}', back),
+    t('Em Funções do app, adicione o @miamiversum como testador do Threads. Depois aceite o convite no Threads, em Configurações, Conta, Permissões de sites.'),
+    t('Copie o Threads App ID e o Threads App Secret e cole aqui.')] },
+  x: { id: 'Client ID', secret: 'Client Secret', steps: (back) => [
+    t('Entre em {0} com a conta da Miami Versum, crie um app e coloque crédito. O X cobra cerca de US$ 0,015 por post, ou US$ 0,20 se o texto tiver link.', a('https://console.x.com', 'console.x.com')),
+    t('Na autenticação de usuário do app, escolha Read and write e Web App. No endereço de retorno, cole: {0}', back),
+    t('Copie o Client ID e o Client Secret do OAuth 2.0 e cole aqui.')] },
+  tiktok: { id: 'Client key', secret: 'Client secret', note: 'O post chega como rascunho no seu TikTok, e você termina de publicar pelo celular. O TikTok não libera publicação direta para ferramenta de uso próprio.', steps: (back) => [
+    t('Em {0}, crie um app e, no alto da página, mude para Sandbox e crie um.', a('https://developers.tiktok.com/apps', 'developers.tiktok.com')),
+    t('No sandbox, adicione Login Kit e Content Posting API, com as permissões user.info.basic e video.upload. No Login Kit, cole o endereço de retorno: {0}', back),
+    t('Em URL properties, verifique o domínio miamiversum.com. O TikTok dá um texto para colar no DNS da GoDaddy.'),
+    t('Em Sandbox settings, Target users, adicione a conta do TikTok da Miami Versum. Pode levar até uma hora para aparecer.'),
+    t('Copie a Client key e o Client secret do sandbox e cole aqui.')] },
+  youtube: { id: 'Client ID', secret: 'Client secret', note: 'Só para posts de vídeo.', steps: (back) => [
+    t('Em {0}, entre com a conta Google dona do canal, crie um projeto e ative a YouTube Data API v3.', a('https://console.cloud.google.com/apis/library/youtube.googleapis.com', 'console.cloud.google.com')),
+    t('No Google Auth Platform, em Audience, escolha Personal. Se só houver External, clique em Publish app, senão a conexão vence em 7 dias.'),
+    t('Em Clients, crie um do tipo Web application com este endereço de retorno: {0}', back),
+    t('Copie o Client ID e o Client secret e cole aqui.')] },
+};
+const social = (n) => {
+  const c = SOCIAL[n], on = app.settings[n];
+  return `<section class="conn" id="c-${n}"><h2>${NET[n]}</h2>${on ? `<p class="on">${t('Conectado. {0}', esc(n === 'youtube' || n === 'tiktok' ? on.name : `@${on.name}`))}</p>${c.note ? `<p>${t(c.note)}</p>` : ''}<button class="link danger" data-off="${n}">${t('Desconectar')}</button>`
+    : `${c.note ? `<p>${t(c.note)}</p>` : ''}<ol>${c.steps(`<code>https://miamiversum.com/office/callback/${n}</code>`).map((x) => `<li>${x}</li>`).join('')}</ol>
+      <form data-net="${n}"><label class="field">${c.id}<input name="id" autocomplete="off" spellcheck="false" required></label><label class="field">${c.secret}<input name="secret" type="password" autocomplete="off" required></label><button class="btn">${t('Entrar no {0} e conectar', NET[n])}</button></form>`}</section>`;
+};
+
+export async function connections(el, _, q) {
+  // Volta da rede: o resultado vem no endereço e sai dele em seguida.
+  const ok = q.get('ok'), bad = q.get('erro');
+  if (ok || bad) { history.replaceState(null, '', '#/conexoes'); toast(ok && Object.hasOwn(SOCIAL, ok) && linked(ok) ? t('{0} conectado.', NET[ok]) : t((bad || 'Algo deu errado. Tente de novo.').slice(0, 300))); }
   const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
   const [staff, usage] = await Promise.all([app.be.staff(), app.be.usage(month.toISOString())]);
   const { meta, anthropic, elevenlabs, paypal, treg, whatsapp } = app.settings;
@@ -71,6 +106,7 @@ export async function connections(el) {
         <button class="link danger" data-off="meta">${t('Desconectar')}</button>`
     : `<ol><li>${t('Deixe o @miamiversum como conta profissional e ligada à Página do Facebook da Miami Versum.')}</li><li>${t('Em {0}, crie um app do tipo Empresa e publique o app.', '<a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a>')}</li><li>${t('No Gerenciador de Negócios, em Usuários do sistema, crie um usuário, dê acesso à Página, ao Instagram e ao app, e gere um token que não vence.')}</li><li>${t('Cole o token aqui.')}</li></ol>
       <form id="fm"><label class="field">${t('Token da Meta')}<input type="password" autocomplete="off" required></label><button class="btn">${t('Conectar')}</button></form>`}</section>
+    ${Object.keys(SOCIAL).map(social).join('')}
     <section class="conn"><h2>WhatsApp</h2>
       ${whatsapp ? `<p class="on">${t('Conectado. Número {0}', esc(fmtPhone(whatsapp.phone)))}</p><p>${t('As mensagens chegam em {0}. Nenhuma resposta sai sozinha.', `<a href="#/conversas">${t('Conversas')}</a>`)}</p><button class="link danger" data-off="whatsapp">${t('Desconectar')}</button>`
     : `<p>${t('Para receber e responder o WhatsApp da Miami Versum em Conversas.')}</p><ol><li>${t('Em {0}, abra o app Miami Versum Office e adicione o produto WhatsApp.', '<a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a>')}</li><li>${t('No {0}, adicione o número e confirme com o código que a Meta manda por SMS ou ligação.', `<a href="https://business.facebook.com/wa/manage/phone-numbers/" target="_blank" rel="noopener">${t('Gerenciador do WhatsApp')}</a>`)}</li><li>${t('No Gerenciador de Negócios, dê ao usuário do sistema acesso total à conta do WhatsApp e gere um token que não vence, com whatsapp_business_messaging e whatsapp_business_management.')}</li><li>${t('No app, em Configurações, Básico, copie a chave secreta.')}</li><li>${t('Cole tudo aqui e escolha um PIN de 6 números. Guarde o PIN: a Meta pede de novo se o número mudar de lugar.')}</li></ol>
@@ -92,6 +128,10 @@ export async function connections(el) {
       <form id="fs" class="cols"><label class="field">${t('Nome')}<input id="sn" required maxlength="80"></label><label class="field">Email<input id="se" type="email" required></label><button class="btn ghost">${t('Dar acesso')}</button></form></section>`;
 
   const fa = $('#fa', el), fm = $('#fm', el), fe = $('#fe', el), fp = $('#fp', el), ft = $('#ft', el), fw = $('#fw', el);
+  $$('form[data-net]', el).forEach((f) => { f.onsubmit = (e) => { e.preventDefault(); busy($('.btn', f), t('Abrindo…'), async () => {
+    const { url } = await app.be.call('oauth_start', { net: f.dataset.net, id: f.elements.id.value.trim(), secret: f.elements.secret.value.trim() });
+    location.href = url;
+  }); }; });
   if (fw) fw.onsubmit = (e) => { e.preventDefault(); busy($('.btn', fw), t('Conferindo…'), async () => {
     const keys = { token: $('#wt', fw).value.trim(), secret: $('#ws', fw).value.trim(), pin: $('#wp', fw).value.trim(), waba: $('#wi', fw).value.trim() }, done = () => { toast(t('WhatsApp conectado.')); again(); };
     const r = await app.be.call('connect_whatsapp', keys);
@@ -111,7 +151,7 @@ export async function connections(el) {
     $$('[data-p]', d).forEach((b) => { b.onclick = () => busy(b, null, async () => { await app.be.call('connect_meta', { token, page_id: b.dataset.p }); d.close(); toast(t('Redes conectadas.')); again(); }); });
   }); };
   $$('[data-off]', el).forEach((b) => { b.onclick = () => {
-    const why = { whatsapp: t('As mensagens novas param de chegar até você conectar de novo. As conversas continuam aqui.'), treg: t('A busca de empresas para até você conectar de novo. Os leads continuam aqui.'), meta: t('Os posts agendados param de sair até você conectar de novo.'), anthropic: t('O Claude para de escrever até você conectar de novo.'), elevenlabs: t('O Radar da Lia para de ler conversas até você conectar de novo.'), paypal: t('O cliente continua pagando, mas você volta a conferir o valor e marcar como paga à mão.') }[b.dataset.off];
+    const why = { whatsapp: t('As mensagens novas param de chegar até você conectar de novo. As conversas continuam aqui.'), treg: t('A busca de empresas para até você conectar de novo. Os leads continuam aqui.'), meta: t('Os posts agendados param de sair até você conectar de novo.'), anthropic: t('O Claude para de escrever até você conectar de novo.'), elevenlabs: t('O Radar da Lia para de ler conversas até você conectar de novo.'), paypal: t('O cliente continua pagando, mas você volta a conferir o valor e marcar como paga à mão.') }[b.dataset.off] || t('Os posts param de sair no {0} até você conectar de novo.', NET[b.dataset.off]);
     const d = dialog(`<h2>${t('Desconectar?')}</h2><p>${why}</p><div class="acts"><button class="btn" id="yes">${t('Desconectar')}</button><button class="btn ghost" data-close>${t('Cancelar')}</button></div>`);
     $('#yes', d).onclick = (e) => busy(e.currentTarget, null, async () => { await app.be.call('disconnect', { what: b.dataset.off }); d.close(); again(); });
   }; });

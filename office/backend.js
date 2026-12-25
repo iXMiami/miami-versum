@@ -113,6 +113,13 @@ export function createBackend(url = URL_, key = KEY) {
       if (error) { console.warn(error); throw new Error(t('Não consegui subir a imagem. Tente de novo.')); }
       return path;
     },
+    async uploadVideo(path, file) {
+      const { error } = await sb.storage.from('office_video').upload(path, file, { contentType: file.type });
+      if (error) { console.warn(error); throw new Error(t('Não consegui subir o vídeo. Tente de novo.')); }
+      return path;
+    },
+    videoUrl: async (path, download) => (path ? (await sb.storage.from('office_video').createSignedUrl(path, 3600, download ? { download } : undefined)).data?.signedUrl || null : null),
+    async deleteVideo(path) { const { error } = await sb.storage.from('office_video').remove([path]); if (error) console.warn(error); },
     // Apaga as imagens do post que ninguém usa mais. Deixa as dos últimos 10 minutos, que podem estar sendo postas agora.
     async cleanFiles(id, keep = [], all = false) {
       const drop = [];

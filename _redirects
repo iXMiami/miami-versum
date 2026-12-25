@@ -9,3 +9,5 @@
 /payment/new/  /payment/  301
 /pt/work/*  /work/:splat  200
 /es/work/*  /work/:splat  200
+/office/callback/*  https://yalsbvpprodoyitkikff.supabase.co/functions/v1/office/callback/:splat  200
+/office-media/*  https://yalsbvpprodoyitkikff.supabase.co/storage/v1/object/sign/office/:splat  200
