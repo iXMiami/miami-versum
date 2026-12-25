@@ -149,7 +149,7 @@ if (grid) ORDER.forEach(j => {
 });
 /* portfolio photos approved after this deploy (branch portfolio-fotos, robo-portfolio): newer ones replace the bundled files; on any failure the bundled photo stays */
 if (grid) {
-  const base = 'https://raw.githubusercontent.com/iXMiami/miami-versum/portfolio-fotos/', bundled = '202612251700';
+  const base = 'https://raw.githubusercontent.com/iXMiami/miami-versum/portfolio-fotos/', bundled = '202612251922';
   fetch(base + 'fotos.json').then(r => r.ok ? r.json() : {}).then(list => Object.entries(list).forEach(([id, v]) => {
     if (!/^[a-z-]+$/.test(id) || !/^\d{12}$/.test(v) || v <= bundled) return;
     const file = 'work/v2/' + id + '.webp', pic = new Image();
@@ -300,10 +300,23 @@ apply(initial(), false);
   if (document.body.classList.contains('lia-page')) return;
   const secs = [...document.querySelectorAll('main > section')];
   if (!secs.length) return;
-  const set = () => {
-    const vh = innerHeight;
-    secs.forEach(s => s.style.setProperty('--stick', Math.round(Math.min(0, vh - s.offsetHeight)) + 'px'));
+  let tops = [], tick = false;
+  /* a section already covered by the next one (plus one screen of margin) goes back to the normal flow, off screen:
+     it looks the same, and the browser no longer keeps every past section stacked (Chrome drew them mixed up) */
+  const free = () => {
+    tick = false;
+    const y = scrollY - innerHeight;
+    secs.forEach((s, i) => { const pos = i + 1 < secs.length && y > tops[i + 1] ? 'relative' : ''; if (s.style.position !== pos) { s.style.position = pos; s.style.top = pos ? 'auto' : ''; } });
   };
+  const set = () => {
+    const vh = innerHeight, de = document.documentElement;
+    secs.forEach(s => s.style.setProperty('--stick', Math.round(Math.min(0, vh - s.offsetHeight)) + 'px'));
+    de.classList.add('measuring');
+    tops = secs.map(s => s.getBoundingClientRect().top + scrollY);
+    de.classList.remove('measuring');
+    free();
+  };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(free); } }, { passive: true });
   addEventListener('resize', set, { passive: true });
   addEventListener('load', set);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(set);
