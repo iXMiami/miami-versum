@@ -121,6 +121,7 @@ footer{display:grid;grid-template-columns:1.15fr .65fr 1fr 1.4fr;column-gap:clam
 .f-brand p{margin:18px 0 0;color:var(--mute);font-size:13.5px;line-height:1.5;max-width:24ch}
 .f-brand .ftop{margin-top:22px;font-size:13px;border-bottom:1px solid #0002;padding-bottom:3px}
 .fcol{display:flex;flex-direction:column}
+.fsoc{display:grid;grid-template-columns:repeat(2,max-content);column-gap:clamp(14px,1.8vw,28px)}
 .fcol small{color:var(--mute);text-transform:uppercase;letter-spacing:.14em;font-size:10px;margin-bottom:12px}
 .f-news .news{margin-top:2px}
 .news{display:flex;width:100%;min-width:0;border-bottom:1px solid var(--ink)}
