@@ -231,6 +231,9 @@ body:not(.lia-page) main > section:first-child,body:not(.lia-page) main > sectio
 #reel{background:#111}#studio{background:#111}#contact{background:var(--o)}
 body:not(.lia-page) footer{position:relative;z-index:2;background:#fff;border-radius:clamp(16px,2vw,30px) clamp(16px,2vw,30px) 0 0;box-shadow:0 -18px 54px #00000012,inset 0 1px 0 #00000010;margin-top:calc(-1 * clamp(16px,2vw,30px))}
 html.measuring body:not(.lia-page) main > section{position:static !important}
+/* Chromium: no pinned sections and no blur over moving video, see site.js (2026-12-25) */
+html.flat body:not(.lia-page) main > section{position:relative;top:auto;isolation:isolate}
+html.flat .chip{-webkit-backdrop-filter:none;backdrop-filter:none;background:#000000b8}
 @media(max-width:560px){.wk-drag{display:none}.wk-bar{gap:12px}.wk-line{margin-right:4px}}
 @media(max-width:560px){.legal{flex-direction:column;align-items:flex-start;gap:2px;padding-top:14px}.legal a{min-height:40px}}
 @media(max-width:375px){.legal{font-size:12px}}

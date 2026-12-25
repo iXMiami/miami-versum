@@ -298,6 +298,8 @@ apply(initial(), false);
 /* stacking sections: each section pins by its bottom edge, the next one slides over it */
 (function(){
   if (document.body.classList.contains('lia-page')) return;
+  /* Chrome and other Chromium browsers draw stale pieces of one section over another with this effect: there the sections simply scroll (2026-12-25) */
+  if (navigator.userAgentData) { document.documentElement.classList.add('flat'); return; }
   const secs = [...document.querySelectorAll('main > section')];
   if (!secs.length) return;
   let tops = [], tick = false;
