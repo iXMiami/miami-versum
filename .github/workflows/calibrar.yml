@@ -1,0 +1,24 @@
+name: Portfólio - calibrar (temporário)
+on:
+  push:
+    branches: [claude/robo-calibrar]
+permissions:
+  contents: write
+jobs:
+  calibrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: portfolio-fotos, path: fotos-robo }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+        working-directory: robo-portfolio
+      - run: node robo-portfolio/calibrar.mjs fotos-robo calibracao
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b claude/robo-calibrar-fotos
+          git add calibracao && git commit -qm "Calibração" && git push -qf origin claude/robo-calibrar-fotos
