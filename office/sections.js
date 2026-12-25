@@ -1,6 +1,7 @@
 // Miami Versum · back-office · Desk, pagamento, briefs e conexões
 import { app, go } from './state.js';
 import { t, lang, locale } from './i18n.js';
+import { fmtPhone } from './leads.js';
 import { $, $$, esc, fmtDate, busy, toast, dialog, autosave, PROPOSAL } from './util.js';
 
 // Desk e pagamento são as páginas que já existem, abertas aqui dentro com o mesmo login e sem o topo repetido.
@@ -53,7 +54,7 @@ export async function vault(el) {
 export async function connections(el) {
   const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
   const [staff, usage] = await Promise.all([app.be.staff(), app.be.usage(month.toISOString())]);
-  const { meta, anthropic, elevenlabs, paypal, treg } = app.settings;
+  const { meta, anthropic, elevenlabs, paypal, treg, whatsapp } = app.settings;
   const spent = usage.reduce((a, u) => a + Number(u.cost_usd), 0);
   const again = () => go('#/conexoes');
   el.innerHTML = `<header class="head"><div><h1>${t('Conexões')}</h1><p>${t('As chaves ficam guardadas no cofre do banco. Depois de salvas, ninguém consegue ler por aqui.')}</p></div></header>
@@ -70,6 +71,10 @@ export async function connections(el) {
         <button class="link danger" data-off="meta">${t('Desconectar')}</button>`
     : `<ol><li>${t('Deixe o @miamiversum como conta profissional e ligada à Página do Facebook da Miami Versum.')}</li><li>${t('Em {0}, crie um app do tipo Empresa e publique o app.', '<a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a>')}</li><li>${t('No Gerenciador de Negócios, em Usuários do sistema, crie um usuário, dê acesso à Página, ao Instagram e ao app, e gere um token que não vence.')}</li><li>${t('Cole o token aqui.')}</li></ol>
       <form id="fm"><label class="field">${t('Token da Meta')}<input type="password" autocomplete="off" required></label><button class="btn">${t('Conectar')}</button></form>`}</section>
+    <section class="conn"><h2>WhatsApp</h2>
+      ${whatsapp ? `<p class="on">${t('Conectado. Número {0}', esc(fmtPhone(whatsapp.phone)))}</p><p>${t('As mensagens chegam em {0}. Nenhuma resposta sai sozinha.', `<a href="#/conversas">${t('Conversas')}</a>`)}</p><button class="link danger" data-off="whatsapp">${t('Desconectar')}</button>`
+    : `<p>${t('Para receber e responder o WhatsApp da Miami Versum em Conversas.')}</p><ol><li>${t('Em {0}, abra o app Miami Versum Office e adicione o produto WhatsApp.', '<a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a>')}</li><li>${t('No {0}, adicione o número e confirme com o código que a Meta manda por SMS ou ligação.', `<a href="https://business.facebook.com/wa/manage/phone-numbers/" target="_blank" rel="noopener">${t('Gerenciador do WhatsApp')}</a>`)}</li><li>${t('No Gerenciador de Negócios, dê ao usuário do sistema acesso total à conta do WhatsApp e gere um token que não vence, com whatsapp_business_messaging e whatsapp_business_management.')}</li><li>${t('No app, em Configurações, Básico, copie a chave secreta.')}</li><li>${t('Cole tudo aqui e escolha um PIN de 6 números. Guarde o PIN: a Meta pede de novo se o número mudar de lugar.')}</li></ol>
+      <form id="fw"><label class="field">${t('Token da Meta')}<input id="wt" type="password" autocomplete="off" required></label><label class="field">${t('Chave secreta do app')}<input id="ws" type="password" autocomplete="off" required></label><div class="cols"><label class="field">${t('PIN de 6 números')}<input id="wp" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><label class="field">${t('ID da conta do WhatsApp Business (opcional)')}<input id="wi" inputmode="numeric" autocomplete="off" pattern="[0-9]{5,25}"></label></div><button class="btn">${t('Conectar')}</button></form>`}</section>
     <section class="conn"><h2>ElevenLabs</h2>
       ${elevenlabs ? `<p class="on">${t('Conectado. Chave com final {0}', esc(elevenlabs.hint))}</p><p>${t('Usada só para ler as conversas da Lia no {0}.', `<a href="#/radar">${t('Radar da Lia')}</a>`)}</p><button class="link danger" data-off="elevenlabs">${t('Desconectar')}</button>`
     : `<p>${t('Para o Radar da Lia ler as conversas.')}</p><ol><li>${t('Em {0}, crie uma chave chamada “Miami Versum back-office”.', '<a href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener">elevenlabs.io, API Keys</a>')}</li><li>${t('Deixe a chave restrita e marque só a leitura do ElevenAgents.')}</li><li>${t('Cole a chave aqui.')}</li></ol>
@@ -86,7 +91,14 @@ export async function connections(el) {
       ${staff.map((s) => `<div class="row"><b>${esc(s.name)}</b><span>${esc(s.email)}</span><button class="link danger" data-rm="${esc(s.email)}">${t('Tirar acesso')}</button></div>`).join('')}
       <form id="fs" class="cols"><label class="field">${t('Nome')}<input id="sn" required maxlength="80"></label><label class="field">Email<input id="se" type="email" required></label><button class="btn ghost">${t('Dar acesso')}</button></form></section>`;
 
-  const fa = $('#fa', el), fm = $('#fm', el), fe = $('#fe', el), fp = $('#fp', el), ft = $('#ft', el);
+  const fa = $('#fa', el), fm = $('#fm', el), fe = $('#fe', el), fp = $('#fp', el), ft = $('#ft', el), fw = $('#fw', el);
+  if (fw) fw.onsubmit = (e) => { e.preventDefault(); busy($('.btn', fw), t('Conferindo…'), async () => {
+    const keys = { token: $('#wt', fw).value.trim(), secret: $('#ws', fw).value.trim(), pin: $('#wp', fw).value.trim(), waba: $('#wi', fw).value.trim() }, done = () => { toast(t('WhatsApp conectado.')); again(); };
+    const r = await app.be.call('connect_whatsapp', keys);
+    if (!r.choose) { done(); return; }
+    const d = dialog(`<h2>${t('Qual é o número da Miami Versum?')}</h2>${r.choose.map((c) => `<button class="row" data-n="${esc(c.phone_id)}"><b>${esc(fmtPhone(c.phone))}</b><span>${esc(c.name)}</span></button>`).join('')}<button class="link" data-close>${t('Cancelar')}</button>`);
+    $$('[data-n]', d).forEach((b) => { b.onclick = () => busy(b, null, async () => { await app.be.call('connect_whatsapp', { ...keys, phone_id: b.dataset.n }); d.close(); done(); }); });
+  }); };
   if (ft) ft.onsubmit = (e) => { e.preventDefault(); busy($('.btn', ft), t('Conferindo…'), async () => { await app.be.call('connect_treg', { key: $('input', ft).value.trim() }); toast(t('treg conectado.')); again(); }); };
   if (fp) fp.onsubmit = (e) => { e.preventDefault(); busy($('.btn', fp), t('Conferindo…'), async () => { await app.be.call('connect_paypal', { client_id: $('#pi', fp).value.trim(), secret: $('#ps', fp).value.trim() }); toast(t('PayPal conectado.')); again(); }); };
   if (fe) fe.onsubmit = (e) => { e.preventDefault(); busy($('.btn', fe), t('Conferindo…'), async () => { await app.be.call('connect_elevenlabs', { key: $('input', fe).value.trim() }); toast(t('ElevenLabs conectada.')); again(); }); };
@@ -99,7 +111,7 @@ export async function connections(el) {
     $$('[data-p]', d).forEach((b) => { b.onclick = () => busy(b, null, async () => { await app.be.call('connect_meta', { token, page_id: b.dataset.p }); d.close(); toast(t('Redes conectadas.')); again(); }); });
   }); };
   $$('[data-off]', el).forEach((b) => { b.onclick = () => {
-    const why = { treg: t('A busca de empresas para até você conectar de novo. Os leads continuam aqui.'), meta: t('Os posts agendados param de sair até você conectar de novo.'), anthropic: t('O Claude para de escrever até você conectar de novo.'), elevenlabs: t('O Radar da Lia para de ler conversas até você conectar de novo.'), paypal: t('O cliente continua pagando, mas você volta a conferir o valor e marcar como paga à mão.') }[b.dataset.off];
+    const why = { whatsapp: t('As mensagens novas param de chegar até você conectar de novo. As conversas continuam aqui.'), treg: t('A busca de empresas para até você conectar de novo. Os leads continuam aqui.'), meta: t('Os posts agendados param de sair até você conectar de novo.'), anthropic: t('O Claude para de escrever até você conectar de novo.'), elevenlabs: t('O Radar da Lia para de ler conversas até você conectar de novo.'), paypal: t('O cliente continua pagando, mas você volta a conferir o valor e marcar como paga à mão.') }[b.dataset.off];
     const d = dialog(`<h2>${t('Desconectar?')}</h2><p>${why}</p><div class="acts"><button class="btn" id="yes">${t('Desconectar')}</button><button class="btn ghost" data-close>${t('Cancelar')}</button></div>`);
     $('#yes', d).onclick = (e) => busy(e.currentTarget, null, async () => { await app.be.call('disconnect', { what: b.dataset.off }); d.close(); again(); });
   }; });

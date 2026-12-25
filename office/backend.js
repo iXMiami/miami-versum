@@ -82,6 +82,23 @@ export function createBackend(url = URL_, key = KEY) {
     deleteLead: (id) => get(sb.from('office_leads').delete().eq('id', id)),
     addLeadEvent: (e) => get(sb.from('office_lead_events').insert(e)),
     dropLeadEvent: (id) => get(sb.from('office_lead_events').delete().eq('id', id)),
+    waChats: () => all(() => sb.from('office_wa_chats').select('id,phone,username,name,blocked,unread,last_text,last_dir,last_at,last_in_at,lead:office_leads(id,company,stage)').order('last_at', { ascending: false, nullsFirst: false }).order('id')),
+    waMessages: async (id) => (await get(sb.from('office_wa_messages').select('id,dir,kind,body,media,status,error,at').eq('chat_id', id).order('at', { ascending: false }).order('seq', { ascending: false }).limit(300))).reverse(),
+    waUnread: async () => (await get(sb.from('office_wa_chats').select('unread').gt('unread', 0))).reduce((a, c) => a + c.unread, 0),
+    // A página do lead abre mesmo que as conversas não venham.
+    async waLead(id) {
+      const { data, error } = await sb.from('office_wa_chats').select('id,name,office_wa_messages(dir,body,at)').eq('lead_id', id).neq('office_wa_messages.status', 'failed').order('last_at', { ascending: false }).order('at', { referencedTable: 'office_wa_messages', ascending: false }).order('seq', { referencedTable: 'office_wa_messages', ascending: false }).limit(4, { referencedTable: 'office_wa_messages' }).limit(1);
+      if (error) console.warn(error);
+      return data?.[0] ? { id: data[0].id, name: data[0].name, messages: data[0].office_wa_messages.reverse() } : null;
+    },
+    saveWaChat: (id, patch) => get(sb.from('office_wa_chats').update(patch).eq('id', id)),
+    // Apaga a conversa primeiro: se ela estiver bloqueada, o banco recusa e os arquivos ficam.
+    async deleteWaChat(id) {
+      const { data } = await sb.storage.from('office_wa').list(id, { limit: 1000 });
+      await get(sb.from('office_wa_chats').delete().eq('id', id));
+      if (data?.length) { const { error } = await sb.storage.from('office_wa').remove(data.map((f) => `${id}/${f.name}`)); if (error) console.warn(error); }
+    },
+    waFileUrl: async (path, download) => { const { data, error } = await sb.storage.from('office_wa').createSignedUrl(path, 3600, download ? { download } : undefined); if (error) console.warn(error); return data?.signedUrl || null; },
     unstick: (id) => get(sb.rpc('office_unstick', { p_id: id })),
     settings: () => get(sb.rpc('office_status')),
     vault: async () => (await get(sb.from('office_vault').select('data').maybeSingle()))?.data || {},

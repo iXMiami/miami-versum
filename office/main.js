@@ -9,6 +9,7 @@ import { proposal } from './proposal.js';
 import { radar } from './radar.js';
 import { audit } from './audit.js';
 import { leads } from './leads.js';
+import { conversas, badge } from './conversas.js';
 import { desk, payment, briefs, connections, vault } from './sections.js';
 
 const be = window.OFFICE_BACKEND || createBackend();
@@ -28,6 +29,7 @@ const ICON = {
   radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>',
   audit: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.7-4.7M9 11h4M11 9v4"/>',
   leads: '<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.5a4 4 0 010 7M18.5 14.5c2.3.8 3.5 2.7 3.5 5.5"/>',
+  chat: '<path d="M20 11.5a8 8 0 01-11.8 7L4 20l1.5-4.2A8 8 0 1120 11.5z"/><path d="M9 10h6M9 13.5h4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${ICON[n]}</svg>`;
@@ -40,6 +42,7 @@ const ROUTES = {
   publicados: { label: t('Postados'), icon: 'posted', view: published, group: t('Conteúdo') },
   numeros: { label: t('Números'), icon: 'chart', view: numbers, group: t('Conteúdo') },
   leads: { label: 'Leads', icon: 'leads', view: leads, group: t('Clientes'), owner: true },
+  conversas: { label: t('Conversas'), icon: 'chat', view: conversas, group: t('Clientes'), owner: true },
   desk: { label: 'Desk', icon: 'desk', view: desk, group: t('Clientes'), owner: true, full: true },
   auditoria: { label: t('Auditoria'), icon: 'audit', view: audit, group: t('Clientes'), owner: true },
   briefs: { label: 'Briefs', icon: 'brief', view: briefs, group: t('Clientes'), owner: true },
@@ -168,6 +171,7 @@ async function start() {
   }
   shell();
   route();
+  badge(); setInterval(badge, 60e3);
 }
 window.addEventListener('hashchange', route);
 // Troca de idioma: salva o post aberto antes de recarregar.

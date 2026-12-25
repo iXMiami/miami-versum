@@ -5,7 +5,7 @@ import { $, $$, esc, toast, busy, dialog, warnAvoid, autosave, fmtDate, fmtTime,
 import { t, lang as ui, locale } from './i18n.js';
 
 // Os oito públicos, na ordem de prioridade. O segundo valor são sugestões para o campo "tipo".
-const SEGMENTS = {
+export const SEGMENTS = {
   home: ['Casa, construção e energia', ['Roofing contractor', 'Pool builder', 'HVAC contractor', 'Kitchen and bath remodeling', 'Solar energy company', 'Custom home builder', 'Impact windows']],
   people: ['Marca pessoal', ['Business coach', 'Keynote speaker', 'Fitness creator', 'Fashion influencer', 'Celebrity chef', 'Author and consultant']],
   realestate: ['Imóveis de alto padrão', ['Luxury real estate agent', 'Real estate developer', 'Waterfront real estate', 'Luxury brokerage']],
@@ -17,7 +17,7 @@ const SEGMENTS = {
 };
 const COUNTRIES = ['us', 'br', 'mx', 'co', 'do', 'pa', 'es'];
 // Os nomes das etapas ficam em inglês nos dois idiomas, como no CRM da Miami iX.
-const STAGES = { researched: 'Researched', qualified: 'Qualified', contacted: 'Contacted', responded: 'Responded', interested: 'Interested', preview_delivered: 'Preview Delivered', meeting_scheduled: 'Meeting Scheduled', meeting_completed: 'Meeting Completed', proposal_sent: 'Proposal Sent', negotiation: 'Negotiation', won: 'Won', lost: 'Lost', nurture: 'Nurture', do_not_contact: 'Do Not Contact' };
+export const STAGES = { researched: 'Researched', qualified: 'Qualified', contacted: 'Contacted', responded: 'Responded', interested: 'Interested', preview_delivered: 'Preview Delivered', meeting_scheduled: 'Meeting Scheduled', meeting_completed: 'Meeting Completed', proposal_sent: 'Proposal Sent', negotiation: 'Negotiation', won: 'Won', lost: 'Lost', nurture: 'Nurture', do_not_contact: 'Do Not Contact' };
 const ORDER = Object.keys(STAGES), rank = (s) => ORDER.indexOf(s);
 const active = (s) => rank(s) >= 1 && rank(s) <= 9;
 const FIT = { high: 'Abordar primeiro', medium: 'Pode servir', low: 'Fraco', out: 'Fora do público' };
@@ -32,10 +32,10 @@ const country = (c) => new Intl.DisplayNames([ui], { type: 'region' }).of(c.toUp
 const usd = (n) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
 const web = (u) => (/^https?:\/\//i.test(String(u || '')) ? u : null);
-const fmtPhone = (p) => (/^\+1\d{10}$/.test(p) ? p.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '+1 ($1) $2-$3') : p);
-const clip = async (text, ok) => { try { await navigator.clipboard.writeText(text); toast(ok); } catch { toast(t('Não consegui copiar. Selecione o texto.')); } };
-const options = (map, now, empty) => (empty ? `<option value="">${empty}</option>` : '') + Object.entries(map).map(([k, l]) => `<option value="${k}" ${k === now ? 'selected' : ''}>${l}</option>`).join('');
-const segments = () => Object.fromEntries(Object.keys(SEGMENTS).map((k) => [k, segment(k)]));
+export const fmtPhone = (p) => (/^\+1\d{10}$/.test(p) ? p.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '+1 ($1) $2-$3') : p);
+export const clip = async (text, ok) => { try { await navigator.clipboard.writeText(text); toast(ok); } catch { toast(t('Não consegui copiar. Selecione o texto.')); } };
+export const options = (map, now, empty) => (empty ? `<option value="">${empty}</option>` : '') + Object.entries(map).map(([k, l]) => `<option value="${k}" ${k === now ? 'selected' : ''}>${l}</option>`).join('');
+export const segments = () => Object.fromEntries(Object.keys(SEGMENTS).map((k) => [k, segment(k)]));
 // A data sugerida pula fim de semana e feriado federal dos Estados Unidos.
 function holiday(d) {
   const m = d.getMonth() + 1, day = d.getDate(), w = d.getDay(), nth = Math.ceil(day / 7);
@@ -223,13 +223,13 @@ const row = (l) => `<a class="lead" href="#/leads/${l.id}"><span class="lead-who
 
 // ------------------------------------------------------------------ um lead
 async function card(el, id) {
-  let [l, events] = await Promise.all([app.be.lead(id), app.be.leadEvents(id)]);
+  let [l, events, chat] = await Promise.all([app.be.lead(id), app.be.leadEvents(id), app.be.waLead(id)]);
   if (!l) { el.innerHTML = `<div class="empty"><h2>${t('Este lead não existe mais')}</h2><a class="btn" href="#/leads">${t('Ver leads')}</a></div>`; return undefined; }
   const shut = () => l.stage === 'do_not_contact';
   const v = (q) => $(q, el)?.value.trim() || null;
   // Dados da empresa salvam sozinhos. A etapa e o próximo passo têm botão, porque o funil confere os campos juntos.
   const auto = autosave(() => (l ? { segment: l.segment, contact: l.contact, email: l.email, website: l.website } : null), (x) => app.be.saveLead(id, x), (x) => { const e = $('#saved', el); if (e) e.textContent = x; });
-  const load = async () => { await auto.flush().catch(() => {}); [l, events] = await Promise.all([app.be.lead(id), app.be.leadEvents(id)]); auto.reset(); if (el.isConnected) view(); };
+  const load = async () => { await auto.flush().catch(() => {}); [l, events, chat] = await Promise.all([app.be.lead(id), app.be.leadEvents(id), app.be.waLead(id)]); auto.reset(); if (el.isConnected) view(); };
 
   const prep = () => {
     const p = l.prep;
@@ -242,6 +242,7 @@ async function card(el, id) {
       ${block('call', t('Ligação'), p.call)}${block('message', t('Mensagem'), p.message)}${block('email', p.subject ? `Email: ${esc(p.subject)}` : 'Email', p.email)}
       <div class="acts"><label class="sr" for="pl">${t('Idioma da mensagem')}</label><select id="pl" class="slim">${options(LANGS, 'en')}</select><button class="btn ghost" id="prep">${t('Refazer')}</button></div></section>`;
   };
+  const talk = () => (chat ? `<section><h2>${t('Conversa no WhatsApp')}</h2>${chat.messages.map((m) => `<div class="log"><time>${fmtDate(m.at)}, ${fmtTime(m.at)}</time><p><b>${m.dir === 'in' ? esc(chat.name || t('Cliente')) : t('Você')}.</b> ${esc(m.body) || t('Arquivo')}</p></div>`).join('')}<div class="acts"><a class="btn ghost" href="#/conversas/${chat.id}">${t('Abrir conversa')}</a></div></section>` : '');
   const history = () => `<section><h2>${t('Histórico')}</h2><form id="log"><div class="cols"><label class="field slim">${t('Tipo')}<select id="lk">${options(Object.fromEntries(Object.entries(KIND).map(([k, x]) => [k, t(x)])), 'note')}</select></label><label class="field grow">${t('O que aconteceu')}<textarea id="lb" rows="2" maxlength="5000" required></textarea></label></div><div class="acts"><button class="btn ghost">${t('Registrar')}</button></div></form>
     ${events.map((e) => `<div class="log"><time>${fmtDate(e.at)}, ${fmtTime(e.at)}</time><p>${e.kind === 'stage' ? esc(e.body.split(' > ').map((x) => STAGES[x] || x).join(' → ')) : `<b>${t(KIND[e.kind])}.</b> ${esc(e.body)}`}</p>${e.kind === 'stage' ? '' : `<button class="link danger" data-drop="${e.id}">${t('Tirar')}</button>`}</div>`).join('') || `<p class="none">${t('Nada registrado ainda.')}</p>`}</section>`;
 
@@ -253,7 +254,7 @@ async function card(el, id) {
         ${site ? `<a class="btn ghost" href="${esc(site)}" target="_blank" rel="noopener noreferrer">${esc(host(site))} ↗</a>` : ''}${map ? `<a class="btn ghost" href="${esc(map)}" target="_blank" rel="noopener noreferrer">${l.source === 'web' ? t('Onde achamos') : 'Google Maps'} ↗</a>` : ''}
         ${l.audit_id ? `<a class="btn ghost" href="#/auditoria/${l.audit_id}">${t('Abrir auditoria')}</a>` : site && !shut() ? `<a class="btn ghost" href="#/auditoria?lead=${l.id}">${t('Gerar auditoria')}</a>` : ''}</div>
       ${wa && !l.phone_kind && !shut() ? `<p class="hint">${t('O número pode ser fixo: nem sempre tem WhatsApp.')}</p>` : ''}
-      <div class="lead-cols"><div class="unfold">${prep()}${history()}</div>
+      <div class="lead-cols"><div class="unfold">${prep()}${talk()}${history()}</div>
       <div class="lead-side"><form id="step"><h2>${t('Próximo passo')}</h2><label class="field">${t('Etapa')}<select id="st">${options(STAGES, l.stage)}</select></label><div id="need"></div><p class="no" id="no" role="alert"></p><div class="acts"><button class="btn">${t('Salvar')}</button></div></form>
         <section><h2>${t('Dados')}</h2><label class="field">${t('Público')}<select data-f="segment">${options(segments(), l.segment, t('Sem público'))}</select></label>
           <label class="field">${t('Quem decide')}<input data-f="contact" maxlength="160" value="${esc(l.contact)}" placeholder="${t('Nome e cargo')}"></label><label class="field">Email<input data-f="email" type="email" maxlength="200" value="${esc(l.email)}" list="mails"></label><datalist id="mails">${(l.prep?.emails || []).map((x) => `<option value="${esc(x)}">`).join('')}</datalist>

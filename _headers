@@ -9,7 +9,7 @@
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), geolocation=(), microphone=(self), clipboard-write=(self)
   Cache-Control: no-cache
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data: https:; connect-src https://yalsbvpprodoyitkikff.supabase.co; frame-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data: https:; media-src https://yalsbvpprodoyitkikff.supabase.co; connect-src https://yalsbvpprodoyitkikff.supabase.co; frame-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 # Proposta do cliente: fora do Google, sem medição de visitas e sem abrir dentro de outro site
 /proposal/*
   X-Robots-Tag: noindex, nofollow
