@@ -147,6 +147,19 @@ if (grid) ORDER.forEach(j => {
   el.querySelector('h3').innerHTML = w.name + ' <b>↗</b>';
   el.onclick = () => view(w.j); grid.append(el);
 });
+/* portfolio photos approved after this deploy (branch portfolio-fotos, robo-portfolio): newer ones replace the bundled files; on any failure the bundled photo stays */
+if (grid) {
+  const base = 'https://raw.githubusercontent.com/iXMiami/miami-versum/portfolio-fotos/', bundled = '202612251700';
+  fetch(base + 'fotos.json').then(r => r.ok ? r.json() : {}).then(list => Object.entries(list).forEach(([id, v]) => {
+    if (!/^[a-z-]+$/.test(id) || !/^\d{12}$/.test(v) || v <= bundled) return;
+    const file = 'work/v2/' + id + '.webp', pic = new Image();
+    pic.onload = () => {
+      $$('img[src$="' + file + '"]').forEach(im => { im.src = pic.src; });
+      W.forEach(w => { if (w.pic.endsWith(file)) w.pic = pic.src; });
+    };
+    pic.src = base + 'fotos/' + id + '-' + v + '.webp';
+  })).catch(() => {});
+}
 /* horizontal work slider: drag with the mouse, arrows, keyboard */
 if (grid) {
   const bar = grid.parentElement.querySelector('.wk-bar');
