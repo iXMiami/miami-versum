@@ -3,6 +3,7 @@
 Registro do que foi decidido. Adicione no topo, com data.
 
 ## 26/12/2026
+- Polimento visual da Opção 2 do Marcos Vorn: capa sem faixa cinza sob a foto, badges em pílula, mais respiro entre título e texto, corpo menor, e barra de progresso no slide de CTA. A arte da Miami Versum continua igual. Sem deploy no Netlify.
 - O `/office/` multi-marca que já estava no ar entrou neste repositório. Em cima dele: carrossel Marcos Vorn na Opção 2 (Miami Vice Editorial, teal `#00A8B5` / cyan `#18D2DE`), correção do Publicar agora em Arte pronta (passa por `scheduled`, sem `draft` → `publishing`), e Banco de Fotos por marca.
 - A arte da Miami Versum (vermelho `#ff3316` e layout atual) permanece igual. Sem deploy no Netlify neste passo.
 
