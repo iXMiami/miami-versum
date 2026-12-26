@@ -12,7 +12,7 @@ const THEMES = {
 
 let fonts;
 export function loadFonts() {
-  fonts ??= Promise.all(['800 80px Inter', '500 40px Inter', '500 24px "IBM Plex Mono"', '800 60px "Bricolage Grotesque"', '400 22px Michroma'].map((f) => document.fonts.load(f, 'AãçMV').catch(() => {})));
+  fonts ??= Promise.all(['800 80px Inter', '500 40px Inter', '400 30px Inter', '500 24px "IBM Plex Mono"', '800 60px "Bricolage Grotesque"', '400 22px Michroma'].map((f) => document.fonts.load(f, 'AãçMV').catch(() => {})));
   return fonts;
 }
 const cache = new Map();
@@ -220,7 +220,7 @@ export const toJpeg = (canvas) => new Promise((ok, no) => canvas.toBlob((b) => (
 // ------------------------------------------------------------------ Marcos Vorn · Option 2 Miami Vice Editorial
 const MV = {
   light: '#F6F5F2', dark: '#0B0B0D', ink: '#0B0B0D', inkOnDark: '#F6F5F2',
-  bodyDark: '#C4C7CA', mute: '#6E6E72', muteDark: '#9A9A9E',
+  body: '#3E3E42', bodyDark: '#C4C7CA', mute: '#6E6E72', muteDark: '#9A9A9E',
   line: '#D9D6CF', lineDark: 'rgba(246,245,242,0.16)',
   mono: '#8A8D91', monoDark: '#8E9296',
   accent: '#00A8B5', accentDark: '#18D2DE',
@@ -268,9 +268,11 @@ function drawBw(ctx, img, dx, dy, dw, dh, sx = 0, sy = 0, sw = img.width, sh = i
 }
 
 function coverBand(ctx, img, y, h) {
-  const scale = W / img.width;
-  const srcH = Math.min(img.height, h / scale);
-  drawBw(ctx, img, 0, y, W, Math.min(h, img.height * scale), 0, 0, img.width, srcH);
+  const scale = Math.max(W / img.width, h / img.height);
+  const sw = W / scale, sh = h / scale;
+  const sx = (img.width - sw) / 2;
+  const sy = Math.max(0, (img.height - sh) * 0.12);
+  drawBw(ctx, img, 0, y, W, h, sx, sy, sw, sh);
 }
 
 function coverCircle(ctx, img, cx, cy, r) {
@@ -313,36 +315,66 @@ function mvFooter(ctx, dark, i, n, cta = false) {
   ctx.fillStyle = mute; ctx.font = mvMono(20, 400);
   if ('letterSpacing' in ctx) ctx.letterSpacing = '3.2px';
   tracked(ctx, '@MARCOSVORN', MV.side, y, 3.2);
+  const segs = Math.max(n, 1), gap = 8, total = 220, sw = (total - gap * (segs - 1)) / segs;
+  let x = (W - total) / 2;
+  for (let k = 0; k < segs; k++) {
+    ctx.fillStyle = k === i ? (cta ? MV.accentDark : accent) : line;
+    ctx.fillRect(x, y - 10, sw, 3);
+    x += sw + gap;
+  }
   if (cta) {
+    ctx.fillStyle = mute;
     tracked(ctx, 'MIAMI', W - MV.side, y, 3.2, 'right');
-  } else {
-    const segs = Math.max(n, 1), gap = 8, total = 220, sw = (total - gap * (segs - 1)) / segs;
-    let x = (W - total) / 2;
-    for (let k = 0; k < segs; k++) {
-      ctx.fillStyle = k === i ? accent : line;
-      ctx.fillRect(x, y - 10, sw, 3);
-      x += sw + gap;
-    }
-    if (i < n - 1) {
-      ctx.fillStyle = mute;
-      tracked(ctx, 'SWIPE →', W - MV.side, y, 3.2, 'right');
-    }
+  } else if (i < n - 1) {
+    ctx.fillStyle = mute;
+    tracked(ctx, 'SWIPE →', W - MV.side, y, 3.2, 'right');
   }
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 }
 
-function mvPill(ctx, label, x, y, accent) {
+function pillPath(ctx, x, y, w, h) {
+  const r = h / 2;
+  ctx.beginPath();
+  if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, w, h, r);
+  else {
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+}
+
+function mvPill(ctx, label, x, y, accent, cover = false) {
   const text = String(label || '').toUpperCase();
   if (!text) return;
-  ctx.font = mvMono(18, 500);
-  if ('letterSpacing' in ctx) ctx.letterSpacing = '2.8px';
-  const tw = [...text].reduce((a, c) => a + ctx.measureText(c).width + 2.8, -2.8);
-  const w = tw + 52, h = 40;
-  ctx.strokeStyle = accent; ctx.lineWidth = 1.5;
-  ctx.strokeRect(x, y, w, h);
-  ctx.fillStyle = accent;
-  ctx.beginPath(); ctx.arc(x + 18, y + 20, 4, 0, Math.PI * 2); ctx.fill();
-  tracked(ctx, text, x + 32, y + 26, 2.8);
+  const size = cover ? 15 : 16;
+  const tracking = cover ? 2.2 : 2.4;
+  const h = cover ? 36 : 34;
+  ctx.font = mvMono(size, 500);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${tracking}px`;
+  const tw = [...text].reduce((a, c) => a + ctx.measureText(c).width + tracking, -tracking);
+  const padL = cover ? 14 : 13, padR = cover ? 16 : 14, dot = cover ? 3.2 : 3;
+  const w = padL + dot * 2 + 10 + tw + padR;
+  pillPath(ctx, x, y, w, h);
+  if (cover) {
+    ctx.fillStyle = 'rgba(11,11,13,0.72)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(246,245,242,0.38)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+  }
+  ctx.fillStyle = cover ? MV.accentDark : accent;
+  ctx.beginPath(); ctx.arc(x + padL + dot, y + h / 2, dot, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = cover ? MV.light : accent;
+  ctx.textBaseline = 'middle';
+  tracked(ctx, text, x + padL + dot * 2 + 10, y + h / 2 + 0.5, tracking);
+  ctx.textBaseline = 'alphabetic';
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 }
 
@@ -360,13 +392,14 @@ function mvHeadline(ctx, lines, size, x, y, ink, accent) {
 function mvBody(ctx, text, x, y, maxW, color) {
   const copy = String(text || '').trim();
   if (!copy) return 0;
-  ctx.font = '400 36px Inter, Arial, sans-serif';
-  if ('letterSpacing' in ctx) ctx.letterSpacing = '-0.18px';
-  const lines = wrap(ctx, copy, maxW).slice(0, 3);
+  const size = 29, lh = size * 1.5;
+  ctx.font = `400 ${size}px Inter, Arial, sans-serif`;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '-0.12px';
+  const lines = wrap(ctx, copy, maxW).slice(0, 4);
   ctx.fillStyle = color;
-  lines.forEach((line, k) => ctx.fillText(line, x, y + k * 36 * 1.45));
+  lines.forEach((line, k) => ctx.fillText(line, x, y + k * lh));
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-  return lines.length * 36 * 1.45;
+  return lines.length * lh;
 }
 
 function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en') {
@@ -377,7 +410,7 @@ function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en') {
   const dark = last || (!cover && i % 2 === 0);
   const bg = dark ? MV.dark : MV.light;
   const ink = dark ? MV.inkOnDark : MV.ink;
-  const body = dark ? MV.bodyDark : MV.ink;
+  const body = dark ? MV.bodyDark : MV.body;
   const accent = dark ? MV.accentDark : MV.accent;
   const maxW = W - MV.side * 2;
   ctx.textBaseline = 'alphabetic';
@@ -389,14 +422,11 @@ function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en') {
     ctx.beginPath(); ctx.moveTo(0, 150); ctx.lineTo(W, 150); ctx.stroke();
     if (img) {
       coverBand(ctx, img, 150, 660);
-      const scrim = ctx.createLinearGradient(0, 690, 0, 810);
-      scrim.addColorStop(0, 'rgba(11,11,13,0)'); scrim.addColorStop(1, 'rgba(11,11,13,0.55)');
-      ctx.fillStyle = scrim; ctx.fillRect(0, 690, W, 120);
-      mvPill(ctx, slide.kicker || 'REAL LIFE · AI · TECH', MV.side, 748, '#F6F5F2');
+      mvPill(ctx, slide.kicker || 'REAL LIFE · AI · TECH', MV.side, 746, MV.accentDark, true);
     }
     const title = String(slide.headline || '').trim().toUpperCase();
-    const top = img ? 860 : 220;
-    const { size, lines } = fitMarcos(ctx, title, maxW, img ? 340 : 720, 92, 64);
+    const top = img ? 848 : 220;
+    const { size, lines } = fitMarcos(ctx, title, maxW, img ? 400 : 720, img ? 82 : 92, 64);
     mvHeadline(ctx, lines, size, MV.side, top + size, MV.ink, MV.accent);
     mvFooter(ctx, false, i, n);
     return;
@@ -409,7 +439,7 @@ function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en') {
     const { size, lines } = fitMarcos(ctx, title, maxW, 420, 112, 72);
     const y = img ? 500 + size : 280 + size;
     mvHeadline(ctx, lines, size, MV.side, y, MV.inkOnDark, MV.accentDark);
-    mvBody(ctx, slide.body, MV.side, y + (lines.length - 1) * size * 1.06 + 56, maxW, MV.bodyDark);
+    mvBody(ctx, slide.body, MV.side, y + (lines.length - 1) * size * 1.06 + 118, 680, MV.bodyDark);
     mvFooter(ctx, true, i, n, true);
     return;
   }
@@ -419,18 +449,18 @@ function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en') {
   ctx.beginPath(); ctx.moveTo(MV.side, 160); ctx.lineTo(W - MV.side, 160); ctx.stroke();
   let textTop = 220;
   if (img) {
-    const band = 560;
+    const band = 400;
     const scale = Math.max(W / img.width, band / img.height);
     const sw = W / scale, sh = band / scale;
     const sx = (img.width - sw) / 2, sy = Math.max(0, (img.height - sh) * 0.2);
     drawBw(ctx, img, 0, 160, W, band, sx, sy, sw, sh);
-    textTop = 760;
+    textTop = 600;
   }
   if (slide.kicker) mvPill(ctx, slide.kicker, MV.side, textTop, accent);
   const title = String(slide.headline || '').trim().toUpperCase();
   const { size, lines } = fitMarcos(ctx, title, maxW, img ? 280 : 520, img ? 72 : 112, 64);
   const y = textTop + (slide.kicker ? 72 : 24) + size;
   mvHeadline(ctx, lines, size, MV.side, y, ink, accent);
-  mvBody(ctx, slide.body, MV.side, y + (lines.length - 1) * size * 1.06 + 48, maxW, body);
+  mvBody(ctx, slide.body, MV.side, y + (lines.length - 1) * size * 1.06 + 128, 640, body);
   mvFooter(ctx, dark, i, n);
 }
