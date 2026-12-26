@@ -1,6 +1,6 @@
 // Miami Versum · back-office · entrada, menu e rotas
 import { createBackend } from './backend.js';
-import { app, go, loadBrands, setBrand } from './state.js';
+import { app, go, loadBrands, loadPhotos, setBrand } from './state.js';
 import { $, $$, esc, toast, busy, fmtTime, NET } from './util.js';
 import { t, setLang, langSwitch } from './i18n.js';
 import { today, create, editor, calendar, published, numbers } from './content.js';
@@ -11,6 +11,7 @@ import { audit } from './audit.js';
 import { leads } from './leads.js';
 import { conversas, badge } from './conversas.js';
 import { desk, payment, briefs, connections, vault } from './sections.js';
+import { photoVault } from './vault-photos.js';
 
 const be = window.OFFICE_BACKEND || createBackend();
 app.be = be; app.open = () => route();
@@ -26,6 +27,7 @@ const ICON = {
   pay: '<rect x="3" y="6" width="18" height="13"/><path d="M3 10h18"/>',
   plug: '<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3"/>',
   vault: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  photos: '<rect x="4" y="6" width="16" height="13" rx="1"/><circle cx="9" cy="11" r="1.6"/><path d="M4 16l4.5-4 3.5 3 3-2.5L20 16"/>',
   radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>',
   audit: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.7-4.7M9 11h4M11 9v4"/>',
   leads: '<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.5a4 4 0 010 7M18.5 14.5c2.3.8 3.5 2.7 3.5 5.5"/>',
@@ -48,6 +50,7 @@ const ROUTES = {
   briefs: { label: 'Briefs', icon: 'brief', view: briefs, group: t('Clientes'), owner: true },
   pagamento: { label: t('Pagamento'), icon: 'pay', view: payment, group: t('Clientes'), owner: true, full: true },
   marca: { label: 'Brand Vault', icon: 'vault', view: vault, group: t('Ajustes'), owner: true },
+  fotos: { label: t('Banco de Fotos'), icon: 'photos', view: photoVault, group: t('Ajustes'), owner: true },
   conexoes: { label: t('Conexões'), icon: 'plug', view: connections, group: t('Ajustes'), owner: true },
   post: { view: editor, parent: 'calendario' },
   proposta: { view: proposal, parent: 'briefs', owner: true },
@@ -181,7 +184,7 @@ async function route() {
   el.innerHTML = `<p class="boot">${t('Carregando…')}</p>`;
   old.replaceWith(el); window.scrollTo(0, 0);
   try {
-    if (!r.full) [app.posts, app.settings] = await Promise.all([be.posts(), be.settings()]);
+    if (!r.full) [app.posts, app.settings] = await Promise.all([be.posts(), be.settings(), loadPhotos()]);
     if (mine !== turn) return;
     leave = (await r.view(el, arg, new URLSearchParams(query))) || null;
   } catch (e) {

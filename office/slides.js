@@ -12,7 +12,7 @@ const THEMES = {
 
 let fonts;
 export function loadFonts() {
-  fonts ??= Promise.all(['800 80px Inter', '500 40px Inter', '500 24px "IBM Plex Mono"', '800 60px "Bricolage Grotesque"'].map((f) => document.fonts.load(f, 'Aãç').catch(() => {})));
+  fonts ??= Promise.all(['800 80px Inter', '500 40px Inter', '500 24px "IBM Plex Mono"', '800 60px "Bricolage Grotesque"', '400 22px Michroma'].map((f) => document.fonts.load(f, 'AãçMV').catch(() => {})));
   return fonts;
 }
 const cache = new Map();
@@ -85,10 +85,14 @@ function fit(ctx, text, max, maxH, from, to) {
   }
 }
 // Avisa quando uma palavra longa força o título para baixo do padrão visual.
-export function headlineIssue(text, photo = false) {
+export function headlineIssue(text, photo = false, brand = 'versum') {
   const c = (headlineIssue._c ??= typeof document !== 'undefined' && Object.assign(document.createElement('canvas'), { width: W, height: H }));
   if (!c) return false;
   const ctx = c.getContext('2d');
+  if (brand === 'marcosvorn') {
+    const { tight, forced } = fitMarcos(ctx, String(text || '').trim().toUpperCase(), 904, photo ? 280 : 420, photo ? 72 : 92, 64);
+    return tight || forced;
+  }
   const { tight, forced } = fit(ctx, String(text || '').trim().toUpperCase(), R - L, photo ? 572 : 604, photo ? 88 : 172, photo ? 84 : 116);
   return tight || forced;
 }
@@ -157,7 +161,8 @@ function drawBody(ctx, b, y, t) {
   });
 }
 
-export function drawSlide(canvas, slide, i, n, theme, img, lang = 'en') {
+export function drawSlide(canvas, slide, i, n, theme, img, lang = 'en', brand = 'versum') {
+  if (brand === 'marcosvorn') return drawMarcosSlide(canvas, slide, i, n, img, lang);
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   const t = img ? THEMES.photo : themeOf(theme, i), w = WORDS[lang] || WORDS.en, up = (s) => s.toLocaleUpperCase(), small = t.small || t.ink;
@@ -211,3 +216,221 @@ export function drawSlide(canvas, slide, i, n, theme, img, lang = 'en') {
   }
 }
 export const toJpeg = (canvas) => new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error(t('Não consegui gerar a imagem.')))), 'image/jpeg', 0.92));
+
+// ------------------------------------------------------------------ Marcos Vorn · Option 2 Miami Vice Editorial
+const MV = {
+  light: '#F6F5F2', dark: '#0B0B0D', ink: '#0B0B0D', inkOnDark: '#F6F5F2',
+  bodyDark: '#C4C7CA', mute: '#6E6E72', muteDark: '#9A9A9E',
+  line: '#D9D6CF', lineDark: 'rgba(246,245,242,0.16)',
+  mono: '#8A8D91', monoDark: '#8E9296',
+  accent: '#00A8B5', accentDark: '#18D2DE',
+  side: 88,
+};
+const mvMono = (size, weight = 500) => `${weight} ${size}px "IBM Plex Mono", monospace`;
+
+function fitMarcos(ctx, text, max, maxH, from, to) {
+  const source = String(text || '');
+  const explicit = source.includes('\n');
+  for (let size = from; ; size -= 2) {
+    ctx.font = `800 ${size}px Inter, Arial, sans-serif`;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = `${(-0.02 * size).toFixed(1)}px`;
+    let lines = explicit ? source.split('\n').map((l) => l.trim()).filter(Boolean) : wrap(ctx, source, max);
+    const natural = lines.every((l) => ctx.measureText(l).width <= max) && lines.length * size * 1.06 <= maxH;
+    let forced = false;
+    if (size <= to && !natural) {
+      forced = lines.some((l) => ctx.measureText(l).width > max);
+      if (forced && !explicit) {
+        lines = [];
+        for (const para of source.split('\n')) {
+          let line = '';
+          for (const word of para.split(/[ \t]+/).filter(Boolean)) {
+            if (ctx.measureText(word).width > max) {
+              if (line) { lines.push(line); line = ''; }
+              lines.push(...breakWord(ctx, word, max));
+              continue;
+            }
+            const next = line ? `${line} ${word}` : word;
+            if (line && ctx.measureText(next).width > max) { lines.push(line); line = word; } else line = next;
+          }
+          if (line) lines.push(line);
+        }
+      }
+    }
+    if (natural || size <= to) return { size, lines, tight: !natural, forced };
+  }
+}
+
+function drawBw(ctx, img, dx, dy, dw, dh, sx = 0, sy = 0, sw = img.width, sh = img.height) {
+  ctx.save();
+  ctx.filter = 'grayscale(100%) contrast(1.08)';
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+  ctx.restore();
+}
+
+function coverBand(ctx, img, y, h) {
+  const scale = W / img.width;
+  const srcH = Math.min(img.height, h / scale);
+  drawBw(ctx, img, 0, y, W, Math.min(h, img.height * scale), 0, 0, img.width, srcH);
+}
+
+function coverCircle(ctx, img, cx, cy, r) {
+  const side = Math.min(img.width, img.height);
+  const sx = (img.width - side) / 2, sy = Math.max(0, (img.height - side) * 0.18);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+  drawBw(ctx, img, cx - r, cy - r, r * 2, r * 2, sx, sy, side, side);
+  ctx.restore();
+}
+
+function mvHeader(ctx, dark, i, n) {
+  const ink = dark ? MV.monoDark : MV.mono;
+  const mute = dark ? MV.muteDark : MV.mute;
+  ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+  ctx.strokeRect(MV.side, 48, 60, 60);
+  ctx.fillStyle = ink;
+  ctx.font = '400 20px Michroma, sans-serif';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '1.2px';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('MV', MV.side + 30, 79);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.font = mvMono(21, 500);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '4.6px';
+  ctx.fillStyle = mute;
+  tracked(ctx, 'MARCOS VORN', MV.side + 76, 86, 4.6);
+  ctx.font = mvMono(20, 400);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '3.2px';
+  tracked(ctx, `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`, W - MV.side, 86, 3.2, 'right');
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+}
+
+function mvFooter(ctx, dark, i, n, cta = false) {
+  const mute = dark ? MV.muteDark : MV.mute;
+  const accent = dark ? MV.accentDark : MV.accent;
+  const line = dark ? MV.lineDark : MV.line;
+  const y = H - 58;
+  ctx.strokeStyle = line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(MV.side, H - 96); ctx.lineTo(W - MV.side, H - 96); ctx.stroke();
+  ctx.fillStyle = mute; ctx.font = mvMono(20, 400);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '3.2px';
+  tracked(ctx, '@MARCOSVORN', MV.side, y, 3.2);
+  if (cta) {
+    tracked(ctx, 'MIAMI', W - MV.side, y, 3.2, 'right');
+  } else {
+    const segs = Math.max(n, 1), gap = 8, total = 220, sw = (total - gap * (segs - 1)) / segs;
+    let x = (W - total) / 2;
+    for (let k = 0; k < segs; k++) {
+      ctx.fillStyle = k === i ? accent : line;
+      ctx.fillRect(x, y - 10, sw, 3);
+      x += sw + gap;
+    }
+    if (i < n - 1) {
+      ctx.fillStyle = mute;
+      tracked(ctx, 'SWIPE →', W - MV.side, y, 3.2, 'right');
+    }
+  }
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+}
+
+function mvPill(ctx, label, x, y, accent) {
+  const text = String(label || '').toUpperCase();
+  if (!text) return;
+  ctx.font = mvMono(18, 500);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '2.8px';
+  const tw = [...text].reduce((a, c) => a + ctx.measureText(c).width + 2.8, -2.8);
+  const w = tw + 52, h = 40;
+  ctx.strokeStyle = accent; ctx.lineWidth = 1.5;
+  ctx.strokeRect(x, y, w, h);
+  ctx.fillStyle = accent;
+  ctx.beginPath(); ctx.arc(x + 18, y + 20, 4, 0, Math.PI * 2); ctx.fill();
+  tracked(ctx, text, x + 32, y + 26, 2.8);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+}
+
+function mvHeadline(ctx, lines, size, x, y, ink, accent) {
+  ctx.font = `800 ${size}px Inter, Arial, sans-serif`;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${(-0.02 * size).toFixed(1)}px`;
+  ctx.textBaseline = 'alphabetic';
+  lines.forEach((line, k) => {
+    ctx.fillStyle = k === lines.length - 1 ? accent : ink;
+    ctx.fillText(line, x, y + k * size * 1.06);
+  });
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+}
+
+function mvBody(ctx, text, x, y, maxW, color) {
+  const copy = String(text || '').trim();
+  if (!copy) return 0;
+  ctx.font = '400 36px Inter, Arial, sans-serif';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '-0.18px';
+  const lines = wrap(ctx, copy, maxW).slice(0, 3);
+  ctx.fillStyle = color;
+  lines.forEach((line, k) => ctx.fillText(line, x, y + k * 36 * 1.45));
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  return lines.length * 36 * 1.45;
+}
+
+function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en') {
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const last = n > 1 && i === n - 1;
+  const cover = i === 0;
+  const dark = last || (!cover && i % 2 === 0);
+  const bg = dark ? MV.dark : MV.light;
+  const ink = dark ? MV.inkOnDark : MV.ink;
+  const body = dark ? MV.bodyDark : MV.ink;
+  const accent = dark ? MV.accentDark : MV.accent;
+  const maxW = W - MV.side * 2;
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  if (cover) {
+    mvHeader(ctx, false, i, n);
+    ctx.strokeStyle = MV.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, 150); ctx.lineTo(W, 150); ctx.stroke();
+    if (img) {
+      coverBand(ctx, img, 150, 660);
+      const scrim = ctx.createLinearGradient(0, 690, 0, 810);
+      scrim.addColorStop(0, 'rgba(11,11,13,0)'); scrim.addColorStop(1, 'rgba(11,11,13,0.55)');
+      ctx.fillStyle = scrim; ctx.fillRect(0, 690, W, 120);
+      mvPill(ctx, slide.kicker || 'REAL LIFE · AI · TECH', MV.side, 748, '#F6F5F2');
+    }
+    const title = String(slide.headline || '').trim().toUpperCase();
+    const top = img ? 860 : 220;
+    const { size, lines } = fitMarcos(ctx, title, maxW, img ? 340 : 720, 92, 64);
+    mvHeadline(ctx, lines, size, MV.side, top + size, MV.ink, MV.accent);
+    mvFooter(ctx, false, i, n);
+    return;
+  }
+
+  if (last) {
+    mvHeader(ctx, true, i, n);
+    if (img) coverCircle(ctx, img, MV.side + 125, 280, 125);
+    const title = String(slide.headline || '').trim().toUpperCase();
+    const { size, lines } = fitMarcos(ctx, title, maxW, 420, 112, 72);
+    const y = img ? 500 + size : 280 + size;
+    mvHeadline(ctx, lines, size, MV.side, y, MV.inkOnDark, MV.accentDark);
+    mvBody(ctx, slide.body, MV.side, y + (lines.length - 1) * size * 1.06 + 56, maxW, MV.bodyDark);
+    mvFooter(ctx, true, i, n, true);
+    return;
+  }
+
+  mvHeader(ctx, dark, i, n);
+  ctx.strokeStyle = dark ? MV.lineDark : MV.line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(MV.side, 160); ctx.lineTo(W - MV.side, 160); ctx.stroke();
+  let textTop = 220;
+  if (img) {
+    const band = 560;
+    const scale = Math.max(W / img.width, band / img.height);
+    const sw = W / scale, sh = band / scale;
+    const sx = (img.width - sw) / 2, sy = Math.max(0, (img.height - sh) * 0.2);
+    drawBw(ctx, img, 0, 160, W, band, sx, sy, sw, sh);
+    textTop = 760;
+  }
+  if (slide.kicker) mvPill(ctx, slide.kicker, MV.side, textTop, accent);
+  const title = String(slide.headline || '').trim().toUpperCase();
+  const { size, lines } = fitMarcos(ctx, title, maxW, img ? 280 : 520, img ? 72 : 112, 64);
+  const y = textTop + (slide.kicker ? 72 : 24) + size;
+  mvHeadline(ctx, lines, size, MV.side, y, ink, accent);
+  mvBody(ctx, slide.body, MV.side, y + (lines.length - 1) * size * 1.06 + 48, maxW, body);
+  mvFooter(ctx, dark, i, n);
+}

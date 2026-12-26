@@ -559,6 +559,20 @@ const EN = {
   'O TikTok recebe o post como rascunho no Sandbox, com a legenda. Abra o aviso no app e termine de publicar por lá.': 'TikTok gets the post as a draft in Sandbox, with the caption. Open the notification in the app and finish publishing there.',
   'Rede desconhecida.': 'Unknown network.',
   'O Instagram aceita até 5 hashtags por post, contando as da legenda.': 'Instagram allows up to 5 hashtags per post, including the ones in the caption.',
+  'Banco de Fotos': 'Photo vault',
+  'Fotos da marca ativa. O carrossel gira só por este banco. Fotos de uma marca nunca aparecem na outra.': 'Photos for the active brand. The carousel rotates only through this vault. Photos from one brand never appear in the other.',
+  'Enviar fotos': 'Upload photos', 'Uso': 'Use', 'Slide': 'Slide', 'Retrato / CTA': 'Portrait / CTA',
+  'Nome, se quiser': 'Name, if you want', 'Ex.: escritório, skyline': 'E.g. office, skyline',
+  'Guardar no banco': 'Save to vault', 'Sem nome': 'Untitled', 'Inativa': 'Inactive', 'Ativa': 'Active',
+  'Ativa no carrossel': 'Active in the carousel', 'Trocar foto': 'Replace photo', 'Apagar': 'Delete',
+  'Escolha pelo menos uma foto.': 'Choose at least one photo.', 'Fotos guardadas.': 'Photos saved.',
+  'Foto trocada.': 'Photo replaced.', 'Apagar esta foto?': 'Delete this photo?',
+  'Ela sai do banco desta marca. Posts antigos que já usaram a foto não mudam.': 'It leaves this brand vault. Older posts that already used the photo stay as they are.',
+  'Apagando…': 'Deleting…', 'Foto apagada.': 'Photo deleted.',
+  'Nenhuma foto neste banco': 'No photos in this vault yet',
+  'Envie o lote da semana ou do mês. Enquanto o banco estiver vazio, a Miami Versum continua usando as fotos fixas do site.': 'Upload this week or month batch. While the vault is empty, Miami Versum keeps using the fixed site photos.',
+  'Arte pronta (sem template)': 'Ready artwork (no template)',
+  'Quando marcado, a imagem vai exatamente como foi enviada, sem corte 4:5, sem logo e sem texto por cima.': 'When checked, the image goes out exactly as uploaded, with no 4:5 crop, logo, or overlay text.',
 };
 
 const KEY = 'mv-office-lang';

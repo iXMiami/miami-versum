@@ -3,7 +3,14 @@ export const app = {
   be: null, role: null, email: '', posts: [], settings: {},
   open: null, brand: localStorage.getItem('mv-office-brand') || 'versum', brands: [],
   artePronta: false, // Modo arte pronta: publica imagem como feita upload
+  photos: [],
 };
+
+export async function loadPhotos() {
+  try { app.photos = await app.be.photos(); app.photosError = ''; }
+  catch (e) { console.warn(e); app.photos = []; app.photosError = e.message; }
+  return app.photos;
+}
 
 /** Carrega marcas do backend e persiste a escolha em localStorage */
 export async function loadBrands() {

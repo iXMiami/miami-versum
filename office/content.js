@@ -6,20 +6,12 @@ import { drawSlide, loadFonts, loadImage, toJpeg, headlineIssue } from './slides
 import { canUnfold } from './unfold.js';
 import { board, brief as boardBrief } from './score.js';
 import { NETS, netsFor, linked, anyLinked, names, offered, wrong, copyFields, tabText, fullCaption, readVideo, frame } from './nets.js';
-import { BRAND_PHOTOS, LIA_PHOTOS, hasLia, keepPhotos } from './photos.js';
+import { hasLia, keepPhotos, applyBrandPhotos, pickerPhotos } from './photos.js';
 
 const blank = () => ({ kicker: '', headline: '', body: '', alt: '', image: null });
-// Imagem única ou fechamento do carrossel. Os posts vêm do mais recente ao mais antigo.
-function withLia(slides) {
-  if (!slides.length || slides.at(-1).image || slides.some(hasLia)) return slides;
-  const last = app.posts.find((p) => p.slides.some(hasLia))?.slides.findLast(hasLia)?.image;
-  const pool = LIA_PHOTOS.filter((u) => u !== last);
-  const used = (u) => app.posts.filter((p) => p.slides.some((s) => s.image === u)).length;
-  const photo = (pool.length ? pool : LIA_PHOTOS).reduce((a, b) => (used(b) < used(a) ? b : a));
-  return slides.map((s, i) => (i === slides.length - 1 && !s.image ? { ...s, image: photo } : s));
-}
+const brandPhotos = (slides) => applyBrandPhotos(slides, { brand: app.brand, photos: app.photos, posts: app.posts });
 // O que o Claude escreveu, pronto para virar post: com os campos de imagem e a foto da Lia no fim.
-export const carousel = (d, lang = d.lang || 'en') => ({ ...d, is_ai_generated: true, slides: withLia(d.slides.map((s) => ({ ...blank(), ...s }))).map(s => withAlt(s, lang)) });
+export const carousel = (d, lang = d.lang || 'en') => ({ ...d, is_ai_generated: true, slides: brandPhotos(d.slides.map((s) => ({ ...blank(), ...s }))).map(s => withAlt(s, lang)) });
 const LIA_ALT = { en: 'Photo of Lia, Creative Intelligence Executive at Miami Versum.', pt: 'Foto da Lia, Creative Intelligence Executive da Miami Versum.', es: 'Foto de Lia, Creative Intelligence Executive de Miami Versum.' };
 const liaPhoto = s => hasLia(s) || s.image === '/work/v2/hero-lia-miami.webp';
 const requiredAI = p => !!p.video || p.slides.some(liaPhoto);
@@ -41,7 +33,7 @@ const ai = () => !!app.settings.anthropic;
 const chip = (p) => `<span class="chip ${p.status}">${p.status === 'draft' && !written(p) && !p.video ? t('Ideia') : STATUS[p.status]}</span>`;
 const nets = (p) => names(p.networks);
 const href = (p) => (p.status === 'published' ? '#/publicados' : `#/post/${p.id}`);
-const imageUrl = (image) => (!image ? null : image.startsWith('/work/') ? image : app.be.fileUrl(image));
+const imageUrl = (image) => (!image ? null : /^(https?:|blob:|\/)/.test(image) ? image : app.be.fileUrl(image));
 const connectHint = (what) => (app.role === 'owner' ? `<a href="#/conexoes">${t('Conectar {0}', what)}</a>` : t('Peça ao Marcos para conectar {0}.', what));
 export const langSelect = (id, v) => `<select id="${id}">${Object.entries(LANGS).map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
 
@@ -137,7 +129,7 @@ export function create(el, _, q) {
   writeForm(el, {
     title: t('Criar post'), lead: planned_on ? t('Para {0}.', esc(fmtFull(fromDay(planned_on)))) : t('Diga o assunto. O Claude escreve os slides e a legenda, e você ajusta.'),
     onWrite: (v, d) => open(v, carousel(d, v.lang)),
-    onBlank: (v) => open(v, { slides: withLia(Array.from({ length: v.count }, blank)), title: v.brief.slice(0, 60) }),
+    onBlank: (v) => open(v, { slides: v.artePronta ? Array.from({ length: v.count }, blank) : brandPhotos(Array.from({ length: v.count }, blank)), title: v.brief.slice(0, 60) }),
     onVideo: async (v, file, claude) => {
       if (!file) throw new Error(t('Escolha o arquivo do vídeo.'));
       const { cover, ...video } = await readVideo(file);
@@ -186,6 +178,14 @@ export async function editor(el, id) {
 
   let cur = 0, drawTurn = 0;
   const imgOf = async (s) => { const u = await imageUrl(s.image); if (s.image && !u) throw new Error(t('Não consegui abrir a foto do slide.')); return u ? loadImage(u) : null; };
+  const drawRaw = (canvas, img) => {
+    canvas.width = 1080; canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#111111'; ctx.fillRect(0, 0, 1080, 1350);
+    if (!img) return;
+    const k = Math.min(1080 / img.width, 1350 / img.height), iw = img.width * k, ih = img.height * k;
+    ctx.drawImage(img, (1080 - iw) / 2, (1350 - ih) / 2, iw, ih);
+  };
   async function draw(all) {
     const t = ++drawTurn;
     await loadFonts();
@@ -195,8 +195,13 @@ export async function editor(el, id) {
       try { img = await imgOf(p.slides[i]); } catch (e) { toast(e.message); }
       if (t !== drawTurn || !el.isConnected) return;
       const th = $$('.thumbs canvas', el)[i];
-      if (th) drawSlide(th, p.slides[i], i, p.slides.length, p.theme, img, p.lang);
-      if (i === cur && $('#big', el)) drawSlide($('#big', el), p.slides[i], i, p.slides.length, p.theme, img, p.lang);
+      if (p.artePronta) {
+        if (th) await drawRaw(th, img);
+        if (i === cur && $('#big', el)) await drawRaw($('#big', el), img);
+      } else {
+        if (th) drawSlide(th, p.slides[i], i, p.slides.length, p.theme, img, p.lang, app.brand);
+        if (i === cur && $('#big', el)) drawSlide($('#big', el), p.slides[i], i, p.slides.length, p.theme, img, p.lang, app.brand);
+      }
     }
   }
   async function originalBlobs() {
@@ -218,7 +223,7 @@ export async function editor(el, id) {
     if (p.artePronta) return originalBlobs();
     await loadFonts();
     const c = document.createElement('canvas'), out = [];
-    for (let i = 0; i < p.slides.length; i++) { drawSlide(c, p.slides[i], i, p.slides.length, p.theme, await imgOf(p.slides[i]), p.lang); out.push(await toJpeg(c)); }
+    for (let i = 0; i < p.slides.length; i++) { drawSlide(c, p.slides[i], i, p.slides.length, p.theme, await imgOf(p.slides[i]), p.lang, app.brand); out.push(await toJpeg(c)); }
     return out;
   }
   const check = () => {
@@ -234,7 +239,7 @@ export async function editor(el, id) {
         brief: p.brief, lang: p.lang, count: p.slides.length, title: esc(name(p)), networks: p.networks,
         lead: p.planned_on ? t('Ideia para {0}.', esc(fmtFull(fromDay(p.planned_on)))) : t('Ideia guardada.'),
         onWrite: async (v, d) => { Object.assign(p, v, carousel(d, v.lang)); delete p.count; dirty = true; await flush(); view(); },
-        onBlank: async (v) => { Object.assign(p, { brief: v.brief, lang: v.lang, slides: withLia(Array.from({ length: v.count }, blank)), networks: v.networks }); blankOk = true; dirty = true; await flush(); view(); },
+        onBlank: async (v) => { Object.assign(p, { brief: v.brief, lang: v.lang, slides: v.artePronta ? Array.from({ length: v.count }, blank) : brandPhotos(Array.from({ length: v.count }, blank)), networks: v.networks, artePronta: v.artePronta }); blankOk = true; dirty = true; await flush(); view(); },
       });
       return;
     }
@@ -308,7 +313,7 @@ export async function editor(el, id) {
     box.innerHTML = `<h2>${t('Slide {0} de {1}', cur + 1, n)}</h2>
       <label class="field">${t('Etiqueta')}<input data-f="kicker" maxlength="40" value="${esc(s.kicker)}"></label>
       <label class="field">${t('Título')}<textarea data-f="headline" rows="2" maxlength="140" aria-describedby="head-warn">${esc(s.headline)}</textarea></label>
-      <p class="hint" id="head-warn" role="status"${headlineIssue(s.headline, !!s.image) ? '' : ' hidden'}>${t('Use palavras curtas no título para manter o impacto visual.')}</p>
+      <p class="hint" id="head-warn" role="status"${headlineIssue(s.headline, !!s.image, app.brand) ? '' : ' hidden'}>${t('Use palavras curtas no título para manter o impacto visual.')}</p>
       <label class="field">${t('Texto')}<textarea data-f="body" rows="3" maxlength="320">${esc(s.body)}</textarea></label>
       <label class="field">${t('Descrição para quem não enxerga')}<input data-f="alt" maxlength="400" value="${esc(liaPhoto(s) ? slideAlt(s, p.lang) : s.alt)}"${liaPhoto(s) ? ' readonly' : ''}></label>
       <div class="acts small"><button type="button" class="link" id="photo">${s.image ? t('Trocar foto') : t('Pôr foto de fundo')}</button>${s.image ? `<button type="button" class="link" id="nophoto">${t('Tirar foto')}</button>` : ''}
@@ -317,7 +322,7 @@ export async function editor(el, id) {
     $$('[data-f]', box).forEach((x) => { x.oninput = () => {
       s[x.dataset.f] = x.value;
       if (liaPhoto(s)) $('[data-f="alt"]', box).value = slideAlt(s, p.lang);
-      const warn = $('#head-warn', box); if (warn) warn.hidden = !headlineIssue(s.headline, !!s.image);
+      const warn = $('#head-warn', box); if (warn) warn.hidden = !headlineIssue(s.headline, !!s.image, app.brand);
       touch(); draw();
     }; });
     const on = (q, fn) => { const b = $(q, box); if (b) b.onclick = fn; };
@@ -334,7 +339,8 @@ export async function editor(el, id) {
     on('#rm', () => { p.slides.splice(cur, 1); cur = Math.min(cur, p.slides.length - 1); touch(); view(); });
   }
   function pickPhoto(done) {
-    const d = dialog(`<h2>${t('Foto de fundo')}</h2><div class="photos">${[...LIA_PHOTOS, ...BRAND_PHOTOS].map((u) => `<button data-u="${u}" aria-label="${t('Usar esta foto')}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>
+    const pool = pickerPhotos({ brand: app.brand, photos: app.photos });
+    const d = dialog(`<h2>${t('Foto de fundo')}</h2><div class="photos">${pool.map((u) => `<button data-u="${esc(u)}" aria-label="${t('Usar esta foto')}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>
       <label class="btn ghost file">${t('Subir uma foto')}<input type="file" accept="image/jpeg,image/png,image/webp"></label><button class="link" data-close>${t('Cancelar')}</button>`);
     $$('[data-u]', d).forEach((b) => { b.onclick = () => { done(b.dataset.u); d.close(); }; });
     $('input', d).onchange = async (e) => {
@@ -389,15 +395,12 @@ export async function editor(el, id) {
     on('#now', () => {
       try { check(); } catch (e) { toast(e.message); return; }
       const left = p.networks.filter((n) => !p.results[n]?.id), air = left.filter((n) => n !== 'tiktok');
-      const isArtePronta = p.artePronta;
       const d = dialog(`<h2>${t('Publicar agora?')}</h2>${air.length ? `<p>${t('O post vai para o ar no {0} assim que você confirmar.', esc(names(air)))}</p>` : ''}${left.includes('tiktok') ? `<p>${t('No TikTok ele chega como rascunho, e você termina no app.')}</p>` : ''}<div class="acts"><button class="btn" id="yes">${t('Publicar')}</button><button class="btn ghost" data-close>${t('Cancelar')}</button></div>`);
       $('#yes', d).onclick = (e) => busy(e.currentTarget, t('Publicando, não feche…'), async () => {
         try {
-          if (isArtePronta) {
-              p = await app.be.updatePost(id, { is_ai_generated: aiFlag(p), status: 'publishing' });
-            } else {
-              if (locked) p = await app.be.updatePost(id, { is_ai_generated: aiFlag(p), status: 'scheduled', scheduled_at: new Date().toISOString() }); else await schedule(new Date());
-            }
+          // Publicar agora passa por scheduled: o banco recusa draft → publishing (P0001).
+          // Arte pronta usa o mesmo caminho, e renderAll já devolve a imagem original, sem template.
+          if (locked) p = await app.be.updatePost(id, { is_ai_generated: aiFlag(p), status: 'scheduled', scheduled_at: new Date().toISOString() }); else await schedule(new Date());
           const r = await app.be.call('publish', { id });
           d.close();
           if (r.ok) { toast(p.networks.includes('tiktok') ? t('Pronto. Falta abrir o aviso no app do TikTok e publicar por lá.') : t('Post no ar.')); go('#/publicados'); return; }

@@ -2,6 +2,10 @@
 
 Registro do que foi decidido. Adicione no topo, com data.
 
+## 26/12/2026
+- O `/office/` multi-marca que já estava no ar entrou neste repositório. Em cima dele: carrossel Marcos Vorn na Opção 2 (Miami Vice Editorial, teal `#00A8B5` / cyan `#18D2DE`), correção do Publicar agora em Arte pronta (passa por `scheduled`, sem `draft` → `publishing`), e Banco de Fotos por marca.
+- A arte da Miami Versum (vermelho `#ff3316` e layout atual) permanece igual. Sem deploy no Netlify neste passo.
+
 ## 14/12/2026
 - Brief do site (/brief) e Desk do cliente (/desk), pedidos pelo Marcos. Mesmo sistema do miamiix.one/brief e /desk: mesmo banco (Supabase miamiix-portal), mesmo Desk do admin (miamiix.one/desk), contas marcadas como "Miami Versum".
 - O brief é só de site (~5 min). Ao enviar, o banco cria o cliente, o projeto e a primeira demanda com o brief e os arquivos. O convite de acesso não sai automático: o Marcos entra em contato.

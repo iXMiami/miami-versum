@@ -125,6 +125,17 @@ textarea.over,input.over{border-color:var(--red-ink);box-shadow:0 0 0 1px var(--
 .ship{border-top:3px solid var(--ink);padding-top:22px}.ship .acts{margin-top:16px}.ship .cols{max-width:420px}.ship .hint{margin-top:12px}
 .photos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.photos img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;display:block}
 .file{cursor:pointer;margin-right:16px;position:relative}.file input{position:absolute;inset:0;opacity:0;width:100%}
+.vault-upload{max-width:680px;margin-top:18px;display:grid;grid-template-columns:1fr 180px;gap:0 16px}
+.vault-upload .acts{grid-column:1/-1;margin-top:18px}
+.vault-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px;margin-top:28px}
+.vault-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.vault-card.off{opacity:.55}
+.vault-card img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:var(--soft)}
+.vault-meta{padding:12px 14px 16px}
+.vault-meta b{display:block}
+.vault-meta small{color:var(--mute);font-size:13px}
+.vault-meta .field{margin-top:10px}
+.vault-meta .acts{margin-top:8px}
 
 /* calendário */
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:24px;border-top:1px solid var(--line)}

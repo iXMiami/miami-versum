@@ -181,5 +181,35 @@ export function createBackend(url = URL_, key = KEY) {
       if (!r.ok) throw new Error(j.error ? t(j.error) : NET_ERR);
       return j;
     },
+    async photosApi(method, path, { json, form } = {}) {
+      const { data: { session } } = await sb.auth.getSession();
+      const headers = { apikey: key, Authorization: `Bearer ${session?.access_token}`, 'x-portal-brand': brand };
+      if (json) headers['Content-Type'] = 'application/json';
+      let r;
+      try {
+        r = await fetch(`${url}/functions/v1/office${path}`, {
+          method,
+          headers,
+          body: form || (json ? JSON.stringify(json) : undefined),
+        });
+      } catch { throw new Error(NET_ERR); }
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error ? t(j.error) : NET_ERR);
+      return j;
+    },
+    async photos() {
+      const j = await this.photosApi('GET', '/photos');
+      return Array.isArray(j.photos) ? j.photos : [];
+    },
+    async addPhoto({ file, role = 'slide', label = '' }) {
+      const form = new FormData();
+      form.append('file', file);
+      form.append('role', role === 'portrait' ? 'portrait' : 'slide');
+      if (label) form.append('label', label);
+      const j = await this.photosApi('POST', '/photos', { form });
+      return j.photo || j;
+    },
+    updatePhoto(id, patch) { return this.photosApi('PATCH', `/photos/${id}`, { json: patch }); },
+    deletePhoto(id) { return this.photosApi('DELETE', `/photos/${id}`); },
   };
 }
