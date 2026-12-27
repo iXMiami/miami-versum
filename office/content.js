@@ -313,16 +313,16 @@ export async function editor(el, id) {
     box.innerHTML = `<h2>${t('Slide {0} de {1}', cur + 1, n)}</h2>
       <label class="field">${t('Etiqueta')}<input data-f="kicker" maxlength="40" value="${esc(s.kicker)}"></label>
       <label class="field">${t('Título')}<textarea data-f="headline" rows="2" maxlength="140" aria-describedby="head-warn">${esc(s.headline)}</textarea></label>
-      <p class="hint" id="head-warn" role="status"${headlineIssue(s.headline, !!s.image, app.brand) ? '' : ' hidden'}>${t('Use palavras curtas no título para manter o impacto visual.')}</p>
+      <p class="hint" id="head-warn" role="status"${headlineIssue(s.headline, app.brand === 'marcosvorn' ? false : !!s.image, app.brand) ? '' : ' hidden'}>${t('Use palavras curtas no título para manter o impacto visual.')}</p>
       <label class="field">${t('Texto')}<textarea data-f="body" rows="3" maxlength="320">${esc(s.body)}</textarea></label>
       <label class="field">${t('Descrição para quem não enxerga')}<input data-f="alt" maxlength="400" value="${esc(liaPhoto(s) ? slideAlt(s, p.lang) : s.alt)}"${liaPhoto(s) ? ' readonly' : ''}></label>
-      <div class="acts small"><button type="button" class="link" id="photo">${s.image ? t('Trocar foto') : t('Pôr foto de fundo')}</button>${s.image ? `<button type="button" class="link" id="nophoto">${t('Tirar foto')}</button>` : ''}
+      <div class="acts small">${app.brand === 'marcosvorn' && !(n > 1 && cur === n - 1) ? '' : `<button type="button" class="link" id="photo">${s.image ? t('Trocar foto') : t('Pôr foto de fundo')}</button>${s.image ? `<button type="button" class="link" id="nophoto">${t('Tirar foto')}</button>` : ''}`}
         ${cur > 0 ? `<button type="button" class="link" id="left">${t('Mover para trás')}</button>` : ''}${cur < n - 1 ? `<button type="button" class="link" id="right">${t('Mover para a frente')}</button>` : ''}
         ${n > 1 ? `<button type="button" class="link danger" id="rm">${t('Apagar slide')}</button>` : ''}</div>`;
     $$('[data-f]', box).forEach((x) => { x.oninput = () => {
       s[x.dataset.f] = x.value;
       if (liaPhoto(s)) $('[data-f="alt"]', box).value = slideAlt(s, p.lang);
-      const warn = $('#head-warn', box); if (warn) warn.hidden = !headlineIssue(s.headline, !!s.image, app.brand);
+      const warn = $('#head-warn', box); if (warn) warn.hidden = !headlineIssue(s.headline, app.brand === 'marcosvorn' ? false : !!s.image, app.brand);
       touch(); draw();
     }; });
     const on = (q, fn) => { const b = $(q, box); if (b) b.onclick = fn; };

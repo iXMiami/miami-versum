@@ -52,6 +52,17 @@ export function applyBrandPhotos(slides, { brand = 'versum', photos = [], posts 
   const slidePool = activePhotos(photos, 'slide');
   const portraits = activePhotos(photos, 'portrait');
   const general = slidePool.length ? slidePool : vault;
+  // Marcos Vorn: foto só no CTA final, de preferência um retrato. Capa e miolo ficam sem foto.
+  if (brand === 'marcosvorn') {
+    return slides.map((s, i) => {
+      const last = slides.length > 1 && i === slides.length - 1;
+      if (!last) return s.image ? { ...s, image: null } : s;
+      if (s.image) return s;
+      const pool = portraits.length ? portraits : general;
+      const photo = pickLeastUsed(pool, posts);
+      return photo ? { ...s, image: photoUrl(photo) } : s;
+    });
+  }
   return slides.map((s, i) => {
     if (s.image) return s;
     const last = slides.length > 1 && i === slides.length - 1;

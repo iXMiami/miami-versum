@@ -4,6 +4,8 @@ const EN = {
   // menu e login
   'O post saiu no Instagram, mas a Meta não devolveu o link. Não publique de novo: marque como postado.': 'The post is live on Instagram, but Meta did not return the link. Do not publish again: mark it as posted.',
   'Hoje': 'Today', 'Conteúdo': 'Content', 'Criar post': 'Create post', 'Calendário': 'Calendar', 'Postados': 'Published', 'Números': 'Insights',
+  'Marca': 'Brand', '+ Nova marca': '+ New brand', 'Nova marca (nome):': 'New brand (name):', 'Informe um nome válido.': 'Enter a valid name.',
+  'Publicar em rede pendente': 'Publish to remaining network', 'Publicando em rede pendente…': 'Publishing to remaining network…', 'Post publicado na rede {0}.': 'Post published on {0}.', 'Erro: {0}': 'Error: {0}',
   'Clientes': 'Clients', 'Pagamento': 'Payment', 'Ajustes': 'Settings', 'Conexões': 'Connections',
   'Carregando…': 'Loading…', 'Ir para o conteúdo': 'Skip to content', 'Menu do back-office': 'Back-office menu', 'Início': 'Home', 'Atalhos': 'Shortcuts', 'Sair': 'Sign out', 'Idioma': 'Language',
   'Acesso restrito. Só entra quem tem o email liberado, com um código enviado para esse email.': 'Restricted access. Only approved emails can sign in, with a code sent to that email.',

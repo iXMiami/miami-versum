@@ -116,7 +116,7 @@ function shell() {
   const items = Object.entries(ROUTES).filter(([, r]) => r.label && (!r.owner || app.role === 'owner'));
   const groups = [...new Set(items.map(([, r]) => r.group))];
   const link = ([k, r]) => `<a href="#/${k}" data-k="${k}">${icon(r.icon)}<span>${r.label}</span></a>`;
-  const brandOptions = `<label class="field">Marca<select id="brand-selector">${app.brands.map((b) => `<option value="${esc(b.slug)}"${b.slug === app.brand ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>${app.role === 'owner' ? '<button class="link" id="new-brand">+ Nova marca</button>' : ''}`;
+  const brandOptions = `<label class="field">${t('Marca')}<select id="brand-selector">${app.brands.map((b) => `<option value="${esc(b.slug)}"${b.slug === app.brand ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>${app.role === 'owner' ? `<button class="link" id="new-brand">${t('+ Nova marca')}</button>` : ''}`;
   root.innerHTML = `
     <a class="skip" href="#view">${t('Ir para o conteúdo')}</a>
     <nav class="side" id="side" aria-label="${t('Menu do back-office')}">
@@ -139,11 +139,11 @@ function shell() {
   };
   const newBrandButton = $('#new-brand');
   if (newBrandButton) newBrandButton.onclick = () => {
-    const name = prompt('Nova marca (nome):')?.trim();
+    const name = prompt(t('Nova marca (nome):'))?.trim();
     if (!name) return;
     const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    if (!slug) return toast('Informe um nome válido.');
-    busy(newBrandButton, 'Salvando…', async () => {
+    if (!slug) return toast(t('Informe um nome válido.'));
+    busy(newBrandButton, t('Salvando…'), async () => {
       await be.createBrand({ slug, name, handle: `@${slug}`, accent_color: '#ff3316' });
       await loadBrands();
       await leave?.(); leave = null;
