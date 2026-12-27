@@ -3,6 +3,7 @@
 Registro do que foi decidido. Adicione no topo, com data.
 
 ## 27/12/2026
+- Nos slides com foto da Miami Versum, o bloco de etiqueta, título e texto desce para o terço inferior, com o mesmo Y em todos os slides do carrossel. O CTA do último slide e a grade de baixo continuam livres. Slides só de tipografia e a arte do Marcos Vorn ficam iguais. Sem deploy no Netlify.
 - No carrossel do Marcos Vorn, os slides 01–05 juntam pílula, título e texto num bloco só, centrado entre o filete do topo e o do rodapé. Pílula e título continuam no mesmo Y em todos esses slides. O CTA 06 e a arte da Miami Versum ficam iguais. Sem deploy no Netlify.
 - Nos slides com foto da Miami Versum, a etiqueta e o título começam no mesmo Y em todos os slides do carrossel. O corpo desce a partir do título, com folga para até 3 linhas e para o CTA do último slide. Título e texto da foto também saem no mesmo tamanho. Sem deploy no Netlify.
 - No carrossel do Marcos Vorn, os slides 01–05 usam o layout editorial: pílula e título no mesmo Y, espaço aberto no meio, e o texto de apoio junto ao rodapé. A capa também mostra o texto quando ele existe. O CTA 06 continua com a foto circular e o texto equilibrado abaixo dela. Sem deploy no Netlify.

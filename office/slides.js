@@ -219,19 +219,18 @@ export function carouselType(slides, brand = 'versum') {
       const b = slides[i].body ? bodyOf(ctx, slides[i].body, 160, photoBody) : null;
       photoHeadline = Math.min(photoHeadline, versumFit(ctx, slides[i], i, n, true, b).size);
     }
-    // Reserva 3 linhas de corpo, o título mais alto e o CTA do último slide, para o bloco não subir nem cortar.
-    let maxTall = 0, maxBodyH = 0, anyBody = false;
+    // Um Y só, no terço inferior: o bloco desce até a grade, e o CTA só segura o slide que o mostra.
+    let photoY = Infinity;
     for (const i of photoIdx) {
       const b = slides[i].body ? bodyOf(ctx, slides[i].body, 160, photoBody) : null;
       const { size, lines } = versumFit(ctx, slides[i], i, n, true, b, photoHeadline);
-      maxTall = Math.max(maxTall, (lines.length - 1) * size * 0.95);
-      if (b) { anyBody = true; maxBodyH = Math.max(maxBodyH, b.h); }
+      const tall = (lines.length - 1) * size * 0.95;
+      const floor = GRID.b - 4 - (slideHasCta(slides[i], i, n) ? 78 : 0);
+      photoY = Math.min(photoY, floor - (b ? b.h + 34 : 0) - tall);
     }
-    const bodyReserve = anyBody ? Math.max(3 * photoBody * 1.32, maxBodyH) : 0;
-    const reserveCta = photoIdx.includes(n - 1) && slideHasCta(slides[n - 1], n - 1, n);
     out.photoHeadline = photoHeadline;
     out.photoBody = photoBody;
-    out.photoY = GRID.b - 48 - (reserveCta ? 74 : 0) - (bodyReserve ? bodyReserve + 34 : 0) - maxTall;
+    out.photoY = photoY;
     out.photoKickerY = out.photoY - photoHeadline * 0.73 - 34;
   }
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
