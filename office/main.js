@@ -1,7 +1,7 @@
 // Miami Versum · back-office · entrada, menu e rotas
 import { createBackend } from './backend.js';
-import { app } from './state.js';
-import { $, $$, esc, toast, busy, fmtTime } from './util.js';
+import { app, go, loadBrands, loadPhotos, setBrand } from './state.js';
+import { $, $$, esc, toast, busy, fmtTime, NET } from './util.js';
 import { t, setLang, langSwitch } from './i18n.js';
 import { today, create, editor, calendar, published, numbers } from './content.js';
 import { unfold } from './unfold.js';
@@ -11,6 +11,7 @@ import { audit } from './audit.js';
 import { leads } from './leads.js';
 import { conversas, badge } from './conversas.js';
 import { desk, payment, briefs, connections, vault } from './sections.js';
+import { photoVault } from './vault-photos.js';
 
 const be = window.OFFICE_BACKEND || createBackend();
 app.be = be; app.open = () => route();
@@ -26,6 +27,7 @@ const ICON = {
   pay: '<rect x="3" y="6" width="18" height="13"/><path d="M3 10h18"/>',
   plug: '<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3"/>',
   vault: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  photos: '<rect x="4" y="6" width="16" height="13" rx="1"/><circle cx="9" cy="11" r="1.6"/><path d="M4 16l4.5-4 3.5 3 3-2.5L20 16"/>',
   radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>',
   audit: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.7-4.7M9 11h4M11 9v4"/>',
   leads: '<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.5a4 4 0 010 7M18.5 14.5c2.3.8 3.5 2.7 3.5 5.5"/>',
@@ -48,6 +50,7 @@ const ROUTES = {
   briefs: { label: 'Briefs', icon: 'brief', view: briefs, group: t('Clientes'), owner: true },
   pagamento: { label: t('Pagamento'), icon: 'pay', view: payment, group: t('Clientes'), owner: true, full: true },
   marca: { label: 'Brand Vault', icon: 'vault', view: vault, group: t('Ajustes'), owner: true },
+  fotos: { label: t('Banco de Fotos'), icon: 'photos', view: photoVault, group: t('Ajustes'), owner: true },
   conexoes: { label: t('Conexões'), icon: 'plug', view: connections, group: t('Ajustes'), owner: true },
   post: { view: editor, parent: 'calendario' },
   proposta: { view: proposal, parent: 'briefs', owner: true },
@@ -113,10 +116,12 @@ function shell() {
   const items = Object.entries(ROUTES).filter(([, r]) => r.label && (!r.owner || app.role === 'owner'));
   const groups = [...new Set(items.map(([, r]) => r.group))];
   const link = ([k, r]) => `<a href="#/${k}" data-k="${k}">${icon(r.icon)}<span>${r.label}</span></a>`;
+  const brandOptions = `<label class="field">${t('Marca')}<select id="brand-selector">${app.brands.map((b) => `<option value="${esc(b.slug)}"${b.slug === app.brand ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>${app.role === 'owner' ? `<button class="link" id="new-brand">${t('+ Nova marca')}</button>` : ''}`;
   root.innerHTML = `
     <a class="skip" href="#view">${t('Ir para o conteúdo')}</a>
     <nav class="side" id="side" aria-label="${t('Menu do back-office')}">
       <a href="#/hoje" class="home" aria-label="${t('Início')}">${LOGO}</a>
+      ${brandOptions}
       ${groups.map((g) => `<div class="grp">${g ? `<p>${g}</p>` : ''}${items.filter(([, r]) => r.group === g).map(link).join('')}</div>`).join('')}
       <div class="foot"><span title="${esc(app.email)}">${esc(app.email)}</span><button class="link" id="out">${t('Sair')}</button></div>${langSwitch()}
     </nav>
@@ -128,6 +133,36 @@ function shell() {
   const more = (on) => { $('#side').classList.toggle('open', on); $('#more').setAttribute('aria-expanded', on); };
   $('#more').onclick = () => more(!$('#side').classList.contains('open'));
   $('#side').onclick = (e) => { if (e.target.closest('a')) more(false); };
+  $('#brand-selector').onchange = async (e) => {
+    try { await leave?.(); leave = null; setBrand(e.target.value); }
+    catch (error) { e.target.value = app.brand; toast(error.message); }
+  };
+  const newBrandButton = $('#new-brand');
+  if (newBrandButton) newBrandButton.onclick = () => {
+    const name = prompt(t('Nova marca (nome):'))?.trim();
+    if (!name) return;
+    const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!slug) return toast(t('Informe um nome válido.'));
+    busy(newBrandButton, t('Salvando…'), async () => {
+      await be.createBrand({ slug, name, handle: `@${slug}`, accent_color: '#ff3316' });
+      await loadBrands();
+      await leave?.(); leave = null;
+      setBrand(slug);
+    });
+  };
+  // Handle 'Publicar em rede pendente' buttons
+  root.onclick = (e) => {
+    const btn = e.target.closest('button[data-net][data-id]');
+    if (!btn) return;
+    const net = btn.dataset.net;
+    const id = btn.dataset.id;
+    if (!id) return;
+    busy(btn, t('Publicando em rede pendente…'), async () => {
+      const r = await app.be.call('publish_missing_network', { id, network: net });
+      if (r.ok) { toast(t('Post publicado na rede {0}.', NET[net])); } else { toast(t('Erro: {0}', r.error || 'unknown')); }
+      go('#/publicados');
+    });
+  };
 }
 
 let leave = null, turn = 0;
@@ -149,7 +184,7 @@ async function route() {
   el.innerHTML = `<p class="boot">${t('Carregando…')}</p>`;
   old.replaceWith(el); window.scrollTo(0, 0);
   try {
-    if (!r.full) [app.posts, app.settings] = await Promise.all([be.posts(), be.settings()]);
+    if (!r.full) [app.posts, app.settings] = await Promise.all([be.posts(), be.settings(), loadPhotos()]);
     if (mine !== turn) return;
     leave = (await r.view(el, arg, new URLSearchParams(query))) || null;
   } catch (e) {
@@ -169,6 +204,7 @@ async function start() {
     $('#out').onclick = async () => { await be.signOut(); login(); };
     return;
   }
+  await loadBrands();
   shell();
   route();
   badge(); setInterval(badge, 60e3);
