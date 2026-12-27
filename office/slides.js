@@ -90,7 +90,8 @@ export function headlineIssue(text, photo = false, brand = 'versum') {
   if (!c) return false;
   const ctx = c.getContext('2d');
   if (brand === 'marcosvorn') {
-    const { tight, forced } = fitMarcos(ctx, String(text || '').trim().toUpperCase(), 904, photo ? 280 : 420, photo ? 72 : 92, 64);
+    // Foto só no CTA: a medida do título segue o layout de tipografia, sem faixa de foto.
+    const { tight, forced } = fitMarcos(ctx, String(text || '').trim().toUpperCase(), 904, 420, 92, 64);
     return tight || forced;
   }
   const { tight, forced } = fit(ctx, String(text || '').trim().toUpperCase(), R - L, photo ? 572 : 604, photo ? 88 : 172, photo ? 84 : 116);
@@ -267,17 +268,18 @@ function drawBw(ctx, img, dx, dy, dw, dh, sx = 0, sy = 0, sw = img.width, sh = i
   ctx.restore();
 }
 
-function coverBand(ctx, img, y, h) {
-  const scale = Math.max(W / img.width, h / img.height);
-  const sw = W / scale, sh = h / scale;
-  const sx = (img.width - sw) / 2;
-  const sy = Math.max(0, (img.height - sh) * 0.12);
-  drawBw(ctx, img, 0, y, W, h, sx, sy, sw, sh);
+// Recorte vertical enviesado para o alto: o ponto de interesse fica a ~18% do topo,
+// para o topo da cabeça nunca sair do quadro.
+function faceSafeSquare(img, bias = 0.18) {
+  const side = Math.min(img.width, img.height);
+  const sx = (img.width - side) / 2;
+  const leftover = Math.max(0, img.height - side);
+  const sy = Math.max(0, Math.min(leftover, img.height * bias - side / 2));
+  return { sx, sy, side };
 }
 
 function coverCircle(ctx, img, cx, cy, r) {
-  const side = Math.min(img.width, img.height);
-  const sx = (img.width - side) / 2, sy = Math.max(0, (img.height - side) * 0.18);
+  const { sx, sy, side } = faceSafeSquare(img);
   ctx.save();
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
   drawBw(ctx, img, cx - r, cy - r, r * 2, r * 2, sx, sy, side, side);
@@ -416,28 +418,27 @@ function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en') {
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
+  // Foto só no CTA final. Capa e slides 01–05 ficam em tipografia editorial, mesmo se houver imagem salva.
+  const photo = last ? img : null;
+
   if (cover) {
     mvHeader(ctx, false, i, n);
     ctx.strokeStyle = MV.line; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, 150); ctx.lineTo(W, 150); ctx.stroke();
-    if (img) {
-      coverBand(ctx, img, 150, 660);
-      mvPill(ctx, slide.kicker || 'REAL LIFE · AI · TECH', MV.side, 746, MV.accentDark, true);
-    }
+    mvPill(ctx, slide.kicker || 'REAL LIFE · AI · TECH', MV.side, 196, MV.accent);
     const title = String(slide.headline || '').trim().toUpperCase();
-    const top = img ? 848 : 220;
-    const { size, lines } = fitMarcos(ctx, title, maxW, img ? 400 : 720, img ? 82 : 92, 64);
-    mvHeadline(ctx, lines, size, MV.side, top + size, MV.ink, MV.accent);
+    const { size, lines } = fitMarcos(ctx, title, maxW, 640, 92, 64);
+    mvHeadline(ctx, lines, size, MV.side, 280 + size, MV.ink, MV.accent);
     mvFooter(ctx, false, i, n);
     return;
   }
 
   if (last) {
     mvHeader(ctx, true, i, n);
-    if (img) coverCircle(ctx, img, MV.side + 125, 280, 125);
+    if (photo) coverCircle(ctx, photo, MV.side + 125, 280, 125);
     const title = String(slide.headline || '').trim().toUpperCase();
     const { size, lines } = fitMarcos(ctx, title, maxW, 420, 112, 72);
-    const y = img ? 500 + size : 280 + size;
+    const y = photo ? 500 + size : 280 + size;
     mvHeadline(ctx, lines, size, MV.side, y, MV.inkOnDark, MV.accentDark);
     mvBody(ctx, slide.body, MV.side, y + (lines.length - 1) * size * 1.06 + 118, 680, MV.bodyDark);
     mvFooter(ctx, true, i, n, true);
@@ -447,18 +448,10 @@ function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en') {
   mvHeader(ctx, dark, i, n);
   ctx.strokeStyle = dark ? MV.lineDark : MV.line; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(MV.side, 160); ctx.lineTo(W - MV.side, 160); ctx.stroke();
-  let textTop = 220;
-  if (img) {
-    const band = 400;
-    const scale = Math.max(W / img.width, band / img.height);
-    const sw = W / scale, sh = band / scale;
-    const sx = (img.width - sw) / 2, sy = Math.max(0, (img.height - sh) * 0.2);
-    drawBw(ctx, img, 0, 160, W, band, sx, sy, sw, sh);
-    textTop = 600;
-  }
+  const textTop = 220;
   if (slide.kicker) mvPill(ctx, slide.kicker, MV.side, textTop, accent);
   const title = String(slide.headline || '').trim().toUpperCase();
-  const { size, lines } = fitMarcos(ctx, title, maxW, img ? 280 : 520, img ? 72 : 112, 64);
+  const { size, lines } = fitMarcos(ctx, title, maxW, 520, 112, 64);
   const y = textTop + (slide.kicker ? 72 : 24) + size;
   mvHeadline(ctx, lines, size, MV.side, y, ink, accent);
   mvBody(ctx, slide.body, MV.side, y + (lines.length - 1) * size * 1.06 + 128, 640, body);

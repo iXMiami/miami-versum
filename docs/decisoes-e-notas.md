@@ -2,6 +2,9 @@
 
 Registro do que foi decidido. Adicione no topo, com data.
 
+## 27/12/2026
+- Carrossel do Marcos Vorn: foto só no CTA final (retrato circular P&B, recorte alto para não cortar a cabeça). Capa e slides 01–05 ficam só com tipografia da Opção 2. A arte da Miami Versum continua igual. No back-office em inglês, o seletor mostra Brand / + New brand, e o botão de rede pendente também sai em inglês. Sem deploy no Netlify.
+
 ## 26/12/2026
 - Polimento visual da Opção 2 do Marcos Vorn: capa sem faixa cinza sob a foto, badges em pílula, mais respiro entre título e texto, corpo menor, e barra de progresso no slide de CTA. A arte da Miami Versum continua igual. Sem deploy no Netlify.
 - O `/office/` multi-marca que já estava no ar entrou neste repositório. Em cima dele: carrossel Marcos Vorn na Opção 2 (Miami Vice Editorial, teal `#00A8B5` / cyan `#18D2DE`), correção do Publicar agora em Arte pronta (passa por `scheduled`, sem `draft` → `publishing`), e Banco de Fotos por marca.
