@@ -188,9 +188,10 @@ export function carouselType(slides, brand = 'versum') {
       const title = String(slides[i].headline || '').trim().toUpperCase();
       headline = Math.min(headline, fitMarcos(ctx, title, W - 88 * 2, i === 0 ? 640 : 520, 112, 64).size);
     }
-    // Slides 01–05: pílula e título no mesmo Y; o corpo fica ancorado acima do rodapé.
+    // Slides 01–05: um bloco só (pílula, título e texto), centrado entre os filetes e com o mesmo Y em todos.
+    const lock = mvTypeLock(ctx, slides, n, headline);
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-    return { headline, body: 29, mvPillY: 220, mvHeadlineY: 220 + 72 + headline };
+    return { headline, body: 29, ...lock };
   }
   const typeIdx = slides.map((s, i) => (s.image ? -1 : i)).filter((i) => i >= 0);
   const photoIdx = slides.map((s, i) => (s.image ? i : -1)).filter((i) => i >= 0);
@@ -488,12 +489,38 @@ function mvBodyCount(ctx, text, maxW) {
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   return n;
 }
-// Corpo ancorado acima do filete do rodapé, com a última linha no mesmo Y.
-function mvBodyBottom(ctx, text, x, maxW, color) {
-  const lines = mvBodyCount(ctx, text, maxW);
-  if (!lines) return 0;
-  const y = (H - 96 - 52) - (lines - 1) * 29 * 1.5;
-  return mvBody(ctx, text, x, y, maxW, color);
+const MV_BAND = { top: 160, bottom: H - 96 };
+const MV_HEAD_GAP = 128;
+function mvInkDescent(ctx, font, sample) {
+  ctx.font = font;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  return ctx.measureText(sample).actualBoundingBoxDescent || 0;
+}
+// Centra o bloco mais alto dos slides 01–05. Pílula e título ficam no mesmo Y em todos.
+function mvTypeLock(ctx, slides, n, headline) {
+  const maxW = W - MV.side * 2;
+  let maxHeadLines = 1, maxBodyLines = 0;
+  for (let i = 0; i < n - 1; i++) {
+    const title = String(slides[i].headline || '').trim().toUpperCase();
+    const { lines } = fitMarcos(ctx, title, maxW, i === 0 ? 640 : 520, headline, headline);
+    maxHeadLines = Math.max(maxHeadLines, lines.length || 1);
+    maxBodyLines = Math.max(maxBodyLines, mvBodyCount(ctx, slides[i].body, 640));
+  }
+  const lastHead = 72 + headline + (maxHeadLines - 1) * headline * 1.06;
+  const bodyDescent = mvInkDescent(ctx, '400 29px Inter, Arial, sans-serif', 'Agjp');
+  const headDescent = mvInkDescent(ctx, `800 ${headline}px Inter, Arial, sans-serif`, 'H');
+  const blockH = maxBodyLines
+    ? lastHead + MV_HEAD_GAP + (maxBodyLines - 1) * 29 * 1.5 + bodyDescent
+    : lastHead + headDescent;
+  const mvPillY = Math.round(MV_BAND.top + Math.max(0, (MV_BAND.bottom - MV_BAND.top - blockH) / 2));
+  return { mvPillY, mvHeadlineY: mvPillY + 72 + headline, mvHeadLines: maxHeadLines };
+}
+function mvLockedYs(ctx, slide, n, type, size) {
+  if (type && n > 1 && type.mvPillY != null && type.mvHeadlineY != null) {
+    return { pillY: type.mvPillY, y: type.mvHeadlineY };
+  }
+  const lock = mvTypeLock(ctx, [slide], 2, size);
+  return { pillY: lock.mvPillY, y: lock.mvHeadlineY };
 }
 
 function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en', type = null) {
@@ -520,11 +547,10 @@ function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en', type = null) {
     const title = String(slide.headline || '').trim().toUpperCase();
     const lock = type && n > 1 ? type.headline : null;
     const { size, lines } = fitMarcos(ctx, title, maxW, 640, lock || 92, lock || 64);
-    const pillY = type && n > 1 && type.mvPillY != null ? type.mvPillY : 220;
-    const y = type && n > 1 && type.mvHeadlineY != null ? type.mvHeadlineY : pillY + 72 + size;
+    const { pillY, y } = mvLockedYs(ctx, slide, n, type, size);
     mvPill(ctx, slide.kicker || 'REAL LIFE · AI · TECH', MV.side, pillY, MV.accent);
     mvHeadline(ctx, lines, size, MV.side, y, MV.ink, MV.accent);
-    mvBodyBottom(ctx, slide.body, MV.side, 640, MV.body);
+    mvBody(ctx, slide.body, MV.side, y + (lines.length - 1) * size * 1.06 + MV_HEAD_GAP, 640, MV.body);
     mvFooter(ctx, false, i, n);
     return;
   }
@@ -551,10 +577,9 @@ function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en', type = null) {
   const title = String(slide.headline || '').trim().toUpperCase();
   const lock = type && n > 1 ? type.headline : null;
   const { size, lines } = fitMarcos(ctx, title, maxW, 520, lock || 112, lock || 64);
-  const pillY = type && n > 1 && type.mvPillY != null ? type.mvPillY : 220;
-  const y = type && n > 1 && type.mvHeadlineY != null ? type.mvHeadlineY : pillY + 72 + size;
+  const { pillY, y } = mvLockedYs(ctx, slide, n, type, size);
   if (slide.kicker) mvPill(ctx, slide.kicker, MV.side, pillY, accent);
   mvHeadline(ctx, lines, size, MV.side, y, ink, accent);
-  mvBodyBottom(ctx, slide.body, MV.side, 640, body);
+  mvBody(ctx, slide.body, MV.side, y + (lines.length - 1) * size * 1.06 + MV_HEAD_GAP, 640, body);
   mvFooter(ctx, dark, i, n);
 }
