@@ -3,6 +3,7 @@
 Registro do que foi decidido. Adicione no topo, com data.
 
 ## 27/12/2026
+- Nos slides com foto da Miami Versum, o bloco de etiqueta, título e texto desce mais 36 px, com o mesmo Y em todos os slides do carrossel. O vão entre título e texto fica menor para o bloco de 3 linhas continuar acima da grade. O CTA do último slide permanece no mesmo lugar. Slides só de tipografia e a arte do Marcos Vorn ficam iguais. Sem deploy no Netlify.
 - No Criar post, entra o formato Carrossel X (4 slides): o Claude escreve 4 slides e o destino padrão é só o X. O carrossel de 6 slides marca Instagram, Facebook e Threads, e deixa o X desmarcado. Se alguém marcar o X com mais de 4 slides, o formulário avisa que o X só aceita 4 imagens. Sem deploy no Netlify.
 - Nos slides com foto da Miami Versum, o bloco de etiqueta, título e texto desce para o terço inferior, com o mesmo Y em todos os slides do carrossel. O CTA do último slide e a grade de baixo continuam livres. Slides só de tipografia e a arte do Marcos Vorn ficam iguais. Sem deploy no Netlify.
 - No carrossel do Marcos Vorn, os slides 01–05 juntam pílula, título e texto num bloco só, centrado entre o filete do topo e o do rodapé. Pílula e título continuam no mesmo Y em todos esses slides. O CTA 06 e a arte da Miami Versum ficam iguais. Sem deploy no Netlify.
