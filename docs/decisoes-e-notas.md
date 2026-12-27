@@ -3,6 +3,8 @@
 Registro do que foi decidido. Adicione no topo, com data.
 
 ## 27/12/2026
+- Nos slides com foto da Miami Versum, a etiqueta e o título começam no mesmo Y em todos os slides do carrossel. O corpo desce a partir do título, com folga para até 3 linhas e para o CTA do último slide. Título e texto da foto também saem no mesmo tamanho. Sem deploy no Netlify.
+- No carrossel do Marcos Vorn, os slides 01–05 usam o layout editorial: pílula e título no mesmo Y, espaço aberto no meio, e o texto de apoio junto ao rodapé. A capa também mostra o texto quando ele existe. O CTA 06 continua com a foto circular e o texto equilibrado abaixo dela. Sem deploy no Netlify.
 - No carrossel, os slides de tipografia (01–05) usam o mesmo tamanho de título e de texto, na Versum e no Marcos Vorn. A prévia e o JPEG exportado seguem essa medida. O slide de foto/CTA continua no layout próprio. Sem deploy no Netlify.
 - Carrossel do Marcos Vorn: foto só no CTA final (retrato circular P&B, recorte alto para não cortar a cabeça). Capa e slides 01–05 ficam só com tipografia da Opção 2. A arte da Miami Versum continua igual. No back-office em inglês, o seletor mostra Brand / + New brand, e o botão de rede pendente também sai em inglês. Sem deploy no Netlify.
 

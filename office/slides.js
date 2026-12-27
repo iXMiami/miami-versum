@@ -176,7 +176,8 @@ function versumFit(ctx, slide, i, n, photo, body, lock) {
   const room = photo ? 300 : bottom - 322 - (body ? body.h + 44 : 0);
   return fit(ctx, title, R - L, room, lock || (photo ? 88 : 172), lock || (photo ? 84 : 116));
 }
-// Um tamanho de título e de corpo para todos os slides de tipografia do carrossel.
+const slideHasCta = (slide, i, n) => n > 1 && i === n - 1 && !`${slide.headline} ${slide.body}`.toLowerCase().includes(LINK);
+// Um tamanho de título e de corpo para o carrossel. Nas fotos, o topo do bloco também fica igual.
 export function carouselType(slides, brand = 'versum') {
   const ctx = measureCtx();
   if (!ctx || !slides?.length || slides.length < 2) return null;
@@ -187,22 +188,53 @@ export function carouselType(slides, brand = 'versum') {
       const title = String(slides[i].headline || '').trim().toUpperCase();
       headline = Math.min(headline, fitMarcos(ctx, title, W - 88 * 2, i === 0 ? 640 : 520, 112, 64).size);
     }
+    // Slides 01–05: pílula e título no mesmo Y; o corpo fica ancorado acima do rodapé.
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-    return { headline, body: 29 };
+    return { headline, body: 29, mvPillY: 220, mvHeadlineY: 220 + 72 + headline };
   }
   const typeIdx = slides.map((s, i) => (s.image ? -1 : i)).filter((i) => i >= 0);
-  if (!typeIdx.length) return null;
-  let body = 38;
-  for (const i of typeIdx) {
-    if (slides[i].body) body = Math.min(body, bodyOf(ctx, slides[i].body, 330).size);
+  const photoIdx = slides.map((s, i) => (s.image ? i : -1)).filter((i) => i >= 0);
+  const out = {};
+  if (typeIdx.length) {
+    let body = 38;
+    for (const i of typeIdx) {
+      if (slides[i].body) body = Math.min(body, bodyOf(ctx, slides[i].body, 330).size);
+    }
+    let headline = 172;
+    for (const i of typeIdx) {
+      const b = slides[i].body ? bodyOf(ctx, slides[i].body, 330, body) : null;
+      headline = Math.min(headline, versumFit(ctx, slides[i], i, n, false, b).size);
+    }
+    out.headline = headline;
+    out.body = body;
   }
-  let headline = 172;
-  for (const i of typeIdx) {
-    const b = slides[i].body ? bodyOf(ctx, slides[i].body, 330, body) : null;
-    headline = Math.min(headline, versumFit(ctx, slides[i], i, n, false, b).size);
+  if (photoIdx.length) {
+    let photoBody = 38;
+    for (const i of photoIdx) {
+      if (slides[i].body) photoBody = Math.min(photoBody, bodyOf(ctx, slides[i].body, 160).size);
+    }
+    let photoHeadline = 88;
+    for (const i of photoIdx) {
+      const b = slides[i].body ? bodyOf(ctx, slides[i].body, 160, photoBody) : null;
+      photoHeadline = Math.min(photoHeadline, versumFit(ctx, slides[i], i, n, true, b).size);
+    }
+    // Reserva 3 linhas de corpo, o título mais alto e o CTA do último slide, para o bloco não subir nem cortar.
+    let maxTall = 0, maxBodyH = 0, anyBody = false;
+    for (const i of photoIdx) {
+      const b = slides[i].body ? bodyOf(ctx, slides[i].body, 160, photoBody) : null;
+      const { size, lines } = versumFit(ctx, slides[i], i, n, true, b, photoHeadline);
+      maxTall = Math.max(maxTall, (lines.length - 1) * size * 0.95);
+      if (b) { anyBody = true; maxBodyH = Math.max(maxBodyH, b.h); }
+    }
+    const bodyReserve = anyBody ? Math.max(3 * photoBody * 1.32, maxBodyH) : 0;
+    const reserveCta = photoIdx.includes(n - 1) && slideHasCta(slides[n - 1], n - 1, n);
+    out.photoHeadline = photoHeadline;
+    out.photoBody = photoBody;
+    out.photoY = GRID.b - 48 - (reserveCta ? 74 : 0) - (bodyReserve ? bodyReserve + 34 : 0) - maxTall;
+    out.photoKickerY = out.photoY - photoHeadline * 0.73 - 34;
   }
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-  return { headline, body };
+  return Object.keys(out).length ? out : null;
 }
 
 export function drawSlide(canvas, slide, i, n, theme, img, lang = 'en', brand = 'versum', type = null) {
@@ -233,20 +265,21 @@ export function drawSlide(canvas, slide, i, n, theme, img, lang = 'en', brand = 
   else { ctx.fillStyle = small; tracked(ctx, '@MIAMIVERSUM', R, 1241, 1, 'right'); }
 
   const { text, cut } = versumTitle(slide);
-  const cta = img && n > 1 && i === n - 1 && !`${slide.headline} ${slide.body}`.toLowerCase().includes(LINK);
-  const lock = type && !img && n > 1 ? type : null;
-  const b = slide.body ? bodyOf(ctx, slide.body, img ? 160 : 330, lock?.body) : null;
+  const cta = img && slideHasCta(slide, i, n);
+  const photoLock = type && img && n > 1 && type.photoY != null ? type : null;
+  const lock = type && !img && n > 1 && type.headline ? type : null;
+  const b = slide.body ? bodyOf(ctx, slide.body, img ? 160 : 330, photoLock ? photoLock.photoBody : lock?.body) : null;
   const more = !img && n > 1 && i === 0;
   // com foto, o texto se apoia embaixo para não cobrir o rosto; sem foto, começa no alto
-  const { size, lines } = versumFit(ctx, slide, i, n, !!img, b, lock?.headline);
+  const { size, lines } = versumFit(ctx, slide, i, n, !!img, b, photoLock ? photoLock.photoHeadline : lock?.headline);
   // sem virada na frase, o destaque é a última linha
   const from = cut ? letters(text.slice(0, cut)) : lines.length > 1 ? letters(lines.slice(0, -1).join('')) : letters(text.slice(0, text.lastIndexOf(' ') + 1)), tall = (lines.length - 1) * size * 0.95;
   let y = 322 + size * 0.73;
-  if (img) y = GRID.b - 48 - (cta ? 74 : 0) - (b ? b.h + 34 : 0) - tall;
+  if (img) y = photoLock ? photoLock.photoY : GRID.b - 48 - (cta ? 74 : 0) - (b ? b.h + 34 : 0) - tall;
   headline(ctx, lines, size, y, t.ink, t.accent, from);
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   if (b) drawBody(ctx, b, y + tall + (img ? 34 : 44), t);
-  if (slide.kicker) { ctx.font = mono(24); ctx.fillStyle = small; tracked(ctx, up(slide.kicker), L, img ? y - size * 0.73 - 34 : 231, 3); }
+  if (slide.kicker) { ctx.font = mono(24); ctx.fillStyle = small; tracked(ctx, up(slide.kicker), L, img ? (photoLock ? photoLock.photoKickerY : y - size * 0.73 - 34) : 231, 3); }
   if (cta) {
     ctx.font = mono(29); ctx.fillStyle = t.accent;
     const x = L + tracked(ctx, up(w.talk), L, GRID.b - 44, 1);
@@ -446,6 +479,22 @@ function mvBody(ctx, text, x, y, maxW, color) {
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   return lines.length * lh;
 }
+function mvBodyCount(ctx, text, maxW) {
+  const copy = String(text || '').trim();
+  if (!copy) return 0;
+  ctx.font = `400 29px Inter, Arial, sans-serif`;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '-0.12px';
+  const n = Math.min(4, wrap(ctx, copy, maxW).length);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  return n;
+}
+// Corpo ancorado acima do filete do rodapé, com a última linha no mesmo Y.
+function mvBodyBottom(ctx, text, x, maxW, color) {
+  const lines = mvBodyCount(ctx, text, maxW);
+  if (!lines) return 0;
+  const y = (H - 96 - 52) - (lines - 1) * 29 * 1.5;
+  return mvBody(ctx, text, x, y, maxW, color);
+}
 
 function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en', type = null) {
   canvas.width = W; canvas.height = H;
@@ -468,11 +517,14 @@ function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en', type = null) {
     mvHeader(ctx, false, i, n);
     ctx.strokeStyle = MV.line; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, 150); ctx.lineTo(W, 150); ctx.stroke();
-    mvPill(ctx, slide.kicker || 'REAL LIFE · AI · TECH', MV.side, 196, MV.accent);
     const title = String(slide.headline || '').trim().toUpperCase();
     const lock = type && n > 1 ? type.headline : null;
     const { size, lines } = fitMarcos(ctx, title, maxW, 640, lock || 92, lock || 64);
-    mvHeadline(ctx, lines, size, MV.side, 280 + size, MV.ink, MV.accent);
+    const pillY = type && n > 1 && type.mvPillY != null ? type.mvPillY : 220;
+    const y = type && n > 1 && type.mvHeadlineY != null ? type.mvHeadlineY : pillY + 72 + size;
+    mvPill(ctx, slide.kicker || 'REAL LIFE · AI · TECH', MV.side, pillY, MV.accent);
+    mvHeadline(ctx, lines, size, MV.side, y, MV.ink, MV.accent);
+    mvBodyBottom(ctx, slide.body, MV.side, 640, MV.body);
     mvFooter(ctx, false, i, n);
     return;
   }
@@ -482,7 +534,11 @@ function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en', type = null) {
     if (photo) coverCircle(ctx, photo, MV.side + 125, 280, 125);
     const title = String(slide.headline || '').trim().toUpperCase();
     const { size, lines } = fitMarcos(ctx, title, maxW, 420, 112, 72);
-    const y = photo ? 500 + size : 280 + size;
+    const bodyLines = mvBodyCount(ctx, slide.body, 680);
+    const blockH = size + (lines.length - 1) * size * 1.06 + (bodyLines ? 118 + (bodyLines - 1) * 29 * 1.5 + 10 : Math.round(size * 0.2));
+    const bandTop = photo ? 280 + 125 + 40 : 200;
+    const bandBottom = H - 96 - 28;
+    const y = Math.round(bandTop + Math.max(0, (bandBottom - bandTop - blockH) / 2) + size);
     mvHeadline(ctx, lines, size, MV.side, y, MV.inkOnDark, MV.accentDark);
     mvBody(ctx, slide.body, MV.side, y + (lines.length - 1) * size * 1.06 + 118, 680, MV.bodyDark);
     mvFooter(ctx, true, i, n, true);
@@ -492,13 +548,13 @@ function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en', type = null) {
   mvHeader(ctx, dark, i, n);
   ctx.strokeStyle = dark ? MV.lineDark : MV.line; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(MV.side, 160); ctx.lineTo(W - MV.side, 160); ctx.stroke();
-  const textTop = 220;
-  if (slide.kicker) mvPill(ctx, slide.kicker, MV.side, textTop, accent);
   const title = String(slide.headline || '').trim().toUpperCase();
   const lock = type && n > 1 ? type.headline : null;
   const { size, lines } = fitMarcos(ctx, title, maxW, 520, lock || 112, lock || 64);
-  const y = textTop + (slide.kicker ? 72 : 24) + size;
+  const pillY = type && n > 1 && type.mvPillY != null ? type.mvPillY : 220;
+  const y = type && n > 1 && type.mvHeadlineY != null ? type.mvHeadlineY : pillY + 72 + size;
+  if (slide.kicker) mvPill(ctx, slide.kicker, MV.side, pillY, accent);
   mvHeadline(ctx, lines, size, MV.side, y, ink, accent);
-  mvBody(ctx, slide.body, MV.side, y + (lines.length - 1) * size * 1.06 + 128, 640, body);
+  mvBodyBottom(ctx, slide.body, MV.side, 640, body);
   mvFooter(ctx, dark, i, n);
 }
