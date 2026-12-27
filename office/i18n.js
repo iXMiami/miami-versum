@@ -29,7 +29,8 @@ const EN = {
   'Nenhum rascunho. {0} ou crie um post.': 'No drafts. {0} or create a post.', 'Planeje a semana': 'Plan the week',
   // criar
   'Sobre o que é o post?': 'What is the post about?', 'Ex.: por que empresas fortes no boca a boca ficam invisíveis quando um cliente pergunta à IA quem contratar': 'E.g. why businesses with strong word of mouth stay invisible when a client asks AI who to hire',
-  'Formato': 'Format', 'Carrossel': 'Carousel', 'Imagem única': 'Single image', 'Idioma do post': 'Post language', 'O Claude ainda não está conectado.': 'Claude is not connected yet.',
+  'Formato': 'Format', 'Carrossel': 'Carousel', 'Carrossel X (4 slides)': 'X Carousel (4 slides)', 'Imagem única': 'Single image', 'Idioma do post': 'Post language', 'O Claude ainda não está conectado.': 'Claude is not connected yet.',
+  'O X aceita só 4 imagens. Para o X, use Carrossel X (4 slides).': 'X only accepts 4 images. For X, use X Carousel (4 slides).',
   'Escrever com o Claude': 'Write with Claude', 'Começar em branco': 'Start blank', 'Escrevendo, leva até um minuto…': 'Writing, up to a minute…', 'Escreva sobre o que é o post.': 'Write what the post is about.',
   'Diga o assunto. O Claude escreve os slides e a legenda, e você ajusta.': 'Give the subject. Claude writes the slides and the caption, and you adjust.',
   // editor

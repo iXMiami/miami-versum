@@ -8,6 +8,14 @@ export const META = ['instagram', 'facebook'];
 export const IMAGE_NETS = ['instagram', 'facebook', 'threads', 'x'];
 export const VIDEO_NETS = ['instagram', 'facebook', 'threads', 'x', 'tiktok', 'youtube'];
 export const netsFor = (video) => (video ? VIDEO_NETS : IMAGE_NETS);
+export const X_IMAGE_MAX = 4;
+// Ao criar: carrossel do X marca só o X. Carrossel com mais de 4 slides deixa o X de fora, porque o X só leva 4 imagens.
+export function seedCreateNets(list, { xOnly = false, slides = 1 } = {}) {
+  if (xOnly) return list.includes('x') ? ['x'] : [];
+  const c = list.filter(linked);
+  const base = c.length ? c : list.filter((n) => n === 'instagram' || n === 'facebook');
+  return slides > X_IMAGE_MAX ? base.filter((n) => n !== 'x') : base;
+}
 export const linked = (n) => !!app.settings[META.includes(n) ? 'meta' : n];
 export const anyLinked = () => NETS.some(linked);
 export const names = (list) => listOf(list.map((n) => NET[n]));
