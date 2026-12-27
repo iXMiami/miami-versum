@@ -2,7 +2,7 @@
 import { app, go, reload } from './state.js';
 import { $, $$, esc, safeUrl, pad, dayKey, fromDay, addDays, monday, fmtTime, fmtDate, fmtWeekday, fmtFull, fmtNum, toast, busy, dialog, warnAvoid, NET, STATUS, LANGS } from './util.js';
 import { t, lang as ui } from './i18n.js';
-import { drawSlide, loadFonts, loadImage, toJpeg, headlineIssue } from './slides.js';
+import { drawSlide, loadFonts, loadImage, toJpeg, headlineIssue, carouselType } from './slides.js';
 import { canUnfold } from './unfold.js';
 import { board, brief as boardBrief } from './score.js';
 import { NETS, netsFor, linked, anyLinked, names, offered, wrong, copyFields, tabText, fullCaption, readVideo, frame } from './nets.js';
@@ -189,7 +189,9 @@ export async function editor(el, id) {
   async function draw(all) {
     const t = ++drawTurn;
     await loadFonts();
-    const list = all ? p.slides.map((_, i) => i) : [cur];
+    // No template, o tamanho do título é o mesmo em todos os slides de texto: redesenha o carrossel inteiro.
+    const list = all || !p.artePronta ? p.slides.map((_, i) => i) : [cur];
+    const type = p.artePronta ? null : carouselType(p.slides, app.brand);
     for (const i of list) {
       let img = null;
       try { img = await imgOf(p.slides[i]); } catch (e) { toast(e.message); }
@@ -199,8 +201,8 @@ export async function editor(el, id) {
         if (th) await drawRaw(th, img);
         if (i === cur && $('#big', el)) await drawRaw($('#big', el), img);
       } else {
-        if (th) drawSlide(th, p.slides[i], i, p.slides.length, p.theme, img, p.lang, app.brand);
-        if (i === cur && $('#big', el)) drawSlide($('#big', el), p.slides[i], i, p.slides.length, p.theme, img, p.lang, app.brand);
+        if (th) drawSlide(th, p.slides[i], i, p.slides.length, p.theme, img, p.lang, app.brand, type);
+        if (i === cur && $('#big', el)) drawSlide($('#big', el), p.slides[i], i, p.slides.length, p.theme, img, p.lang, app.brand, type);
       }
     }
   }
@@ -222,8 +224,8 @@ export async function editor(el, id) {
     if (p.video) { const u = await app.be.fileUrl(p.media[0]?.path), r = u && await fetch(u); if (!r?.ok) throw new Error(t('Não consegui abrir a capa do vídeo.')); return [await r.blob()]; }
     if (p.artePronta) return originalBlobs();
     await loadFonts();
-    const c = document.createElement('canvas'), out = [];
-    for (let i = 0; i < p.slides.length; i++) { drawSlide(c, p.slides[i], i, p.slides.length, p.theme, await imgOf(p.slides[i]), p.lang, app.brand); out.push(await toJpeg(c)); }
+    const c = document.createElement('canvas'), out = [], type = carouselType(p.slides, app.brand);
+    for (let i = 0; i < p.slides.length; i++) { drawSlide(c, p.slides[i], i, p.slides.length, p.theme, await imgOf(p.slides[i]), p.lang, app.brand, type); out.push(await toJpeg(c)); }
     return out;
   }
   const check = () => {
