@@ -142,14 +142,14 @@ function headline(ctx, lines, size, y, ink, accent, from) {
     }
   });
 }
-// Texto de apoio. Várias linhas viram lista numerada.
-function bodyOf(ctx, text, maxH) {
+// Texto de apoio. Várias linhas viram lista numerada. lock prende o corpo no tamanho comum do carrossel.
+function bodyOf(ctx, text, maxH, lock) {
   const items = String(text).split('\n').map((l) => l.trim()).filter(Boolean), list = items.length > 1, pad = list ? 70 : 0;
-  for (let size = 38; ; size -= 2) {
+  for (let size = lock || 38; ; size -= 2) {
     ctx.font = `500 ${size}px Inter, Arial, sans-serif`;
     const rows = items.map((l) => wrap(ctx, l, R - L - pad)), lh = size * 1.32, gap = list ? size * 0.5 : 0;
     const h = rows.flat().length * lh + (rows.length - 1) * gap;
-    if (h <= maxH || size <= 24) return { size, rows, lh, gap, h, pad, list };
+    if (h <= maxH || size <= 24 || lock) return { size, rows, lh, gap, h, pad, list };
   }
 }
 function drawBody(ctx, b, y, t) {
@@ -162,8 +162,51 @@ function drawBody(ctx, b, y, t) {
   });
 }
 
-export function drawSlide(canvas, slide, i, n, theme, img, lang = 'en', brand = 'versum') {
-  if (brand === 'marcosvorn') return drawMarcosSlide(canvas, slide, i, n, img, lang);
+function measureCtx() {
+  const c = (measureCtx._c ??= typeof document !== 'undefined' && Object.assign(document.createElement('canvas'), { width: W, height: H }));
+  return c ? c.getContext('2d') : null;
+}
+function versumTitle(slide) {
+  const text = String(slide.headline || '').trim().toLocaleUpperCase(), cut = turnAt(text);
+  return { text, cut, title: cut ? `${text.slice(0, cut)}\n${text.slice(cut).trim()}` : text };
+}
+function versumFit(ctx, slide, i, n, photo, body, lock) {
+  const { title } = versumTitle(slide);
+  const more = !photo && n > 1 && i === 0, bottom = more ? 1040 : 1130;
+  const room = photo ? 300 : bottom - 322 - (body ? body.h + 44 : 0);
+  return fit(ctx, title, R - L, room, lock || (photo ? 88 : 172), lock || (photo ? 84 : 116));
+}
+// Um tamanho de título e de corpo para todos os slides de tipografia do carrossel.
+export function carouselType(slides, brand = 'versum') {
+  const ctx = measureCtx();
+  if (!ctx || !slides?.length || slides.length < 2) return null;
+  const n = slides.length;
+  if (brand === 'marcosvorn') {
+    let headline = 112;
+    for (let i = 0; i < n - 1; i++) {
+      const title = String(slides[i].headline || '').trim().toUpperCase();
+      headline = Math.min(headline, fitMarcos(ctx, title, W - 88 * 2, i === 0 ? 640 : 520, 112, 64).size);
+    }
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    return { headline, body: 29 };
+  }
+  const typeIdx = slides.map((s, i) => (s.image ? -1 : i)).filter((i) => i >= 0);
+  if (!typeIdx.length) return null;
+  let body = 38;
+  for (const i of typeIdx) {
+    if (slides[i].body) body = Math.min(body, bodyOf(ctx, slides[i].body, 330).size);
+  }
+  let headline = 172;
+  for (const i of typeIdx) {
+    const b = slides[i].body ? bodyOf(ctx, slides[i].body, 330, body) : null;
+    headline = Math.min(headline, versumFit(ctx, slides[i], i, n, false, b).size);
+  }
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  return { headline, body };
+}
+
+export function drawSlide(canvas, slide, i, n, theme, img, lang = 'en', brand = 'versum', type = null) {
+  if (brand === 'marcosvorn') return drawMarcosSlide(canvas, slide, i, n, img, lang, type);
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   const t = img ? THEMES.photo : themeOf(theme, i), w = WORDS[lang] || WORDS.en, up = (s) => s.toLocaleUpperCase(), small = t.small || t.ink;
@@ -189,13 +232,13 @@ export function drawSlide(canvas, slide, i, n, theme, img, lang = 'en', brand = 
   if (n > 1 && i < n - 1) { tracked(ctx, up(w.swipe), R - 38, 1241, 2, 'right'); arrow(ctx, R - 24, 1233, 22); }
   else { ctx.fillStyle = small; tracked(ctx, '@MIAMIVERSUM', R, 1241, 1, 'right'); }
 
-  const text = up((slide.headline || '').trim()), cut = turnAt(text), title = cut ? `${text.slice(0, cut)}\n${text.slice(cut).trim()}` : text;
+  const { text, cut } = versumTitle(slide);
   const cta = img && n > 1 && i === n - 1 && !`${slide.headline} ${slide.body}`.toLowerCase().includes(LINK);
-  const b = slide.body ? bodyOf(ctx, slide.body, img ? 160 : 330) : null;
-  const more = !img && n > 1 && i === 0, bottom = more ? 1040 : 1130;
+  const lock = type && !img && n > 1 ? type : null;
+  const b = slide.body ? bodyOf(ctx, slide.body, img ? 160 : 330, lock?.body) : null;
+  const more = !img && n > 1 && i === 0;
   // com foto, o texto se apoia embaixo para não cobrir o rosto; sem foto, começa no alto
-  const room = img ? 300 : bottom - 322 - (b ? b.h + 44 : 0);
-  const { size, lines } = fit(ctx, title, R - L, room, img ? 88 : 172, img ? 84 : 116);
+  const { size, lines } = versumFit(ctx, slide, i, n, !!img, b, lock?.headline);
   // sem virada na frase, o destaque é a última linha
   const from = cut ? letters(text.slice(0, cut)) : lines.length > 1 ? letters(lines.slice(0, -1).join('')) : letters(text.slice(0, text.lastIndexOf(' ') + 1)), tall = (lines.length - 1) * size * 0.95;
   let y = 322 + size * 0.73;
@@ -404,7 +447,7 @@ function mvBody(ctx, text, x, y, maxW, color) {
   return lines.length * lh;
 }
 
-function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en') {
+function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en', type = null) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   const last = n > 1 && i === n - 1;
@@ -427,7 +470,8 @@ function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en') {
     ctx.beginPath(); ctx.moveTo(0, 150); ctx.lineTo(W, 150); ctx.stroke();
     mvPill(ctx, slide.kicker || 'REAL LIFE · AI · TECH', MV.side, 196, MV.accent);
     const title = String(slide.headline || '').trim().toUpperCase();
-    const { size, lines } = fitMarcos(ctx, title, maxW, 640, 92, 64);
+    const lock = type && n > 1 ? type.headline : null;
+    const { size, lines } = fitMarcos(ctx, title, maxW, 640, lock || 92, lock || 64);
     mvHeadline(ctx, lines, size, MV.side, 280 + size, MV.ink, MV.accent);
     mvFooter(ctx, false, i, n);
     return;
@@ -451,7 +495,8 @@ function drawMarcosSlide(canvas, slide, i, n, img, lang = 'en') {
   const textTop = 220;
   if (slide.kicker) mvPill(ctx, slide.kicker, MV.side, textTop, accent);
   const title = String(slide.headline || '').trim().toUpperCase();
-  const { size, lines } = fitMarcos(ctx, title, maxW, 520, 112, 64);
+  const lock = type && n > 1 ? type.headline : null;
+  const { size, lines } = fitMarcos(ctx, title, maxW, 520, lock || 112, lock || 64);
   const y = textTop + (slide.kicker ? 72 : 24) + size;
   mvHeadline(ctx, lines, size, MV.side, y, ink, accent);
   mvBody(ctx, slide.body, MV.side, y + (lines.length - 1) * size * 1.06 + 128, 640, body);

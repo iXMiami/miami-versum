@@ -3,6 +3,7 @@
 Registro do que foi decidido. Adicione no topo, com data.
 
 ## 27/12/2026
+- No carrossel, os slides de tipografia (01–05) usam o mesmo tamanho de título e de texto, na Versum e no Marcos Vorn. A prévia e o JPEG exportado seguem essa medida. O slide de foto/CTA continua no layout próprio. Sem deploy no Netlify.
 - Carrossel do Marcos Vorn: foto só no CTA final (retrato circular P&B, recorte alto para não cortar a cabeça). Capa e slides 01–05 ficam só com tipografia da Opção 2. A arte da Miami Versum continua igual. No back-office em inglês, o seletor mostra Brand / + New brand, e o botão de rede pendente também sai em inglês. Sem deploy no Netlify.
 
 ## 26/12/2026
