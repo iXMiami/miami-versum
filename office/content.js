@@ -5,7 +5,7 @@ import { t, lang as ui } from './i18n.js';
 import { drawSlide, loadFonts, loadImage, toJpeg, headlineIssue, carouselType } from './slides.js';
 import { canUnfold } from './unfold.js';
 import { board, brief as boardBrief } from './score.js';
-import { NETS, netsFor, linked, anyLinked, names, offered, wrong, copyFields, tabText, fullCaption, readVideo, frame } from './nets.js';
+import { NETS, netsFor, seedCreateNets, X_IMAGE_MAX, linked, anyLinked, names, offered, wrong, copyFields, tabText, fullCaption, readVideo, frame } from './nets.js';
 import { hasLia, keepPhotos, applyBrandPhotos, pickerPhotos } from './photos.js';
 
 const blank = () => ({ kicker: '', headline: '', body: '', alt: '', image: null });
@@ -65,47 +65,67 @@ export async function today(el) {
 
 // ------------------------------------------------------------------ criar
 function writeForm(el, { brief = '', lang = 'en', count = 6, title, lead, networks = null, onWrite, onBlank, onVideo }) {
+  const xIdea = count === X_IMAGE_MAX && Array.isArray(networks) && networks.length === 1 && networks[0] === 'x';
+  const startSlides = xIdea ? X_IMAGE_MAX : count > 1 ? count : 6;
   el.innerHTML = `
     <header class="head"><div><h1>${title}</h1><p>${lead}</p></div></header>
     <form class="write">
       <label class="field">${t('Sobre o que é o post?')}<textarea id="brief" rows="5" maxlength="4000" placeholder="${t('Ex.: por que empresas fortes no boca a boca ficam invisíveis quando um cliente pergunta à IA quem contratar')}">${esc(brief)}</textarea></label>
       <div class="cols">
         <fieldset class="field"><legend>${t('Formato')}</legend><div class="seg">
-          <label><input type="radio" name="fmt" value="many"${count > 1 ? ' checked' : ''}><span>${t('Carrossel')}</span></label>
+          <label><input type="radio" name="fmt" value="many"${count > 1 && !xIdea ? ' checked' : ''}><span>${t('Carrossel')}</span></label>
+          <label><input type="radio" name="fmt" value="x4"${xIdea ? ' checked' : ''}><span>${t('Carrossel X (4 slides)')}</span></label>
           <label><input type="radio" name="fmt" value="one"${count > 1 ? '' : ' checked'}><span>${t('Imagem única')}</span></label>${onVideo ? `
           <label><input type="radio" name="fmt" value="video"><span>${t('Vídeo')}</span></label>` : ''}</div></fieldset>
-        <label class="field" id="nw">${t('Slides')}<input id="n" type="number" min="2" max="10" value="${count > 1 ? count : 6}"></label>
+        <label class="field" id="nw">${t('Slides')}<input id="n" type="number" min="2" max="10" value="${startSlides}"></label>
         <label class="field">${t('Idioma do post')}${langSelect('lang', lang)}</label>
       </div>
       <fieldset class="field"><legend>${t('Redes de destino')}</legend><div class="checks" id="nets"></div></fieldset>
+      <p class="hint" id="x4hint" hidden>${t('O X aceita só 4 imagens. Para o X, use Carrossel X (4 slides).')}</p>
       <label class="checks arte-pronta"><input type="checkbox" id="artePronta"${app.artePronta ? ' checked' : ''}> <b>${t('Arte pronta (sem template)')}</b></label>
       <p class="hint">${t('Quando marcado, a imagem vai exatamente como foi enviada, sem corte 4:5, sem logo e sem texto por cima.')}</p>
       ${onVideo ? `<div id="vw" hidden><label class="field">${t('Arquivo do vídeo')}<input id="vf" type="file" accept="video/mp4,video/quicktime"></label><p class="hint">${t('MP4 ou MOV, até 3 minutos e 50 MB. Em pé (9:16) serve para Reels, TikTok e Shorts. O Claude não assiste ao vídeo: conte acima o que ele mostra.')}</p></div>` : ''}
       ${ai() ? '' : `<p class="hint">${t('O Claude ainda não está conectado.')} ${connectHint(t('o Claude'))}</p>`}
       <div class="acts">${ai() ? `<button class="btn" id="go">${t('Escrever com o Claude')}</button>` : ''}<button type="button" class="btn ghost" id="blank">${t('Começar em branco')}</button></div>
     </form>`;
-  const fmt = () => $('[name=fmt]:checked', el).value, many = () => fmt() === 'many';
+  const fmt = () => $('[name=fmt]:checked', el).value, x4 = () => fmt() === 'x4', many = () => fmt() === 'many' || x4();
+  const slideCount = () => (x4() ? X_IMAGE_MAX : many() ? Math.min(10, Math.max(2, +$('#n', el).value || 6)) : 1);
   const compat = () => netsFor(fmt() === 'video');
   const explicit = Array.isArray(networks) && networks.length > 0;
   const picked = new Set(explicit ? networks : []);
-  let touched = false;
-  const seed = (list) => { const c = list.filter(linked); return c.length ? c : list.filter((n) => n === 'instagram' || n === 'facebook'); };
+  let touched = false, held = explicit, savedSlides = xIdea ? 6 : startSlides, prevFmt = xIdea ? 'x4' : count > 1 ? 'many' : 'one';
+  const seed = (list) => {
+    if (fmt() === 'video') { const c = list.filter(linked); return c.length ? c : list.filter((n) => n === 'instagram' || n === 'facebook'); }
+    return seedCreateNets(list, { xOnly: x4(), slides: slideCount() });
+  };
+  const drawHint = () => { const h = $('#x4hint', el); if (h) h.hidden = !(fmt() === 'many' && slideCount() > X_IMAGE_MAX && picked.has('x')); };
   const drawNets = () => {
     const list = compat();
-    if (!explicit && !touched) picked.clear();
+    if (!held && !touched) picked.clear();
     for (const n of [...picked]) if (!list.includes(n)) picked.delete(n);
     if (![...picked].some((n) => list.includes(n))) seed(list).forEach((n) => picked.add(n));
     $('#nets', el).innerHTML = list.map((n) => `<label><input type="checkbox" value="${n}"${picked.has(n) ? ' checked' : ''}> ${NET[n]}</label>`).join('');
+    drawHint();
   };
-  $('#nets', el).onchange = (e) => { touched = true; const n = e.target.value; if (e.target.checked) picked.add(n); else picked.delete(n); };
+  $('#nets', el).onchange = (e) => { touched = true; held = false; const n = e.target.value; if (e.target.checked) picked.add(n); else picked.delete(n); drawHint(); };
   const sync = () => {
-    $('#nw', el).hidden = $('#n', el).disabled = !many();
+    $('#nw', el).hidden = !many();
+    $('#n', el).disabled = !many() || x4();
+    if (x4()) $('#n', el).value = String(X_IMAGE_MAX);
     if (onVideo) $('#vw', el).hidden = fmt() !== 'video';
     drawNets();
   };
-  $$('[name=fmt]', el).forEach((r) => { r.onchange = sync; }); sync();
+  $$('[name=fmt]', el).forEach((r) => { r.onchange = () => {
+    if (prevFmt === 'many') savedSlides = Math.min(10, Math.max(2, +$('#n', el).value || 6));
+    touched = false; held = false; picked.clear();
+    if (fmt() === 'many') $('#n', el).value = String(savedSlides);
+    prevFmt = fmt();
+    sync();
+  }; });
+  $('#n', el).oninput = () => { if (!touched) { held = false; picked.clear(); } drawNets(); };
+  sync();
   const ap = $('#artePronta', el); if (ap) ap.onchange = () => { app.artePronta = ap.checked; };
-  const read = () => ({ brief: $('#brief', el).value.trim(), lang: $('#lang', el).value, count: many() ? Math.min(10, Math.max(2, +$('#n', el).value || 6)) : 1, networks: $$('#nets input:checked', el).map((x) => x.value), artePronta: !!$('#artePronta', el)?.checked });
+  const read = () => ({ brief: $('#brief', el).value.trim(), lang: $('#lang', el).value, count: slideCount(), networks: $$('#nets input:checked', el).map((x) => x.value), artePronta: !!$('#artePronta', el)?.checked });
   $('form', el).onsubmit = (e) => {
     e.preventDefault();
     if (ai()) busy($('#go', el), t('Escrevendo, leva até um minuto…'), async () => {
@@ -119,7 +139,7 @@ function writeForm(el, { brief = '', lang = 'en', count = 6, title, lead, networ
   };
   $('#blank', el).onclick = (e) => busy(e.currentTarget, fmt() === 'video' ? t('Subindo o vídeo…') : null, () => {
     const v = read();
-    if (!v.networks.length) v.networks = ['instagram', 'facebook'];
+    if (!v.networks.length) v.networks = x4() ? ['x'] : ['instagram', 'facebook'];
     return fmt() === 'video' ? onVideo(v, $('#vf', el).files[0], false) : onBlank(v);
   });
 }
