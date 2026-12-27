@@ -177,6 +177,8 @@ function versumFit(ctx, slide, i, n, photo, body, lock) {
   return fit(ctx, title, R - L, room, lock || (photo ? 88 : 172), lock || (photo ? 84 : 116));
 }
 const slideHasCta = (slide, i, n) => n > 1 && i === n - 1 && !`${slide.headline} ${slide.body}`.toLowerCase().includes(LINK);
+// Slides com foto do carrossel: vão curto entre título e texto, para o bloco travado descer 36 px sem cruzar a grade.
+const PHOTO_BODY_GAP = 2;
 // Um tamanho de título e de corpo para o carrossel. Nas fotos, o topo do bloco também fica igual.
 export function carouselType(slides, brand = 'versum') {
   const ctx = measureCtx();
@@ -219,14 +221,14 @@ export function carouselType(slides, brand = 'versum') {
       const b = slides[i].body ? bodyOf(ctx, slides[i].body, 160, photoBody) : null;
       photoHeadline = Math.min(photoHeadline, versumFit(ctx, slides[i], i, n, true, b).size);
     }
-    // Um Y só, no terço inferior: o bloco desce até a grade, e o CTA só segura o slide que o mostra.
+    // Um Y só, 36 px abaixo do v20: o vão título-texto encolhe para o bloco de 3 linhas ainda caber acima da grade.
     let photoY = Infinity;
     for (const i of photoIdx) {
       const b = slides[i].body ? bodyOf(ctx, slides[i].body, 160, photoBody) : null;
       const { size, lines } = versumFit(ctx, slides[i], i, n, true, b, photoHeadline);
       const tall = (lines.length - 1) * size * 0.95;
-      const floor = GRID.b - 4 - (slideHasCta(slides[i], i, n) ? 78 : 0);
-      photoY = Math.min(photoY, floor - (b ? b.h + 34 : 0) - tall);
+      const floor = GRID.b - (slideHasCta(slides[i], i, n) ? 78 : 0);
+      photoY = Math.min(photoY, floor - (b ? b.h + PHOTO_BODY_GAP : 0) - tall);
     }
     out.photoHeadline = photoHeadline;
     out.photoBody = photoBody;
@@ -278,7 +280,7 @@ export function drawSlide(canvas, slide, i, n, theme, img, lang = 'en', brand = 
   if (img) y = photoLock ? photoLock.photoY : GRID.b - 48 - (cta ? 74 : 0) - (b ? b.h + 34 : 0) - tall;
   headline(ctx, lines, size, y, t.ink, t.accent, from);
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-  if (b) drawBody(ctx, b, y + tall + (img ? 34 : 44), t);
+  if (b) drawBody(ctx, b, y + tall + (img ? (photoLock ? PHOTO_BODY_GAP : 34) : 44), t);
   if (slide.kicker) { ctx.font = mono(24); ctx.fillStyle = small; tracked(ctx, up(slide.kicker), L, img ? (photoLock ? photoLock.photoKickerY : y - size * 0.73 - 34) : 231, 3); }
   if (cta) {
     ctx.font = mono(29); ctx.fillStyle = t.accent;
