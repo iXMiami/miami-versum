@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found · Miami Versum</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+<style>
+  :root{--o:#ff3316;--ink:#111;--mute:#a59c9b;--p:6vw;--mono:'SFMono-Regular',ui-monospace,Menlo,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100svh;background:var(--ink);color:#fff;font:16px/1.45 "Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;padding:0 var(--p)}
+  a{color:inherit;text-decoration:none}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 0;border-bottom:1px solid #ffffff1f}
+  .logo{font-family:"Bricolage Grotesque",Arial,sans-serif;font-weight:800;font-size:34px;line-height:.74;letter-spacing:-.025em}
+  .logo small{display:block;font:500 9px/1 var(--mono);letter-spacing:.38em;margin:0 0 4px 2px}
+  .back{font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+  .back:hover{color:#fff}
+  main{margin:auto 0;padding:9vw 0 10vw;max-width:1000px}
+  .tag{display:flex;align-items:center;gap:12px;font:500 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  .tag:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--o)}
+  h1{font-family:"Bricolage Grotesque",Arial,sans-serif;font-weight:800;font-size:clamp(62px,11vw,170px);line-height:.85;letter-spacing:-.03em;margin:26px 0 28px}
+  h1 em{font-style:normal;color:var(--o)}
+  p{max-width:46ch;color:#ddd;font-size:clamp(17px,1.4vw,21px);margin:0 0 34px}
+  .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .cta{display:inline-flex;align-items:center;gap:18px;min-height:48px;padding:13px 21px;border-radius:999px;background:#fff;color:#111;font-weight:600;transition:.3s}
+  .cta:hover{background:var(--o);color:#fff}
+  .cta.ghost{background:transparent;color:#fff;border:1px solid #ffffff70}
+  .cta.ghost:hover{background:var(--o);border-color:var(--o)}
+  .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:44px;padding-top:22px;border-top:1px solid #ffffff1f;font:500 11px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+  .links a:hover{color:#fff}
+  footer{padding:0 0 26px;font:500 10px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#a59c9b}
+  @media(max-width:560px){.logo{font-size:28px}.back{display:none}main{padding:22vw 0 16vw}.cta{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="./" data-base="" aria-label="Miami Versum home"><small>MIAMI</small>versum</a><a class="back" href="./" data-base="">Back to site</a></header>
+<main>
+  <div class="tag">404 &nbsp;/&nbsp; Off the map</div>
+  <h1>This page<br>isn't <em>here</em>.</h1>
+  <p>The link may be old, or the page moved. The studio is still one click away.</p>
+  <div class="acts"><a class="cta" href="./" data-base="">Back to home <b>↗</b></a><a class="cta ghost" href="lia.html" data-base="lia.html">Talk to Lia <b>→</b></a></div>
+  <div class="links"><a href="#work" data-base="#work">Work</a><a href="#services" data-base="#services">Services</a><a href="about.html" data-base="about.html">About</a><a href="privacy.html" data-base="privacy.html">Privacy</a><a href="terms.html" data-base="terms.html">Terms</a></div>
+</main>
+<footer>© 2026 Miami Versum · Miami, FL</footer>
+<script>
+(function(){
+  var base = location.pathname.indexOf('/miami-versum') === 0 ? '/miami-versum/' : '/';
+  document.querySelectorAll('[data-base]').forEach(function(a){ a.href = base + a.getAttribute('data-base'); });
+})();
+</script>
+</body>
+</html>
